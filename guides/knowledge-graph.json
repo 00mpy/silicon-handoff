@@ -25,7 +25,7 @@
       "source": [
         {
           "path": "package/ReviewBridge/jobs-v2/service-manager/service.py",
-          "anchor": "self.unload(reason=\"idle\")"
+          "anchor": "if self.proc and not self.active and self.last_end is not None"
         }
       ],
       "tests": [

@@ -182,6 +182,9 @@ class DecisionReferences(unittest.TestCase):
                                  ("matched", 1, 0))
                 self.assertEqual(tuple(path for path, _, _ in found["hits"]), paths)
                 self.assertTrue(all(line > 0 and hint is None for _, line, hint in found["hits"]))
+                if focus == "idle release":
+                    path, line, _ = found["hits"][0]
+                    self.assertIn("not self.active", sources[path].splitlines()[line - 1])
 
 
 if __name__ == "__main__":
