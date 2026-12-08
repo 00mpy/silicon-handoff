@@ -2,30 +2,62 @@
 
 ## Prerequisites and storage
 
-Use Windows x64, a normal Windows account and PowerShell 7.2 or later. The installer supports 64-bit CPython 3.12, 3.13 and 3.14 with pip, venv and Tk. CPython 3.12 is the reference-tested version. Visual Studio Community is one option if its license permits your use; Build Tools with the C++ x64 workload also supply the required compiler and SDK. Install the graphics driver and optional NPU driver from Intel/OEM sources rather than changing drivers from an unattended script. Use [Intel's NPU driver notes](https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html) and [OpenVINO's compatibility notes](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html) for this specific generation before enabling the optional NPU path.
+Use Windows x64, a normal Windows account and PowerShell 7.2 or later. The installer supports 64-bit CPython 3.12, 3.13 and 3.14 with pip, venv and Tk. CPython 3.12 is the reference-tested version. An engine built from source needs Microsoft's x64 C++ tools and a complete Windows SDK. The [native build section](#native-engine-build-prerequisites) explains when those are needed and how to install them. Install the graphics driver and optional NPU driver from Intel/OEM sources rather than changing drivers from an unattended script. Use [Intel's NPU driver notes](https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html) and [OpenVINO's compatibility notes](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html) for this specific generation before enabling the optional NPU path.
 
 Default runtime: `%LOCALAPPDATA%\SiliconHandoff\runtime`. The same application's state directory also holds its generated local credential and lifecycle metadata. Do not place either in your repository, a synced folder, an archive shared with someone else or a network share. You can keep the repository in OneDrive for editing. If the installer rejects a Files On-Demand placeholder or a linked path, run setup from a regular local Windows checkout or a local copy of the reviewed release. Keep the destination outside synced storage; do not bypass the file or destination checks. Plan for extra disk space for the model, engine build, toolchain and optional BGE files. No use of WSL or Docker is necessary.
 
 ## Install modes
 
-Start with a read-only component plan. Use the same options and runtime path in the plan and the apply command:
+### Start without a checkout
+
+Download `Install-FromGitHub.ps1` from the official [Silicon Handoff launcher on GitHub](https://github.com/00mpy/silicon-handoff/blob/main/Install-FromGitHub.ps1), inspect the downloaded file, then open PowerShell 7.2 or later in its folder:
 
 ~~~powershell
-.\scripts\Install.ps1 -PlanOnly
-.\scripts\Install.ps1
+.\Install-FromGitHub.ps1
 ~~~
+
+This entry point shows the component choices before retrieving any setup source. After you approve, it downloads the exact pinned GitHub snapshot, checks its SHA-256, and hands the chosen components to the same Windows installer. It does not need Git to fetch the snapshot. Git is still required for the core runtime; setup detects it and can offer installation if needed. During an interactive online apply, the launcher can also offer missing Microsoft C++ and Windows SDK setup. Each host package still needs its own approval. After a completed install, the launcher keeps a verified setup copy outside the runtime and prints where to find the verification script, wizard and project setup tools.
+
+To see just the selection without fetching or writing, run `.\Install-FromGitHub.ps1 -Components 'core,shortcut' -PlanOnly`. Unlike the checkout installer's plan, this preview does not inventory all host dependencies; those are checked by the Windows installer after an approved fetch. To fetch the verified source and run its full read-only dependency plan, run `.\Install-FromGitHub.ps1 -Components 'core,shortcut' -InstallerPlanOnly -Apply`. That command fetches and verifies source but does not install components. Use the published launcher for an apply; an unpinned development copy cannot fetch setup. If GitHub repackages a snapshot and the archive hash no longer matches, setup stops. Use a newly pinned launcher or a reviewed checkout instead. Run the downloaded script as a file, not by piping a web response into PowerShell.
+
+### Choose what to install
+
+Run from a regular local checkout. For the guided setup, open the Windows wizard:
+
+~~~powershell
+pwsh -NoProfile -STA -File .\scripts\Install-Wizard.ps1
+~~~
+
+Choose a runtime folder and the components you need. **Preview plan** opens a visible PowerShell window and runs the read-only component plan. **Start setup** opens a visible PowerShell window for progress, approvals and any manual action. Keep the setup window open until it completes. The wizard is for installation; the everyday control panel and background services are unchanged.
+
+The core Windows runtime is required for every profile; choosing an add-on includes core automatically. The optional choices are Intel NPU ranking, knowledge links for reviews, .NET 11/Roslyn mapping, a locally supplied Ctags kit, and the Start menu shortcut. Setup checks the prerequisites for the components you selected. For example, Roslyn requires the .NET 11 SDK, and Ctags needs a compatible local kit; a matching installed or trusted prebuilt engine avoids the source-build tools. Leaving an installed add-on unselected does not uninstall it. Changing the existing knowledge-review default requires separate approval.
+
+You can also run `.\scripts\Install.ps1` directly for interactive selection. For reproducible plan and apply commands, pass the same comma-separated `-Components` list and the same runtime options in both. Examples:
+
+~~~powershell
+# Core only; no optional NPU, knowledge default, Roslyn, Ctags or shortcut.
+.\scripts\Install.ps1 -PlanOnly -Components 'core'
+
+# Core, Intel NPU, knowledge reviews and a Start menu shortcut.
+.\scripts\Install.ps1 -PlanOnly -Components 'core,npu,knowledge,shortcut'
+~~~
+
+Once the selected plan is right, repeat the same command without `-PlanOnly` or select **Start setup** in the wizard. The wizard and installer may stop for a manual prerequisite, vendor setup, elevation or restart. Follow the displayed instructions and use the same selected components and runtime when you return. They do not silently fix Windows, driver or Intel toolchain problems.
 
 `-PlanOnly` does not create or modify the runtime, contact release servers, prompt, compile, or change services or shortcuts. It reports which components would be `new`, `reuse`, `replace`, `blocked` or `skip`, and why. `-CheckOnly` gives the same read-only preflight but fails if known prerequisites are missing or an in-place change is blocked. Neither mode proves that the installed runtime works.
 
 A normal online run may display a notice about a newer stable release from the official [Silicon Handoff releases](https://github.com/00mpy/silicon-handoff/releases) page. The notice does not pull code, download an installer, apply an update or change the dependency versions in this checkout. Review and select the release yourself. A source checkout without an exact stable tag can see the latest published tag but cannot be compared reliably.
 
-The installer uses the pins in [dependencies.json](../dependencies.json), not the latest versions advertised by external projects. It does not install or update Windows drivers, Intel oneAPI, Visual Studio, system Python, the .NET SDK or Ctags on your behalf. Resolve missing system prerequisites from their official publishers, open a new PowerShell session, and rerun the plan. Do not change execution policy system-wide. For a ZIP blocked by Mark of the Web, verify its origin and inspect the specific script before using Windows' per-file unblock option.
+See the [complete prerequisite checklist](prerequisites.md) for tested versions and official sources. The installer uses the pins in [dependencies.json](../dependencies.json), not the latest versions advertised by external projects. It does not silently install or update system tools. An interactive online apply can offer approved vendor installers for missing prerequisites. Preview, offline and non-interactive modes do not launch them. Resolve missing system prerequisites from their official publishers, open a new PowerShell session, and rerun the plan. Do not change execution policy system-wide. For a ZIP blocked by Mark of the Web, verify its origin and inspect the specific script before using Windows' per-file unblock option.
 
 | Scenario | Option |
 | --- | --- |
+| Select components explicitly | `-Components 'core,npu,knowledge,roslyn,ctags,shortcut'` (choose a subset; Ctags also needs `-CtagsDirectory`) |
 | Separate local runtime outside the repo/sync | `-RuntimeRoot <absolute local folder>` |
 | Intel setup cannot find your installed version | `-OneApiVars <absolute oneapi-vars.bat>` |
 | Select Python explicitly | `-PythonExe <absolute python.exe>` |
+| Use an existing supported Visual Studio or Build Tools install | `-VisualStudioPath <absolute installation folder>`; optional `-WindowsSdkVersion <installed SDK version>` |
+| Give permission to offer Microsoft host tool installation for a source build | `-InstallMicrosoftBuildTools`; the Microsoft installer still requires confirmation |
 | Supply a trusted engine built from the pinned source commit | `-EngineBinDirectory <path to bin>` |
 | Supply the pinned model, archive and other artifacts locally | `-ArtifactDirectory <directory>` |
 | Forbid release checks and artifact/package downloads | `-Offline`; add `-WheelDirectory <directory>` when installing NPU packages from local wheels |
@@ -37,7 +69,36 @@ The installer uses the pins in [dependencies.json](../dependencies.json), not th
 
 NPU and native C# graph detection are setup hints, not proof of compatibility. The optional pinned NPU packages also need wheels compatible with the selected Python version. For an unavailable SDK, the lightweight code map still works. If the NPU setup cannot be installed or verified, skip it for setup and use CPU lexical fallback. A skip flag leaves already installed optional components alone; it is not an uninstall or a runtime device override. Verify NPU execution separately before relying on it.
 
-Offline setup still needs matching local dependencies. Supply the pinned artifact files for any missing items and all required wheels, including transitive dependencies, if you are installing NPU support. For a new offline engine setup, supply a trusted matching prebuilt kit, or an already staged local checkout of the pinned engine commit and its build tools. An incomplete wheel set or wrong artifact hash is not repaired from the internet in offline mode. The Roslyn build uses the SDK's own assemblies; do not add private package feeds.
+Offline setup still needs matching local dependencies. Supply the pinned artifact files for any missing items and all required wheels, including transitive dependencies, if you are installing NPU support. For offline source builds, supply the pinned source and build tools described below. A trusted matching prebuilt kit avoids the source-build prerequisites. An incomplete wheel set or wrong artifact hash is not repaired from the internet in offline mode. The Roslyn build uses the SDK's own assemblies; do not add private package feeds.
+
+### If setup stops for a host prerequisite
+
+An interactive online apply checks the requirements of your selected components before changing runtime files. Missing Git, CPython, the x64 Visual C++ Redistributable, and .NET 11 SDK when Roslyn is selected can be offered through Microsoft WinGet. A compatible Python already installed is reused; 3.14 x64 is the approved offer when Python is missing. The Intel oneAPI 2026.2 toolkit and separate Intel GPU-enabled oneDNN 2026.1 can be offered through their signed Intel installers. Each offered package needs its own consent. If the registered Microsoft WinGet source is missing, unrecognized or blocked, use the official manual link shown rather than a different package source.
+
+Complete any vendor dialogs or requested restart, then open a fresh PowerShell and rerun setup with the same selections. Keep the final PowerShell message in view; it tells you whether runtime setup finished or whether another prerequisite is needed. If an offer cannot run or you decline, follow the official manual link shown. Windows support, PowerShell itself and Intel graphics/NPU driver changes remain manual. Setup does not update a working external tool merely because a newer release exists.
+
+## Native engine build prerequisites
+
+The installer uses [standalone CMake 4.4.4](https://github.com/Kitware/CMake/releases/tag/v4.4.4) and [Ninja 1.13.2](https://github.com/ninja-build/ninja/releases/tag/v1.13.2) for native x64 source builds. It verifies the pinned archives and installs them privately inside the runtime; it does not use Visual Studio's bundled copies or change your machine's PATH. CMake configures the build and Ninja runs its steps. Ninja does not need a Windows SDK itself: the compiler, resource compiler and linker use the SDK's headers, libraries and tools.
+
+A native build still needs Intel oneAPI DPC++/SYCL and oneMKL, Intel GPU-enabled oneDNN, a compatible [Microsoft C++ desktop toolchain](https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation) and a complete supported [Windows SDK](https://learn.microsoft.com/en-us/windows/apps/windows-sdk/). The working reference configuration used SDK **10.0.28000.0**. The supported floor for this setup is **10.0.26100.0**. Setup reuses a complete compatible host installation and checks the build chain in the oneAPI environment. A matching engine already installed, or a trusted prebuilt from the pinned commit, skips CMake, Ninja and local compilation when compatible runtime libraries are already installed. If those libraries are missing, the full Intel Toolkit installer for Windows may still check for Visual Studio or Build Tools. That is a vendor setup prerequisite, not a request to rebuild the prebuilt engine. Intel lists compatible GPU-enabled oneDNN as a [separate Windows installation](https://www.intel.com/content/www/us/en/docs/oneapi-toolkit/installation-guide-windows/latest/install-standalone-tools.html) in the [oneAPI 2026 release notes](https://www.intel.com/content/www/us/en/developer/articles/release-notes/oneapi-toolkit/2026.html).
+
+### If the plan says MSVC or Windows SDK is missing
+
+For an interactive online installation, select **Offer Microsoft C++ and Windows SDK setup if needed** in the wizard, or rerun setup with `-InstallMicrosoftBuildTools` only if you want it to offer the official Microsoft installer. Review and confirm the host change when prompted; Windows may show a UAC prompt for Microsoft's installer. Setup does not silently install host tools in a plain run. `-PlanOnly`, `-CheckOnly`, `-Offline` and `-NonInteractive` cannot approve or start that installation.
+
+To install manually, open [Visual Studio downloads](https://visualstudio.microsoft.com/downloads/) and choose **Build Tools for Visual Studio**, or modify a compatible existing Visual Studio installation using Visual Studio Installer. Select **Desktop development with C++**, including **MSVC x64/x86 build tools** and a supported **Windows 11 SDK**. You do not need Visual Studio's optional CMake/Ninja component for this project. Complete any restart requested by Microsoft, open PowerShell again and rerun the plan. If setup picked the wrong installation or SDK, select the installed ones explicitly:
+
+~~~powershell
+$vs = Read-Host 'Full path of the Visual Studio or Build Tools installation'
+.\scripts\Install.ps1 -VisualStudioPath $vs -WindowsSdkVersion '10.0.28000.0' -PlanOnly
+~~~
+
+Use the SDK version actually installed. Apply with the same arguments only after the plan is right.
+
+### Build offline or supply the portable files yourself
+
+For an offline source build, use a recognized Silicon Handoff runtime with the exact pinned upstream Git checkout already staged, and install compatible oneAPI/MSVC/Windows SDK locally. Do not pre-populate a new unmarked runtime or bypass its ownership checks; use a trusted matching prebuilt engine for a fresh offline install. Download the two official x64 release archives, `cmake-4.4.4-windows-x86_64.zip` and `ninja-win.zip`, on a connected machine. Keep their original filenames, and put them in `-ArtifactDirectory` along with any other missing pinned artifacts. A verified cached copy can be reused instead. The installer checks the SHA-256 values from [dependencies.json](../dependencies.json), including offline. Plan with `-Offline` before applying. Use `-EngineBinDirectory` if you have a separate, trusted matching prebuilt engine and do not want to build the source.
 
 ## Upgrade an existing Silicon Handoff runtime
 

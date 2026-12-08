@@ -370,6 +370,41 @@ function Get-SHInstallPlan {
     }
 }
 
+function Get-SHNativeBuildPlan {
+    param($Engine, $Manifest, [string]$RuntimeRoot, [string]$ArtifactDirectory, [switch]$Offline,
+          [string]$EngineBinDirectory, [string]$VisualStudioPath, [string]$WindowsSdkVersion)
+    if (!$Engine -or $Engine.State -notin @('new','replace') -or $EngineBinDirectory) {
+        $why = if ($EngineBinDirectory) { 'Trusted prebuilt engine selected.' }
+            elseif ($Engine.State -eq 'reuse') { 'The exact compatible engine will be reused.' }
+            else { 'No source build is planned for this runtime.' }
+        $rows = @(
+            (New-SHInstallRow cmake 'Standalone CMake' skip '' '' $why),
+            (New-SHInstallRow ninja 'Standalone Ninja' skip '' '' $why),
+            (New-SHInstallRow microsoft-buildtools 'Microsoft x64 C++ tools and Windows SDK' skip '' '' $why)
+        )
+        return [pscustomobject]@{SourceBuild=$false; Host=$null; Rows=$rows}
+    }
+    $kit = @{RuntimeRoot=$RuntimeRoot; Manifest=$Manifest; ArtifactDirectory=$ArtifactDirectory; Offline=$Offline}
+    $rows = @(Get-SHNativeToolPlan @kit)
+    $paths = Get-SHNativeToolPaths -RuntimeRoot $RuntimeRoot -Manifest $Manifest
+    try {
+        Assert-SHNativeBuildCache -Build (Join-Path $RuntimeRoot 'Arc-Engine-Bonsai\build-sycl2026') -CMake $paths.CMake -Ninja $paths.Ninja
+    } catch {
+        $rows += New-SHInstallRow native-cache 'Interrupted native build cache' blocked 'Different build tools or unsafe cache' '' $_.Exception.Message
+    }
+    $selection = @{VisualStudioPath=$VisualStudioPath; WindowsSdkVersion=$WindowsSdkVersion}
+    $hostState = Get-MicrosoftBuildToolsStatus @selection
+    if ($hostState.Ready) {
+        $rows += New-SHInstallRow microsoft-buildtools 'Microsoft x64 C++ tools and Windows SDK' reuse (
+            [string]$hostState.WindowsSdkVersion) ([string]$hostState.WindowsSdkVersion) 'Use the detected tools and verify them again inside x64 oneAPI.'
+    } else {
+        $rows += New-SHInstallRow microsoft-buildtools 'Microsoft x64 C++ tools and Windows SDK' new 'Missing compatible MSVC or Windows SDK' (
+            $(if ($WindowsSdkVersion) { $WindowsSdkVersion } else { 'Windows SDK 10.0.26100.0 or later' })) (
+            'Use a compatible existing SDK, or explicitly request Microsoft setup with -InstallMicrosoftBuildTools. ' + $hostState.Summary)
+    }
+    [pscustomobject]@{SourceBuild=$true; Host=$hostState; Rows=$rows}
+}
+
 function Confirm-SHInstallComponent {
     [CmdletBinding()]
     param([Parameter(Mandatory)]$Component, [switch]$NonInteractive)

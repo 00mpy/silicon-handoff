@@ -5,11 +5,17 @@ param(
     [string]$OneApiVars, [string]$PythonExe, [string]$ArtifactDirectory, [string]$EngineBinDirectory,
     [switch]$EnableNpu, [string]$WheelDirectory, [switch]$BuildCSharpGraph, [string]$CtagsDirectory,
     [switch]$Offline, [switch]$NoShortcut, [switch]$CheckOnly, [switch]$PlanOnly,
-    [switch]$SkipNpu, [switch]$SkipCSharpGraph, [switch]$NonInteractive
+    [switch]$SkipNpu, [switch]$SkipCSharpGraph, [switch]$NonInteractive,
+    [switch]$InstallMicrosoftBuildTools, [string]$VisualStudioPath, [string]$WindowsSdkVersion, [string]$Components, [switch]$AutoNpu,
+    [switch]$ReturnInstallResult
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Install-Dependencies.ps1')
 . (Join-Path $PSScriptRoot 'Install-Plan.ps1')
+. (Join-Path $PSScriptRoot 'Install-NativeTools.ps1')
+. (Join-Path $PSScriptRoot 'Install-MicrosoftBuildTools.ps1')
+. (Join-Path $PSScriptRoot 'Install-HostPrerequisites.ps1')
+. (Join-Path $PSScriptRoot 'Install-Components.ps1')
 Assert-SHWindows
 if ($EnableNpu -and $SkipNpu) { throw 'Choose -EnableNpu or -SkipNpu, not both.' }
 if ($BuildCSharpGraph -and $SkipCSharpGraph) { throw 'Choose -BuildCSharpGraph or -SkipCSharpGraph, not both.' }
@@ -48,7 +54,6 @@ function Invoke-SHOfflineProbe {
     }
 }
 $git = Get-SHExecutable 'git.exe' -Known @((Join-Path $env:ProgramFiles 'Git\cmd\git.exe'))
-$cmake = Find-SHCMake
 $oneapi = Find-SHOneApi $OneApiVars
 function Test-SHCompatiblePython {
     param([string]$Executable)
@@ -106,6 +111,7 @@ $runtimeFiles = @(
 )
 $jobs = Join-Path $RuntimeRoot 'ReviewBridge\jobs-v2'
 $service = Join-Path $jobs 'service-manager'
+$knowledgeMarker = Join-Path $jobs 'knowledge-default-off'
 $venv = Join-Path $RuntimeRoot 'NPU-Bench\2026-12-08-portable\venv'
 $runPython = Join-Path $venv 'Scripts\python.exe'
 $provenance = Join-Path $RuntimeRoot 'engine-provenance.txt'
@@ -113,7 +119,6 @@ $haveEngine = [bool](Get-SHPlanItem $provenance) -and
     [bool](Get-SHPlanItem (Join-Path $RuntimeRoot 'Arc-Engine-Bonsai\build-sycl2026\bin\llama-server.exe'))
 Write-Host "Silicon Handoff runtime: $RuntimeRoot"
 Write-Host "Git:       $git"
-Write-Host "CMake:     $cmake"
 Write-Host "oneAPI:    $oneapi"
 Write-Host "Python:    $python"
 Write-Host "dotnet:    $dotnet (optional)"
@@ -140,42 +145,78 @@ if (!$SkipNpu -and !$PSBoundParameters.ContainsKey('EnableNpu')) {
     }
 }
 $installNpu = !$SkipNpu -and ($EnableNpu -or $npuDetected)
-$hasNet11 = $false
-if ($dotnet -and !$SkipCSharpGraph) {
-    try {
-        $installedSdks = @(Invoke-SHOfflineProbe {
-            $sdks = @(& $dotnet --list-sdks 2>$null)
-            if ($LASTEXITCODE -eq 0) { $sdks }
-        })
-        $hasNet11 = [bool]($installedSdks -match '^11\.0\.')
-    } catch { Write-Warning 'Could not read installed .NET SDKs. The lightweight graph is still available.' }
-}
+$hasNet11 = !$SkipCSharpGraph -and (Test-SHNet11Sdk -DotNetExecutable $dotnet)
 $installGraph = !$SkipCSharpGraph -and
     ($BuildCSharpGraph -or (!$PSBoundParameters.ContainsKey('BuildCSharpGraph') -and $hasNet11))
+$knowledgeChoice = $null
+$choose = $PSBoundParameters.ContainsKey('Components')
+$legacySelection = $false
+foreach ($flag in @('EnableNpu','SkipNpu','BuildCSharpGraph','SkipCSharpGraph','CtagsDirectory','NoShortcut')) {
+    if ($PSBoundParameters.ContainsKey($flag)) { $legacySelection = $true; break }
+}
+$preview = $CheckOnly -or $PlanOnly
+if (!$choose -and !$legacySelection -and !$preview -and !$Offline -and !$NonInteractive -and ![Console]::IsInputRedirected) {
+    $catalog = @(Get-SHComponentCatalog -DotNetAvailable:$hasNet11 -CtagsAvailable:([bool]$CtagsDirectory))
+    Write-Host 'Choose which Silicon Handoff components to set up. Core is required.'
+    foreach ($option in $catalog) {
+        Write-Host "  $($option.Id): $($option.Label). $($option.Detail)"
+    }
+    $full = ($catalog | Where-Object Default | Select-Object -ExpandProperty Id) -join ', '
+    Write-Host "Full defaults for this system: $full"
+    $Components = Read-Host 'Press Enter for full, or enter comma-separated component IDs (core only for minimal setup)'
+    if (!$Components) { $Components = 'full' }
+    $choose = $true
+}
+if ($choose) {
+    $chosen = @(Resolve-SHComponentSelection -Components $Components -DotNetAvailable:$hasNet11 -CtagsAvailable:([bool]$CtagsDirectory))
+    if (($EnableNpu -and 'npu' -notin $chosen) -or ($SkipNpu -and 'npu' -in $chosen) -or
+        ($BuildCSharpGraph -and 'roslyn' -notin $chosen) -or ($SkipCSharpGraph -and 'roslyn' -in $chosen) -or
+        ($NoShortcut -and 'shortcut' -in $chosen)) {
+        throw 'Component selection conflicts with a legacy enable, skip, or shortcut flag.'
+    }
+    $npuAutomatic = $AutoNpu -or $Components.Trim() -ieq 'full'
+    $installNpu = 'npu' -in $chosen -and (!$npuAutomatic -or $EnableNpu -or $npuDetected)
+    $installGraph = 'roslyn' -in $chosen
+    $knowledgeChoice = 'knowledge' -in $chosen
+    $NoShortcut = 'shortcut' -notin $chosen
+    if ('ctags' -notin $chosen) { $CtagsDirectory = $null }
+    Write-Host "Selected components: $($chosen -join ', ')"
+}
 $need = if ($installNpu) {
-    if ($EnableNpu) { 'enabled by request' } else { "enabled for setup ($npuEvidence)" }
-} elseif ($SkipNpu -or $PSBoundParameters.ContainsKey('EnableNpu')) {
+    if ($EnableNpu -or ($choose -and !$npuAutomatic)) { 'enabled by request' } else { "enabled for setup ($npuEvidence)" }
+} elseif ($SkipNpu -or $PSBoundParameters.ContainsKey('EnableNpu') -or ($choose -and 'npu' -notin $chosen)) {
     'skipped by request'
 } else { 'skipped: no working Intel NPU detected' }
 Write-Host "Intel NPU path: $need"
-$need = if ($installGraph) { 'enabled' } elseif ($SkipCSharpGraph -or $PSBoundParameters.ContainsKey('BuildCSharpGraph')) {
+$need = if ($installGraph) { 'enabled' } elseif ($SkipCSharpGraph -or $PSBoundParameters.ContainsKey('BuildCSharpGraph') -or ($choose -and 'roslyn' -notin $chosen)) {
     'skipped by request'
 } else { 'skipped: .NET 11 SDK not found; lightweight graph still works' }
 Write-Host "Roslyn graph:  $need"
 $missing = [Collections.Generic.List[string]]::new()
-if (!$git) { $missing.Add('Git for Windows: https://gitforwindows.org/') }
-if (!$python -and !(Test-Path -LiteralPath $runPython -PathType Leaf)) { $missing.Add('64-bit CPython 3.12, 3.13 or 3.14 with pip, venv and Tk; recommended 3.12: https://www.python.org/downloads/windows/') }
-if (!$oneapi) { $missing.Add('Intel oneAPI 2026.2 DPC++/C++ and libraries, or -OneApiVars: https://www.intel.com/content/www/us/en/developer/tools/oneapi/oneapi-toolkit-download.html') }
-if (!$EngineBinDirectory -and !$haveEngine -and !$cmake) {
-    $missing.Add('Visual Studio Desktop development with C++, Windows SDK and C++ CMake tools or standalone CMake: https://visualstudio.microsoft.com/downloads/')
+$hostOffers = [Collections.Generic.List[string]]::new()
+if (!$git) { $missing.Add('Git for Windows: https://gitforwindows.org/'); $hostOffers.Add('git') }
+if (!$python -and !(Test-Path -LiteralPath $runPython -PathType Leaf)) {
+    $missing.Add('64-bit CPython 3.12, 3.13 or 3.14 with pip, venv and Tk: https://www.python.org/downloads/windows/')
+    $hostOffers.Add('python')
 }
-if ($BuildCSharpGraph -and !$hasNet11) {
-    $missing.Add('.NET 11 SDK for optional Roslyn graph: https://dotnet.microsoft.com/download/dotnet/11.0')
+if ($installGraph -and !$hasNet11) {
+    $missing.Add('.NET 11 SDK for selected Roslyn graph: https://dotnet.microsoft.com/download/dotnet/11.0')
+    $hostOffers.Add('dotnet')
+}
+$cppRuntime = Get-SHVisualCppRuntime
+if ($cppRuntime.Present -and $cppRuntime.Version) {
+    Write-Host "Microsoft Visual C++ x64 runtime DLL version: $($cppRuntime.Version)"
+    if ($cppRuntime.Version -lt [version]'14.52.37029.0') {
+        Write-Warning 'The detected Visual C++ DLLs are older than the tested 14.52.37029.0 setup. The DLL inventory alone does not prove engine compatibility; validate the engine before use.'
+    }
+}
+if (!$cppRuntime.Present -and $cppRuntime.Missing) {
+    $missing.Add('The Microsoft x64 Visual C++ Runtime DLLs are missing.')
+    $hostOffers.Add('vcredist')
 }
 foreach ($directory in @($ArtifactDirectory, $EngineBinDirectory, $CtagsDirectory, $WheelDirectory)) {
     if ($directory -and !(Test-Path -LiteralPath $directory -PathType Container)) { throw "Folder not found: $directory" }
 }
-$preview = $CheckOnly -or $PlanOnly
 $noticeScript = Join-Path $PSScriptRoot 'Install-Release-Notice.ps1'
 if (!$preview -and !$Offline -and (Test-Path -LiteralPath $noticeScript -PathType Leaf)) {
     try {
@@ -231,7 +272,68 @@ if (!$NoShortcut) {
 $planInputs = @{ RuntimeRoot=$RuntimeRoot; Package=$package; Manifest=$manifest; RuntimeFiles=$runtimeFiles;
     OneApi=$oneapi; EnableNpu=$installNpu; BuildCSharpGraph=$installGraph; CtagsDirectory=$CtagsDirectory;
     NoShortcut=(!$shortcutPath); ShortcutPath=$shortcutPath; EngineBinDirectory=$EngineBinDirectory }
-$plan = @(Get-SHInstallPlan @planInputs)
+$nativeInputs = @{Manifest=$manifest; RuntimeRoot=$RuntimeRoot; ArtifactDirectory=$ArtifactDirectory;
+    EngineBinDirectory=$EngineBinDirectory; Offline=$Offline;
+    VisualStudioPath=$VisualStudioPath; WindowsSdkVersion=$WindowsSdkVersion}
+function Get-SHFullInstallPlan {
+    $planned = @(Get-SHInstallPlan @planInputs)
+    $enginePlan = $planned | Where-Object Id -EQ 'engine' | Select-Object -First 1
+    $native = Get-SHNativeBuildPlan -Engine $enginePlan @nativeInputs
+    $wasOff = [bool](Get-SHPlanItem $knowledgeMarker)
+    $before = if ($wasOff) { 'off' } else { 'on' }
+    $after = if ($null -eq $knowledgeChoice) { $before }
+        elseif ($knowledgeChoice) { 'on' } else { 'off' }
+    $policyState = if ($before -eq $after) { 'reuse' }
+        elseif ($recognizedRuntime) { 'replace' } else { 'new' }
+    $policy = New-SHInstallRow knowledge-policy 'Knowledge-assisted review default' $policyState $before $after (
+        'Controls automatic use only; existing project graph notes and the explicit override are retained.') update
+    [pscustomobject]@{Rows=@($planned + $native.Rows + $policy); Native=$native}
+}
+$fullPlan = Get-SHFullInstallPlan
+$plan = $fullPlan.Rows
+$nativePlan = $fullPlan.Native
+function Get-SHBuildHostIdentity($State) {
+    @($State.Ready,$State.VisualStudioPath,$State.VcVarsAllPath,$State.MsvcVersion,$State.WindowsSdkVersion,$State.WindowsSdkRoot) -join '|'
+}
+$approvedBuildHost = Get-SHBuildHostIdentity $nativePlan.Host
+$offerMicrosoft = !$PSBoundParameters.ContainsKey('InstallMicrosoftBuildTools') -or $InstallMicrosoftBuildTools
+$hostCanInstall = $offerMicrosoft -and !$preview -and !$Offline -and !$NonInteractive -and ![Console]::IsInputRedirected
+$oneApiComponents = Get-SHOneApiComponents -OneApi $oneapi
+$intelGuiNeedsMicrosoft = !$nativePlan.SourceBuild -and !$oneApiComponents.CoreRuntime
+$prerequisiteHost = $nativePlan.Host
+if ($intelGuiNeedsMicrosoft) {
+    # A ready prebuilt runtime never needs MSVC. This only checks readiness for
+    # the full Intel vendor GUI when its runtime is absent.
+    $selection = @{VisualStudioPath=$VisualStudioPath; WindowsSdkVersion=$WindowsSdkVersion}
+    $prerequisiteHost = Get-MicrosoftBuildToolsStatus @selection
+    if (!$prerequisiteHost.Ready -and !$hostCanInstall) {
+        $missing.Add('The full Intel Toolkit installer checks for Microsoft development tools. Install or expose a compatible Intel runtime separately, or rerun online with -InstallMicrosoftBuildTools before opening Intel setup.')
+    }
+}
+if (!$oneApiComponents.CoreRuntime) {
+    $missing.Add('Intel oneAPI 2026.2 SYCL, oneMKL, TBB and OpenMP runtime libraries are required even with a trusted prebuilt or existing engine. Supply -OneApiVars for a custom installation.')
+    $hostOffers.Add('oneapi')
+}
+if (!$oneApiComponents.DnnlRuntime) {
+    $missing.Add('Intel GPU/SYCL oneDNN runtime is required even with a trusted prebuilt or existing engine. It is supplied separately from the oneAPI Toolkit.')
+    $hostOffers.Add('onednn')
+}
+if ($nativePlan.SourceBuild) {
+    if (!$oneApiComponents.Compiler -or !$oneApiComponents.Mkl) {
+        $missing.Add('A native source build needs the Intel oneAPI 2026.2 DPC++ compiler and oneMKL SYCL development components.')
+        if (!$hostOffers.Contains('oneapi')) { $hostOffers.Add('oneapi') }
+    }
+    if (!$oneApiComponents.Dnnl) {
+        $missing.Add('A native source build needs the Intel GPU/SYCL oneDNN development component.')
+        if (!$hostOffers.Contains('onednn')) { $hostOffers.Add('onednn') }
+    }
+}
+if ($nativePlan.SourceBuild -and !$nativePlan.Host.Ready -and !$hostCanInstall) {
+    $missing.Add('Native source build requires Microsoft x64 C++ tools and a compatible Windows SDK. Use an existing Visual Studio installation, or run the normal online installer with -InstallMicrosoftBuildTools to review Microsoft setup.')
+}
+if ($InstallMicrosoftBuildTools -and ($preview -or $Offline -or $NonInteractive)) {
+    Write-Host 'Microsoft host installation is disabled in preview, Offline and NonInteractive modes.'
+}
 $rows = @{}
 Write-Host 'Component plan (compared with the reviewed pins in this checkout):'
 foreach ($row in $plan) {
@@ -271,18 +373,43 @@ $blocked = @($plan | Where-Object { $_.State -eq 'blocked' -or
     ($_.State -eq 'replace' -and ($_.Id -in $immutable -or ($_.Id -eq 'engine' -and $_.Reason -ne 'repair'))) })
 $nextRoot = Join-Path (Split-Path -Parent $RuntimeRoot) ((Split-Path -Leaf $RuntimeRoot) + '-next')
 if ($blocked.Count) {
-    Write-Warning 'This existing profile cannot safely be updated in place. Its files have not been changed.'
-    Write-Host "Use a fresh local folder to install side by side, for example: .\scripts\Install.ps1 -RuntimeRoot '$nextRoot' -PlanOnly"
+    $incompatible = @($blocked | Where-Object { $_.Id -in @('runtime','engine','bonsai','opencode','python','npu-model','native-cache') })
+    if ($recognizedRuntime -and $incompatible.Count) {
+        Write-Warning 'This existing profile cannot safely be updated in place. Its files have not been changed.'
+        Write-Host "Use a fresh local folder to install side by side, for example: .\scripts\Install.ps1 -RuntimeRoot '$nextRoot' -PlanOnly"
+    } else {
+        Write-Warning 'Some selected components cannot be prepared with the current inputs. See each blocked row for the fix. No runtime files were changed.'
+    }
 }
 if ($missing.Count) { Write-Warning ('Missing prerequisites:' + [Environment]::NewLine + ($missing -join [Environment]::NewLine)) }
 if ($preview) {
     Write-Host 'Plan only; no downloads, prompts, compilation, copies or service changes were made.'
-    if (!$haveEngine -and !$EngineBinDirectory) { Write-Host 'The build checks cl, icx and Ninja after loading oneAPI in the same shell.' }
+    if ($nativePlan.SourceBuild) {
+        Write-Host 'The source build uses pinned standalone CMake and Ninja and verifies MSVC, the Windows SDK, and icx together in x64 oneAPI.'
+    }
     if ($CheckOnly -and ($missing.Count -or $blocked.Count)) { throw 'Preflight did not pass. See the component plan above.' }
     return
 }
-if ($missing.Count) { throw 'Install the missing prerequisites and rerun.' }
-if ($blocked.Count) { throw 'Choose a fresh runtime root (then rerun the plan before installing).' }
+if ($blocked.Count) { throw 'Resolve the blocked components in the plan before installing.' }
+if ($missing.Count) {
+    if (!$Offline -and !$NonInteractive -and ![Console]::IsInputRedirected) {
+        $msMissing = ($nativePlan.SourceBuild -or $intelGuiNeedsMicrosoft) -and !$prerequisiteHost.Ready
+        if ($msMissing -and $hostCanInstall) {
+            $selection = @{VisualStudioPath=$VisualStudioPath; WindowsSdkVersion=$WindowsSdkVersion}
+            $microsoft = Install-MicrosoftBuildTools @selection
+            Write-Host $microsoft.Message
+            Write-Host 'After Microsoft setup finishes, open a fresh PowerShell session and rerun this command. No runtime payload was changed.'
+            return
+        }
+        $offersNow = @($hostOffers | Where-Object { !$msMissing -or $_ -notin @('oneapi','onednn') })
+        if ($offersNow.Count) {
+            Invoke-SHHostPrerequisites -Components $offersNow -Offline:$Offline -NonInteractive:$NonInteractive
+            Write-Host 'When approved prerequisite installers complete, open a fresh PowerShell session and rerun setup. No runtime payload was changed.'
+            return
+        }
+    }
+    throw 'Install the missing prerequisites and rerun.'
+}
 
 function Get-SHApprovalFileSignature {
     # Small files the installer can replace. Immutable artifacts and installed
@@ -291,7 +418,7 @@ function Get-SHApprovalFileSignature {
     foreach ($relative in $runtimeFiles) {
         $targets += (Join-Path $package $relative), (Join-Path $RuntimeRoot $relative)
     }
-    $targets += (Join-Path $service 'OneApiEnv.cmd')
+    $targets += (Join-Path $service 'OneApiEnv.cmd'), $knowledgeMarker
     if ($planInputs.ShortcutPath) { $targets += $planInputs.ShortcutPath }
     if ($planInputs.CtagsDirectory) {
         foreach ($kit in Get-ChildItem -LiteralPath $planInputs.CtagsDirectory -File |
@@ -316,7 +443,7 @@ foreach ($row in $plan | Where-Object State -EQ 'replace') {
         Write-Host "  Retaining $($row.Name): replacement not approved."
     }
 }
-$required = @('engine','bonsai','opencode','python','bridge','oneapi')
+$required = @('engine','bonsai','opencode','python','bridge','oneapi','cmake','ninja')
 if ($required | Where-Object { $declined.ContainsKey($_) }) {
     throw 'A required component replacement was declined. Nothing was changed; use a separate runtime root to keep both profiles.'
 }
@@ -340,11 +467,11 @@ function Assert-SHMutationAnchors {
     foreach ($folder in @(
         '.empty-git-template', 'ReviewBridge\jobs-v2\fixture', 'ReviewBridge\jobs-v2\fixture\.git',
         'Arc-Engine-Bonsai', 'Arc-Engine-Bonsai\.git', 'Arc-Engine-Bonsai\build-sycl2026',
-        'Arc-Engine-Bonsai\build-sycl2026\bin', 'OpenCode', 'downloads', 'models'
+        'Arc-Engine-Bonsai\build-sycl2026\bin', 'OpenCode', 'downloads', 'models', 'tools'
     )) {
         [void](Get-SHPlanItem (Join-Path $RuntimeRoot $folder) -Directory)
     }
-    foreach ($file in @('.install.lock', '.silicon-handoff-runtime', 'ReviewBridge\jobs-v2\active.lock',
+    foreach ($file in @('.install.lock', '.silicon-handoff-runtime', 'ReviewBridge\jobs-v2\active.lock', 'ReviewBridge\jobs-v2\knowledge-default-off',
         'ReviewBridge\jobs-v2\fixture\calculator.py', 'ReviewBridge\jobs-v2\service-manager\silicon-handoff.ico')) {
         [void](Get-SHPlanItem (Join-Path $RuntimeRoot $file))
     }
@@ -375,8 +502,10 @@ try {
     Assert-SHMutationAnchors
     $drift = (@(Get-SHApprovalFileSignature) -join ',') -cne $approvedFiles
     if ($recognizedRuntime) {
-        $currentPlan = @(Get-SHInstallPlan @planInputs) | ConvertTo-Json -Depth 4 -Compress
-        $drift = $drift -or $currentPlan -cne $approvedPlan
+        $current = Get-SHFullInstallPlan
+        $currentPlan = $current.Rows | ConvertTo-Json -Depth 4 -Compress
+        $drift = $drift -or $currentPlan -cne $approvedPlan -or
+            (Get-SHBuildHostIdentity $current.Native.Host) -cne $approvedBuildHost
     } else {
         # The new root now contains our lock files. Anything else appearing
         # since plan time means we no longer have approval for this target.
@@ -388,6 +517,15 @@ try {
             Where-Object Name -NE 'active.lock' | Select-Object -First 1)
     }
     if ($drift) { throw 'Runtime or checkout changed after preflight. Rerun the installer to review and approve the current plan. No update was applied.' }
+    $selectedHost = $nativePlan.Host
+    if ($nativePlan.SourceBuild -and !$selectedHost.Ready) {
+        if (!$hostCanInstall) { throw 'Microsoft host tools cannot be automatically installed in this mode.' }
+        $selection = @{VisualStudioPath=$VisualStudioPath; WindowsSdkVersion=$WindowsSdkVersion}
+        $microsoft = Install-MicrosoftBuildTools @selection
+        if (!$microsoft.Ready) { throw ("Microsoft host setup did not proceed: " + $microsoft.Message) }
+        $selectedHost = Get-MicrosoftBuildToolsStatus @selection
+        if (!$selectedHost.Ready) { throw 'Microsoft setup completed but compatible x64 C++ tools and SDK still could not be verified. No runtime payload was changed.' }
+    }
     if (!(Test-Path -LiteralPath $marker -PathType Leaf)) {
         'silicon-handoff runtime v1' | Set-Content -LiteralPath $marker -Encoding ASCII -NoNewline
     }
@@ -422,7 +560,16 @@ try {
         Copy-Item -LiteralPath $publicFixture -Destination $fixtureFile -Force
     }
 
-    $engineInputs = @{Manifest=$manifest; RuntimeRoot=$RuntimeRoot; Git=$git; CMake=$cmake; OneApi=$oneapi; EngineBinDirectory=$EngineBinDirectory; Offline=$Offline}
+    $engineInputs = @{Manifest=$manifest; RuntimeRoot=$RuntimeRoot; Git=$git; OneApi=$oneapi;
+        EngineBinDirectory=$EngineBinDirectory; Offline=$Offline}
+    if ($nativePlan.SourceBuild) {
+        $tools = Install-SHNativeTools -RuntimeRoot $RuntimeRoot -Manifest $manifest -ArtifactDirectory $ArtifactDirectory -Offline:$Offline
+        $engineInputs.CMake = $tools.CMake
+        $engineInputs.Ninja = $tools.Ninja
+        $engineInputs.VcVarsAllPath = $selectedHost.VcVarsAllPath
+        $engineInputs.WindowsSdkVersion = $selectedHost.WindowsSdkVersion
+        $engineInputs.VisualStudioPath = $selectedHost.VisualStudioPath
+    }
     Invoke-SHOfflineProbe { Install-SHEngine @engineInputs }
     $artifactInputs = @{ArtifactDirectory=$ArtifactDirectory; Offline=$Offline}
     $null = Receive-SHArtifact -Item $manifest.bonsai -Directory (Join-Path $RuntimeRoot 'models') @artifactInputs
@@ -438,6 +585,13 @@ try {
         if ($WheelDirectory) { $pipArgs += @('--no-index', '--find-links', (Get-Item -LiteralPath $WheelDirectory).FullName) }
         else { $pipArgs += @('--index-url', 'https://pypi.org/simple') }
         if ($rows['npu-python'].State -ne 'reuse') {
+            # An approved update may target a portable venv made without pip.
+            # Bootstrap from Python's bundled wheels only, never the network.
+            $null = & $runPython -I -B -m pip --version 2>$null
+            if ($LASTEXITCODE -ne 0) {
+                Invoke-SHNative $runPython @('-I','-B','-m','ensurepip','--upgrade') 'Bootstrap private pip from bundled wheels'
+            }
+            Invoke-SHNative $runPython @('-I','-B','-m','pip','--version') 'Verify private pip'
             Invoke-SHNative $runPython ($pipArgs + $manifest.npu.pythonPackages) 'Pinned NPU Python dependencies'
             Invoke-SHNative $runPython @('-I', '-B', '-m', 'pip', '--isolated', '--disable-pip-version-check', 'check') 'Verify NPU dependencies'
         }
@@ -451,6 +605,13 @@ try {
             (Get-FileHash -LiteralPath $source.FullName).Hash -ceq (Get-FileHash -LiteralPath $dest).Hash) { continue }
         [void](New-Item -Path (Split-Path $dest -Parent) -ItemType Directory -Force)
         Copy-Item -LiteralPath $source.FullName -Destination $dest -Force
+    }
+    if ($rows['knowledge-policy'].State -in @('new','replace') -and !$declined.ContainsKey('knowledge-policy')) {
+        if ($rows['knowledge-policy'].Target -eq 'off') {
+            'knowledge-default-off v1' | Set-Content -LiteralPath $knowledgeMarker -Encoding ascii -NoNewline
+        } elseif (Get-SHPlanItem $knowledgeMarker) {
+            Remove-Item -LiteralPath $knowledgeMarker -Force
+        }
     }
     if ($rows['oneapi'].State -ne 'reuse') {
         @('@echo off', ('call "' + $oneapi + '" intel64 >nul'), 'if errorlevel 1 exit /b 1', 'set') |
@@ -493,4 +654,7 @@ try {
 } finally {
     try { if ($jobLock) { $jobLock.Dispose() } }
     finally { if ($lock) { $lock.Dispose() } }
+}
+if ($ReturnInstallResult) {
+    [pscustomobject]@{ Kind='silicon-handoff-install-result-v1'; Status='installed'; RuntimeRoot=$RuntimeRoot }
 }
