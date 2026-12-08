@@ -85,7 +85,7 @@ try {
         'OpenCode\NpuSearch.py', 'ReviewBridge\review_bridge.py',
         'ReviewBridge\jobs-v2\backends.py', 'ReviewBridge\jobs-v2\graph.py',
         'ReviewBridge\jobs-v2\job.py', 'ReviewBridge\jobs-v2\routing.py', 'ReviewBridge\jobs-v2\snapshot.py',
-        'ReviewBridge\jobs-v2\knowledge.py',
+        'ReviewBridge\jobs-v2\knowledge.py', 'ReviewBridge\jobs-v2\semantic_cache.py',
         'ReviewBridge\jobs-v2\SourceGraph.cs', 'ReviewBridge\jobs-v2\SourceGraph.csproj', 'ReviewBridge\jobs-v2\NuGet.Config',
         'ReviewBridge\jobs-v2\Job.cmd', 'ReviewBridge\jobs-v2\test_jobs.py',
         'ReviewBridge\jobs-v2\service-manager\common.py', 'ReviewBridge\jobs-v2\service-manager\control.py',
@@ -93,17 +93,8 @@ try {
         'ReviewBridge\jobs-v2\service-manager\panel_theme.py', 'ReviewBridge\jobs-v2\service-manager\test_panel_theme.py',
         'ReviewBridge\jobs-v2\service-manager\enabled-for-jobs'
     )
-    foreach ($relative in $runtimeFiles) {
-        $source = Get-Item -LiteralPath (Join-Path $package $relative) -ErrorAction Stop
-        if ($source.PSIsContainer -or $source.LinkType -in @('SymbolicLink','Junction')) { throw "Invalid package file: $relative" }
-        $dest = Join-Path $RuntimeRoot $relative
-        [void](New-Item -Path (Split-Path $dest -Parent) -ItemType Directory -Force)
-        Copy-Item -LiteralPath $source.FullName -Destination $dest -Force
-    }
     $jobs = Join-Path $RuntimeRoot 'ReviewBridge\jobs-v2'
     $service = Join-Path $jobs 'service-manager'
-    @('@echo off', ('call "' + $oneapi + '" intel64 >nul'), 'if errorlevel 1 exit /b 1', 'set') |
-        Set-Content -LiteralPath (Join-Path $service 'OneApiEnv.cmd') -Encoding ASCII
     $venv = Join-Path $RuntimeRoot 'NPU-Bench\2026-12-08-portable\venv'
     $runPython = Join-Path $venv 'Scripts\python.exe'
     if (!(Test-Path -LiteralPath $runPython -PathType Leaf)) { Invoke-SHNative $python @('-I', '-B', '-m', 'venv', $venv) 'Private Python environment' }
@@ -152,6 +143,16 @@ try {
         Invoke-SHNative $runPython ($pipArgs + $manifest.npu.pythonPackages) 'Optional NPU Python dependencies'
         Invoke-SHNative $runPython @('-I', '-B', '-m', 'pip', '--isolated', '--disable-pip-version-check', 'check') 'Verify NPU dependencies'
     }
+    # Only refresh runnable bridge files after the existing engine, artifacts, and requested dependencies validate.
+    foreach ($relative in $runtimeFiles) {
+        $source = Get-Item -LiteralPath (Join-Path $package $relative) -ErrorAction Stop
+        if ($source.PSIsContainer -or $source.LinkType -in @('SymbolicLink','Junction')) { throw "Invalid package file: $relative" }
+        $dest = Join-Path $RuntimeRoot $relative
+        [void](New-Item -Path (Split-Path $dest -Parent) -ItemType Directory -Force)
+        Copy-Item -LiteralPath $source.FullName -Destination $dest -Force
+    }
+    @('@echo off', ('call "' + $oneapi + '" intel64 >nul'), 'if errorlevel 1 exit /b 1', 'set') |
+        Set-Content -LiteralPath (Join-Path $service 'OneApiEnv.cmd') -Encoding ASCII
     if ($BuildCSharpGraph) {
         Invoke-SHNative $dotnet @('build', (Join-Path $jobs 'SourceGraph.csproj'), '-c', 'Release',
             '--configfile', (Join-Path $jobs 'NuGet.Config')) 'Optional Roslyn graph build'

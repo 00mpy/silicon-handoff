@@ -32,12 +32,12 @@ Use native **64-bit Windows 11** and **PowerShell 7.2+**. Keep the Git checkout 
 
 | Work | Default route | Why |
 | --- | --- | --- |
-| Scope Git changes, parse code, exact search | CPU | Little startup cost, predictable. |
-| Semantic ranking over more source | Optional Intel NPU | The BGE embedder runs here, not Bonsai. Auto can fall back to CPU search. |
+| Scope Git changes, refresh code map, verify exact references | CPU | Deterministic work against the selected snapshot. |
+| Rank eligible review context automatically | Intel NPU when available | The BGE embedder ranks candidates. If the NPU path is unavailable, automatic jobs report a CPU lexical fallback. |
 | Generate a local review or proposed edit | Intel Arc GPU | Bonsai is the large model. The control process loads it on demand and can unload it after inactivity. |
 | CPU-only Bonsai | Explicit, experimental | Higher latency and a RAM guard. It is not the NPU route. |
 
-Auto is not model training. The bridge uses workload rules to pick retrieval and learns serial versus overlapping preparation from comparable local timings. It does not infer a universally fastest device or train Bonsai. Explicit pins stay explicit. A successful review receipt means the job completed and its output parsed, not that the finding is true. Check every finding against the source.
+Automatic ranking tries the configured Intel NPU when it has eligible candidates, even for a short shortlist. Install the [optional NPU components](guides/windows.md#enable-and-verify-intel-npu-ranking) to use that path. Explicit device and ranking choices stay explicit. The bridge uses comparable local timings to choose serial or overlapping preparation, not to train Bonsai or invent a universally fastest device. A successful review is not proof that its findings are true; check them against the source.
 
 ## Reference workstation
 

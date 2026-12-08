@@ -57,9 +57,10 @@ def compare(fixture, scope, runs):
             if (not on["knowledge_search_narrowed"] or not 0 < after < before
                     or not samples["off"][-1]["ordinary_tail_included"]
                     or samples["on"][-1]["ordinary_tail_included"]
-                    or rank_inputs["off"] != [before] or rank_inputs["on"]):
+                    or rank_inputs["off"] != [before] or rank_inputs["on"] != [after]):
                 raise RuntimeError("The strong HEAD match did not narrow actual optional selection.")
-        elif on["knowledge_search_narrowed"] or before != after:
+        elif (on["knowledge_search_narrowed"] or before != after
+              or rank_inputs["off"] != [before] or rank_inputs["on"] != [after]):
             raise RuntimeError("Knowledge must not narrow a changed-file review.")
     return {
         "matched_diff_and_code_map": True,

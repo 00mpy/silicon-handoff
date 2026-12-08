@@ -1,8 +1,10 @@
 """Pinned local inference, with no cloud providers, tool execution or proxy routing."""
 from contextlib import contextmanager
 from functools import lru_cache
+from hashlib import sha256
 import http.client
 import ctypes
+from importlib.metadata import distribution, version as package_version
 import importlib.util
 import json
 import msvcrt
@@ -12,6 +14,8 @@ import re
 import secrets
 import subprocess
 import time
+
+import semantic_cache
 
 
 HERE = Path(__file__).resolve().parent
@@ -306,14 +310,68 @@ def raw(port,prompt,tokens):
         raise BackendError("Bonsai returned no generated text.")
     return out, res.get("timings",{})
 
-def npu(query, docs):
+def _file_stamp(path):
+    s = path.stat()
+    return s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_ino
+
+
+def _npu_fingerprint(mod):
+    """Identify weights and backend without persisting paths or weaker metadata keys."""
+    runtime = distribution("openvino")
+    model = mod.MODEL
+    files = [Path(mod.__file__), model/"openvino_model.xml", model/"openvino_model.bin",
+             model/"tokenizer.json"]
+    # Read installation metadata and binary files only. Some Windows OpenVINO
+    # plugin version objects depend on a native Core lifetime; fingerprinting
+    # must have no native/runtime dependency before verified inference.
+    plugins = [Path(runtime.locate_file(item)) for item in (runtime.files or ())
+               if item.name.lower() == "openvino_intel_npu_plugin.dll"]
+    if len(plugins) != 1:
+        raise ValueError("A unique installed NPU plugin was not recorded.")
+    files.extend(plugins)
+    stamps = tuple((path, _file_stamp(path)) for path in files)
+    tag = sha256(b"silicon-handoff-npu-rank-v2\0")
+    versions = (runtime.version, package_version("tokenizers"), package_version("numpy"))
+    tag.update(json.dumps(versions, ensure_ascii=True, separators=(",", ":")).encode("ascii") + b"\0")
+    for path, stamp in stamps:
+        # Hash the full bytes of all model inputs exactly once per cached job.
+        if not 0 < stamp[0] <= 512 * 1024 * 1024:
+            raise ValueError("Invalid NPU fingerprint input.")
+        tag.update(path.name.encode("utf-8") + b"\0" + str(stamp[0]).encode("ascii") + b"\0")
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                tag.update(block)
+        if _file_stamp(path) != stamp:
+            raise OSError("NPU model files changed during fingerprinting.")
+    return tag.hexdigest(), stamps
+
+
+def _npu_module():
     spec=importlib.util.spec_from_file_location("verified_npu_rank",OPEN/"NpuSearch.py")
     mod=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    embed=mod.embedder()
-    target=embed("Represent this sentence for searching relevant passages: "+query[:240])
-    scores=[]
-    for i,(path,ln,chunk) in enumerate(docs[:72]):
-        vec=embed(path+" "+chunk[:900])
-        scores.append((round(float(target@vec),5),i))
-    return [(docs[i][0],docs[i][1],score) for score,i in sorted(scores,reverse=True)[:8]]
+    return mod
+
+
+def npu(query, docs, *, project_root=None, telemetry=None):
+    mod = _npu_module()
+    cache_dir = None
+    runtime_key, stamps = None, ()
+    appdata = os.environ.get("LOCALAPPDATA")
+    if project_root is not None and appdata and Path(appdata).is_absolute():
+        cache_dir = Path(appdata)/"SiliconHandoff"/"semantic-cache"
+        try:
+            runtime_key, stamps = _npu_fingerprint(mod)
+        except (AttributeError, ImportError, ValueError, OSError, RuntimeError):
+            pass  # Cache is optional. The supported NPU-only inference still runs.
+    embed=mod.embedder()  # The loader verifies OpenVINO EXECUTION_DEVICES before returning.
+    try:
+        if any(_file_stamp(path) != stamp for path, stamp in stamps):
+            runtime_key = None
+    except OSError:
+        runtime_key = None
+    hits, stats = semantic_cache.rank(query, docs, embed, cache_dir=cache_dir,
+                                      project_root=project_root, runtime_key=runtime_key)
+    if telemetry is not None:
+        telemetry.update(stats, semantic_query_on_npu=True)
+    return hits

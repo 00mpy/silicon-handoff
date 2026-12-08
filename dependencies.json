@@ -18,6 +18,7 @@
     "modelDirectory": "NPU-Bench/2026-12-08-portable/bge-base-int8-9a76c2f",
     "pythonPackages": [
       "openvino==2026.4.1",
+      "openvino-telemetry==2026.5.1",
       "numpy==2.5.5",
       "tokenizers==0.22.2"
     ],

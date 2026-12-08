@@ -23,6 +23,12 @@ Run `.\scripts\Install.ps1 -CheckOnly` first. Install missing OS tools using the
 
 Exact artifact filenames and hashes are in [dependencies.json](../dependencies.json). Download installers and large artifacts separately from their upstream publishers. Supply an already built, matching engine for a fully offline setup. Optional native C# graph build targets .NET 11 and uses its SDK-shipped Roslyn assemblies; do not put private NuGet feeds into the package. Without optional tools, the bridge still does Git scoping and lexical retrieval. Graph results are navigation aids, not a proof of call-graph completeness.
 
+## Upgrade an existing Silicon Handoff runtime
+
+Stop the runtime through its normal control panel. From the updated checkout, rerun Install.ps1 against the same runtime root. Add -EnableNpu to install the pinned NPU packages and BGE model if they are missing. The installer checks the existing model, OpenCode, and matching engine before refreshing the bridge files, and retains the project registry and review history. A checksum mismatch or a different engine release stops the upgrade; don't copy these files over an unrelated OpenCode or custom Apex installation. Use a separate runtime root for those setups.
+
+To keep the existing Start menu entry as it is, use -NoShortcut. After the upgrade, run Test-Install.ps1 against the same root with -VerifyArtifacts and, if NPU support is enabled, -Npu. Rerunning without -EnableNpu does not uninstall an existing NPU setup.
+
 ## Review your own code
 
 Register only a trusted local Git worktree that already has an initial commit. Use a short non-sensitive ID; a Codex client can see job metadata such as this ID and the chosen route.
@@ -46,7 +52,13 @@ Supported scopes: `working` (tracked files and uncommitted changes), `staged`, `
 & $job stats
 ~~~
 
-NPU-only ranking is not LLM generation. Direct NPU requests fail visibly without an available NPU. CPU-only generation is explicit and should not be run alongside another large model. Other applications'/model servers cannot be controlled by the project's memory guard.
+### Enable and verify Intel NPU ranking
+
+Install using `.\scripts\Install.ps1 -EnableNpu`, then run `.\scripts\Test-Install.ps1 -Npu` with GPU inference stopped to verify the Intel NPU path. The driver, OpenVINO and the pinned BGE export are required for NPU ranking. The bridge also works without the optional NPU components.
+
+Automatic ranking tries the NPU when there are eligible source candidates. That applies to automatic ranking and to review or fix jobs with `--hardware auto` or mixed `--rank auto`. A short candidate list does not disable the NPU. If the automatic NPU attempt fails or the device cannot be verified, the job reports CPU lexical fallback. An explicit `rank --hardware npu` or mixed `--rank npu` request fails instead of substituting CPU. A standalone review pinned to `--hardware gpu` or `--hardware cpu`, or mixed mode with `--rank cpu` or no ranking choice, uses ordinary CPU lookup. There is no ranking call if there are no eligible source candidates.
+
+Check the local receipt: `rank_requested` records the preferred ranking device, `rank_attempted` and `rank_device` distinguish an attempt from actual use, and `rank_reason` / `rank_fallback` explain the path. The NPU finds context; it does not generate tokens, control services or write files. Bonsai generation defaults to Arc GPU. CPU-only generation is explicit and should not run alongside another large model. Other model servers are outside this project's memory guard.
 
 ## Connect Codex on the same PC
 

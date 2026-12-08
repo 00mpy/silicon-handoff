@@ -152,8 +152,9 @@ class Fixture:
                 "hardware": "cpu", "focus": FOCUS, **kwargs}
 
 
-def fake_lexical_npu(_focus, windows):
-    """Use a deterministic ordering; this never executes an NPU workload."""
+def fake_lexical_npu(_focus, windows, *, telemetry, **_cache_options):
+    """Simulate a verified backend with deterministic ordering; no hardware is used."""
+    telemetry["semantic_query_on_npu"] = True
     return [(path, line, None) for path, line, _ in windows[:8]]
 
 
@@ -212,7 +213,8 @@ class KnowledgeIntegrationTests(unittest.TestCase):
 
     def test_on_keeps_diff_separate_and_cites_bounded_source_and_test_without_prose(self):
         before_tree = self.fixture.git("status", "--porcelain=v1")
-        with self.fixture.bridge() as (packets, mapped, _):
+        fake_rank = Mock(side_effect=fake_lexical_npu)
+        with self.fixture.bridge(npu_runner=fake_rank) as (packets, mapped, _):
             off = job.run(self.fixture.request(hardware="auto", knowledge="off"))
             on = job.run(self.fixture.request(hardware="auto", knowledge="on"))
         self.assertEqual(len(packets), 2)
@@ -223,6 +225,10 @@ class KnowledgeIntegrationTests(unittest.TestCase):
         self.assertEqual(off["omitted_from_packet"], on["omitted_from_packet"])
         self.assertFalse(on["knowledge_search_narrowed"])
         self.assertEqual(on["knowledge_candidates_before"], on["knowledge_candidates_after"])
+        self.assertEqual(fake_rank.call_count, 2)
+        self.assertEqual(fake_rank.call_args_list[0].args, fake_rank.call_args_list[1].args)
+        self.assert_npu_route(on)
+        self.assert_npu_route(off)
         self.assertIn(TAIL_MARKER, supporting(assisted))
         self.assertEqual(on["knowledge_excerpts"], 2)
         self.assertLessEqual(on["knowledge_context_chars"], 900)
@@ -246,14 +252,17 @@ class KnowledgeIntegrationTests(unittest.TestCase):
         self.assertEqual(len(packets), 3)
         self.assertEqual(packets[0], packets[1])
         self.assertEqual(default["rank_device"], broad["rank_device"])
-        self.assertEqual(fake_rank.call_count, 2)
-        broad_windows = fake_rank.call_args.args[1]
+        self.assertEqual(fake_rank.call_count, 3)
+        _, broad_call, narrow_call = fake_rank.call_args_list
+        broad_windows = broad_call.args[1]
+        narrow_windows = narrow_call.args[1]
         self.assertEqual(len(broad_windows), narrow["knowledge_candidates_before"])
+        self.assertEqual(len(narrow_windows), narrow["knowledge_candidates_after"])
         self.assertTrue(narrow["knowledge_search_narrowed"])
         self.assertLess(narrow["knowledge_candidates_after"], len(broad_windows))
         self.assertLessEqual(narrow["knowledge_candidates_after"], 12)
-        self.assertEqual(narrow["rank_device"], "cpu")
-        self.assertEqual(broad["rank_device"], "npu")  # selected route is mocked
+        self.assert_npu_route(broad)
+        self.assert_npu_route(narrow)
         self.assertEqual(narrow["engine"], broad["engine"])  # generation unchanged
         self.assertEqual(narrow["changed_files"], 0)
         self.assertEqual(broad["omitted_from_packet"], narrow["omitted_from_packet"])
@@ -297,7 +306,7 @@ class KnowledgeIntegrationTests(unittest.TestCase):
                 self.assertEqual(on["knowledge_stale"], stale)
                 self.assertIs(on["knowledge_search_narrowed"], False)
                 self.assertEqual(fake_rank.call_count, 2)
-                self.assertEqual(fake_rank.call_args_list[0], fake_rank.call_args_list[1])
+                self.assertEqual(fake_rank.call_args_list[0].args, fake_rank.call_args_list[1].args)
                 broad_windows = fake_rank.call_args.args[1]
                 self.assertEqual(len(broad_windows), on["knowledge_candidates_before"])
                 self.assertEqual(len(broad_windows), on["knowledge_candidates_after"])
@@ -315,15 +324,145 @@ class KnowledgeIntegrationTests(unittest.TestCase):
             forced = job.run(dict(direct, knowledge="on"))
             explicit_cpu = job.run(dict(base, hardware="cpu", knowledge="on"))
         self.assertEqual(fake_rank.call_count, 2)
-        self.assertEqual(fake_rank.call_args_list[0], fake_rank.call_args_list[1])
+        self.assertEqual(fake_rank.call_args_list[0].args, fake_rank.call_args_list[1].args)
         self.assertEqual(baseline["rank_device"], "npu")
         self.assertEqual(forced["rank_device"], "npu")
         self.assertEqual(explicit_cpu["rank_device"], "cpu")
+        self.assertEqual(explicit_cpu["rank_requested"], "cpu")
+        self.assertEqual(explicit_cpu["rank_attempted"], "cpu")
+        self.assert_npu_route(forced)
         for result in (forced, explicit_cpu):
             self.assertFalse(result["knowledge_search_narrowed"])
             self.assertEqual(result["knowledge_candidates_before"], len(fake_rank.call_args.args[1]))
             self.assertEqual(result["knowledge_candidates_after"], result["knowledge_candidates_before"])
         self.assertTrue(all(TAIL_MARKER in supporting(packet) for packet in packets))
+
+    def assert_npu_route(self, result):
+        self.assertEqual(result["rank_requested"], "npu")
+        self.assertEqual(result["rank_attempted"], "npu")
+        self.assertEqual(result["rank_device"], "npu")
+        self.assertNotIn("rank_fallback", result)
+
+    def test_auto_attempts_npu_for_tiny_rank_review_and_mixed_auto(self):
+        fixture = self.fixture
+        fixture.git("rm", "-qr", "--", "examples")
+        fixture.git("commit", "-qm", "Limit candidate set to a tiny project")
+        fake_rank = Mock(side_effect=fake_lexical_npu)
+        with fixture.bridge(npu_runner=fake_rank) as (packets, _, _):
+            ranked = job.run(fixture.request(action="rank", scope="head", hardware="auto"))
+            reviewed = job.run(fixture.request(scope="head", hardware="auto", knowledge="on"))
+            mixed = job.run(fixture.request(scope="head", hardware="mixed",
+                                            engine="cpu", rank="auto", schedule="serial"))
+        self.assertEqual(len(packets), 2)
+        self.assertEqual(fake_rank.call_count, 3)
+        self.assertTrue(all(0 < len(call.args[1]) < 12 for call in fake_rank.call_args_list))
+        for result in (ranked, reviewed, mixed):
+            self.assert_npu_route(result)
+        self.assertFalse(reviewed["knowledge_search_narrowed"])  # Nothing sizeable to remove.
+        self.assertTrue(found_evidence(packets[0]))
+
+    def test_unavailable_auto_npu_falls_back_with_separate_requested_attempted_actual(self):
+        fixture = self.fixture
+        failure = job.BackendError("Synthetic unavailable NPU marker")
+        unavailable = Mock(side_effect=failure)
+        with fixture.bridge(npu_runner=unavailable) as (packets, _, recorded):
+            ranked = job.run(fixture.request(action="rank", scope="head", hardware="auto"))
+            narrow = job.run(fixture.request(scope="head", hardware="auto", knowledge="on"))
+            mixed = job.run(fixture.request(scope="working", hardware="mixed",
+                                            engine="cpu", rank="auto", schedule="serial"))
+            with self.assertRaises(job.JobError):
+                job.run(fixture.request(action="rank", scope="head", hardware="npu"))
+        self.assertEqual(len(packets), 2)
+        self.assertEqual(unavailable.call_count, 4)
+        self.assertEqual(len(unavailable.call_args_list[1].args[1]), narrow["knowledge_candidates_after"])
+        self.assertTrue(narrow["knowledge_search_narrowed"])
+        self.assertEqual(found_evidence(packets[0]), [f"{POLICY}:2", f"{REGRESSION}:3"])
+        self.assertNotIn(TAIL_MARKER, supporting(packets[0]))
+        self.assertIn(TAIL_MARKER, supporting(packets[1]))
+        self.assertIn("+    return 9", packets[1])
+        for result in (ranked, narrow, mixed):
+            self.assertEqual(result["rank_requested"], "npu")
+            self.assertEqual(result["rank_attempted"], "npu")
+            self.assertEqual(result["rank_device"], "cpu")
+            self.assertIn("lexical", result["rank_fallback"])
+            self.assertNotIn(str(failure), json.dumps(result))
+        self.assertTrue(all(not row[3] for row in recorded))
+
+    def test_returning_hits_is_not_proof_of_npu_execution(self):
+        fixture = self.fixture
+
+        def unverified(_focus, windows, **_options):
+            return [(path, line, None) for path, line, _ in windows[:1]]
+
+        with fixture.bridge(npu_runner=unverified) as (_, _, _):
+            auto = job.run(fixture.request(action="rank", scope="head", hardware="auto"))
+            with self.assertRaises(job.JobError):
+                job.run(fixture.request(action="rank", scope="head", hardware="npu"))
+        self.assertEqual(auto["rank_attempted"], "npu")
+        self.assertEqual(auto["rank_device"], "cpu")
+        self.assertIn("lexical", auto["rank_fallback"])
+        self.assertNotIn("semantic_query_on_npu", auto)
+
+    def test_repeated_snapshot_reuses_only_unchanged_semantic_windows(self):
+        import semantic_cache
+
+        fixture = self.fixture
+        fixture.git("rm", "-qr", "--", "examples")
+        fixture.git("commit", "-qm", "Keep three source files for cache validation")
+        requests = []
+
+        def embed(text):
+            requests.append(text)
+            return [1.0, float(len(text) % 13)]
+
+        def cached_rank(query, docs, *, project_root, telemetry):
+            hits, evidence = semantic_cache.rank(
+                query, docs, embed, cache_dir=fixture.runtime / "semantic-cache",
+                project_root=project_root, runtime_key="synthetic-integration-model",
+            )
+            telemetry.update(evidence, semantic_query_on_npu=True)
+            return hits
+
+        args = fixture.request(hardware="auto", scope="working", knowledge="on")
+        with fixture.bridge(npu_runner=cached_rank) as (packets, _, _):
+            cold = job.run(args)
+            self.assertEqual(len(requests), 4)
+            requests.clear()
+            warm = job.run(args)
+            self.assertEqual(len(requests), 1)
+            self.assertIn(FOCUS, requests[0])
+            requests.clear()
+            write(fixture.repo, ENTRY, "def run():\n    return 11\n")
+            changed = job.run(args)
+        self.assertEqual(len(requests), 2)
+        self.assertTrue(any("return 11" in request for request in requests))
+        self.assertEqual(cold["snapshot"], warm["snapshot"])
+        self.assertNotEqual(warm["snapshot"], changed["snapshot"])
+        self.assertEqual(cold["semantic_cache_misses"], 3)
+        self.assertEqual(warm["semantic_cache_hits"], 3)
+        self.assertEqual(changed["semantic_cache_hits"], 2)
+        self.assertEqual(changed["semantic_cache_misses"], 1)
+        for result in (cold, warm, changed):
+            self.assert_npu_route(result)
+            self.assertIs(result["semantic_query_on_npu"], True)
+        self.assertIn("+    return 11", packets[-1])
+        self.assertNotIn("+    return 9", packets[-1])
+
+    def test_explicit_cpu_and_gpu_bypass_npu_and_preserve_device_override(self):
+        fixture = self.fixture
+        with fixture.bridge() as (packets, _, _):
+            choices = [
+                fixture.request(action="rank", scope="head", hardware="cpu"),
+                fixture.request(scope="head", hardware="gpu"),
+                fixture.request(scope="head", hardware="mixed", engine="gpu", rank="cpu"),
+            ]
+            results = [job.run(cfg) for cfg in choices]
+        self.assertEqual(len(packets), 2)
+        for result in results:
+            self.assertEqual(result["rank_device"], "cpu")
+            self.assertEqual(result["rank_requested"], "cpu")
+            self.assertEqual(result["rank_attempted"], "cpu")
+            self.assertNotIn("rank_fallback", result)
 
     def test_scope_tracks_frozen_head_index_and_working_manifest_versions(self):
         f = self.fixture

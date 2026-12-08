@@ -26,6 +26,8 @@ import snapshot as ss
 from snapshot import JobError
 
 REPORTS=HERE/"results"
+# NPU-first/cache-backed timings are not comparable to old uncached runs.
+NPU_COHORT="v2.2"
 FIXTURE=HERE/"fixture"
 ACTIONS=("review","fix","graph","knowledge","rank","generate","stats","projects")
 SCOPES=("working","staged","last-commit","head")
@@ -109,6 +111,44 @@ def knowledge_candidates(sources,ordinary,hits):
 
 def write_result(root,data):
     (root/"summary.json").write_text(json.dumps(data,indent=2,ensure_ascii=True),encoding="utf-8")
+
+def rank_windows(focus,doc,requested,automatic,cpu_hits,result,phase,*,project_root):
+    """Run optional ranking and distinguish requested, attempted and actual hardware."""
+    result.update(rank_requested=requested,rank_attempted="none",rank_device="none",
+                  rank_reason="No eligible candidate windows.")
+    if not doc:
+        return cpu_hits
+    mark=time.monotonic()
+    result["rank_attempted"]=requested
+    try:
+        if requested=="cpu":
+            result.update(rank_device="cpu",rank_reason="Explicit CPU or lexical-only ranking.")
+            return cpu_hits
+        evidence={}
+        try:
+            hits=backends.npu(focus or "locate relevant source and tests",doc,
+                              project_root=project_root,telemetry=evidence)
+            if evidence.get("semantic_query_on_npu") is not True:
+                raise BackendError("Intel NPU query execution was not verified.")
+        except (BackendError,RuntimeError,ImportError,OSError,ValueError):
+            if not automatic:
+                result["rank_reason"]="Explicit Intel NPU ranking failed; no CPU fallback requested."
+                raise JobError("The explicitly requested Intel NPU did not complete ranking.")
+            result.update(rank_device="cpu",rank_reason="Intel NPU ranking unavailable; used CPU lexical retrieval.",
+                          rank_fallback="NPU unavailable; lexical retrieval used")
+            return cpu_hits
+        result.update(rank_device="npu",rank_reason="Verified Intel NPU ranking completed.")
+        # Publish only bounded receipts, not local cache paths or search data.
+        if evidence.get("semantic_cache") in ("ready","unavailable","disabled"):
+            result["semantic_cache"]=evidence["semantic_cache"]
+        for key in ("semantic_candidates","semantic_cache_hits","semantic_cache_misses"):
+            value=evidence.get(key)
+            if type(value) is int and 0<=value<=72:
+                result[key]=value
+        result["semantic_query_on_npu"]=True
+        return hits
+    finally:
+        phase["rank"]=round(time.monotonic()-mark,2)
 
 def verify_fixture(orig,new):
     """Trusted regression harness. Do not execute arbitrary patched source."""
@@ -266,20 +306,12 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
                 result.update(knowledge_search_narrowed=len(doc)<original_count,
                               knowledge_candidates_before=original_count,knowledge_candidates_after=len(doc))
             if action=="rank":
-                ranker="cpu" if hardware=="cpu" or (hardware=="auto" and len(doc)<12) else "npu"
-                bucket=f"rank/{len(doc)//12}"; plan=ranker; meta_job=True
-                mark=time.monotonic()
-                hits=[(p,i,None) for p,i,_ in doc[:8]]
-                if ranker=="npu":
-                    try:
-                        hits=backends.npu(focus,doc)
-                    except (BackendError,RuntimeError,ImportError,OSError,ValueError):
-                        if hardware!="auto": raise JobError("The explicitly requested Intel NPU did not complete ranking.")
-                        ranker="cpu"
-                        result["rank_fallback"]="NPU unavailable; lexical retrieval used"
-                phase["rank"]=round(time.monotonic()-mark,2)
+                requested="cpu" if hardware=="cpu" else "npu"
+                bucket=f"rank/{len(doc)//12}/{NPU_COHORT}"; plan=requested if doc else None; meta_job=True
+                hits=rank_windows(focus,doc,requested,hardware=="auto",
+                                  [(p,i,None) for p,i,_ in doc[:8]],result,phase,project_root=repo)
                 (root/"ranking.json").write_text(json.dumps(hits,ensure_ascii=True),encoding="utf-8")
-                result.update(rank_device=ranker,hit_count=len(hits),report=str(root/"ranking.json"))
+                result.update(hit_count=len(hits),report=str(root/"ranking.json"))
                 passed=bool(hits)
                 if show: result["hits"]=hits
                 return result
@@ -303,26 +335,24 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
                 return result
             auto_rank=hardware=="auto" or options.get("rank")=="auto"
             auto_schedule=hardware=="auto" or options.get("schedule")=="auto"
-            use_npu=(options.get("rank")=="npu" or
-                     auto_rank and len(doc)>=18 and (scope=="head" or len(changed)>=3))
+            requested="npu" if auto_rank or options.get("rank")=="npu" else "cpu"
+            use_npu=requested=="npu" and bool(doc)
             prepare=("small" if original_count<25 else "medium" if original_count<60 else "large")
-            bucket="/".join((action,engine,prepare,"warm" if w else "cold","npu" if use_npu else "lexical","v2.1"))
+            bucket="/".join((action,engine,prepare,"warm" if w else "cold",
+                             "npu" if use_npu else "lexical",NPU_COHORT if use_npu else "v2.1"))
             if use_knowledge: bucket+="/knowledge-v1"
             if project=="job-fixture": bucket="calibration/"+bucket
-            reason="fixed hardware override" if hardware!="auto" else "default; small job uses CPU lookup"
+            reason="fixed schedule" if not auto_schedule else "automatic schedule"
             plan=options.get("schedule","serial")
             if auto_schedule:
-                plan,reason=routing.choose(routing.history(bucket),action=="review","parallel" if not w and use_npu else "serial")
+                plan,reason=routing.choose(routing.history(bucket),action=="review","parallel" if use_npu else "serial")
             if hardware=="mixed" and (auto_rank or auto_schedule):
                 reason="mixed override; "+reason
-            result.update(engine=engine,rank_device="npu" if use_npu else "cpu",schedule=plan,route_reason=reason,
+            result.update(engine=engine,schedule=plan,route_reason=reason,rank_requested=requested,
+                          rank_attempted="none",rank_device="none",rank_reason="Ranking has not started.",
                           rank_mode="auto" if auto_rank else "fixed",schedule_mode="auto" if auto_schedule else "fixed")
             def ranked():
-                st=time.monotonic()
-                try:
-                    return backends.npu(focus or "locate relevant source and tests",doc) if use_npu and doc else []
-                finally:
-                    phase["rank"]=round(time.monotonic()-st,2)
+                return rank_windows(focus,doc,requested,auto_rank,[],result,phase,project_root=repo)
             def prepared(g,hits):
                 graph.save(root/"code-graph.html",g,meta["snapshot"])
                 result.update(graph=str(root/"code-graph.html"),graph_nodes=len(g["nodes"]),
@@ -359,14 +389,6 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
                     if scope=="head": edit_ok.append(p)
                 edit_ok=sorted(set(edit_ok))[:16] if action=="fix" else []
                 return contract(action,focus,acceptance,edit_ok,pieces,"\n".join(navs),"\n".join(ctx)),set(edit_ok)
-            def collect_npu(call):
-                nonlocal use_npu
-                try: return call()
-                except (BackendError,RuntimeError,ImportError,OSError,ValueError):
-                    if not auto_rank: raise JobError("The explicitly requested Intel NPU did not complete ranking.")
-                    result.update(rank_device="cpu",rank_fallback="NPU unavailable; lexical retrieval used")
-                    use_npu=False
-                    return []
             mark=time.monotonic()
             if plan=="parallel":
                 with ThreadPoolExecutor(max_workers=2) as pool:
@@ -374,12 +396,12 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
                     ih=pool.submit(ranked)
                     with backends.server(engine,runtime) as port:
                         phase["startup"]=round(time.monotonic()-mark,2)
-                        packet,allowed=prepared(ig.result(),collect_npu(ih.result))
+                        packet,allowed=prepared(ig.result(),ih.result())
                         start=time.monotonic()
                         answer=backends.headless(port,packet,runtime)
                         phase["review"]=round(time.monotonic()-start,2)
             else:
-                packet,allowed=prepared(indexed(),collect_npu(ranked))
+                packet,allowed=prepared(indexed(),ranked())
                 mark=time.monotonic()
                 with backends.server(engine,runtime) as port:
                     phase["startup"]=round(time.monotonic()-mark,2)
