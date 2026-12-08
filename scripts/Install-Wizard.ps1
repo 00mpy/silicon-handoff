@@ -45,8 +45,9 @@ function New-SHWizardStartInfo {
     if ('npu' -in $ids) { $start.ArgumentList.Add('-AutoNpu') }
     if ($Preview) { $start.ArgumentList.Add('-PlanOnly') }
     if ($UseOffline) { $start.ArgumentList.Add('-Offline') }
-    if ($OfferMicrosoftTools -and !$UseOffline -and !$Preview) {
-        $start.ArgumentList.Add('-InstallMicrosoftBuildTools')
+    if (!$UseOffline -and !$Preview) {
+        if ($OfferMicrosoftTools) { $start.ArgumentList.Add('-InstallMicrosoftBuildTools') }
+        else { $start.ArgumentList.Add('-InstallMicrosoftBuildTools:$false') }
     }
     foreach ($name in @('RuntimeRoot', 'ArtifactDirectory', 'EngineBinDirectory', 'WheelDirectory', 'CtagsDirectory')) {
         $value = ([string]$Paths[$name]).Trim()
@@ -221,16 +222,17 @@ if ($ValidateUi) {
     }
     if ($checks.core.IsEnabled) { throw 'Core must remain selected.' }
     $testPath = Join-Path $env:TEMP 'Silicon Handoff test & setup'
+    $normalizedTestPath = [IO.Path]::GetFullPath($testPath, $pathBase)
     $controls.RuntimePath.Text = $testPath
     $controls.OfferMicrosoftTools.IsChecked = $true
     $controls.UseOffline.IsChecked = $true
     $run = Get-SHWizardLaunch -Preview
     if (!$run.UseShellExecute -or $run.CreateNoWindow -or $run.WindowStyle -ne 'Normal' -or
-        $run.Verb -or $run.ArgumentList -notcontains $testPath -or $run.ArgumentList -notcontains '-PlanOnly' -or
+        $run.Verb -or $run.ArgumentList -notcontains $normalizedTestPath -or $run.ArgumentList -notcontains '-PlanOnly' -or
         $run.ArgumentList -notcontains '-Offline' -or $run.ArgumentList -notcontains '-NoExit' -or
         $run.ArgumentList -notcontains '-AutoNpu' -or
         $run.ArgumentList -contains '-NonInteractive' -or $run.ArgumentList -contains '-ExecutionPolicy' -or
-        $run.ArgumentList -contains '-InstallMicrosoftBuildTools') {
+        [bool]($run.ArgumentList -like '-InstallMicrosoftBuildTools*')) {
         throw 'Wizard does not use a safe, visible read-only launch.'
     }
     $checks.npu.IsChecked = $false
@@ -243,12 +245,18 @@ if ($ValidateUi) {
     if ('ctags' -notin $ids -or 'npu' -in $ids -or $run.ArgumentList -notcontains '-CtagsDirectory' -or
         $run.ArgumentList -contains '-PlanOnly' -or $run.ArgumentList -contains '-WheelDirectory' -or
         $run.ArgumentList -contains '-AutoNpu' -or
-        $run.ArgumentList -contains '-InstallMicrosoftBuildTools') {
+        [bool]($run.ArgumentList -like '-InstallMicrosoftBuildTools*')) {
         throw 'Wizard did not pass the selected component set to PowerShell.'
     }
     $controls.UseOffline.IsChecked = $false
     if ((Get-SHWizardLaunch).ArgumentList -notcontains '-InstallMicrosoftBuildTools') {
         throw 'The explicitly selected Microsoft setup offer was not passed to PowerShell.'
+    }
+    $controls.OfferMicrosoftTools.IsChecked = $false
+    $run = Get-SHWizardLaunch
+    if ($run.ArgumentList -notcontains '-InstallMicrosoftBuildTools:$false' -or
+        $run.ArgumentList -contains '-InstallMicrosoftBuildTools') {
+        throw 'Deselecting the Microsoft setup offer did not explicitly opt out.'
     }
     $controls.CtagsPath.Text = ''
     if ($checks.ctags.IsEnabled -or $checks.ctags.IsChecked) { throw 'A missing ctags kit cannot be installed.' }
