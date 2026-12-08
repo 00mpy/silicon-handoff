@@ -4,12 +4,22 @@ Keep three kinds of evidence separate: deterministic script/unit checks, on-devi
 
 ## Windows verification ladder
 
-1. **Preflight.** Run `.\scripts\Install.ps1 -CheckOnly` in PowerShell. It checks prerequisites and paths; it does not install the runtime, start services, or prove that a clean Windows installation works.
+1. **Preflight.** Run `.\scripts\Install.ps1 -PlanOnly` to see the read-only component inventory/plan, or `-CheckOnly` to signal a failed preflight when a required input is missing or a component is blocked. Neither mode downloads files, prompts, starts services or proves that a clean Windows installation works.
 2. **Clean install and unit tests.** On a fresh supported Windows environment, follow the [Windows setup](windows.md) with a new local runtime folder, then run `.\scripts\Test-Install.ps1 -Unit`. The synthetic fixture has a checked-in base and an intentionally different working copy. Tests check scope, patch restrictions and service behavior using a fake model. Record the exact build and any skipped optional tests.
 3. **Live smoke test.** Stop **Silicon Handoff Control** services and any older local AI stack using their normal controls. Run `.\scripts\Test-Install.ps1 -Live` with no competing model workload. It starts its own broker and OpenCode, checks real inference and a synthetic code review, explicitly unloads the model, and shuts down the services it started. This tests explicit unload, not timed idle release.
 4. **Panel and idle release, separately.** Open **Silicon Handoff Control** and start services. A status query should leave the model unloaded. Verify that listeners on ports 18382–18384 bind only to `127.0.0.1`; the model listener may not exist yet. Run one local request to load the managed model. After the request ends, note the idle threshold and confirm that no requests are active. Leave the same broker running, without using **Release model memory**, **Stop**, or **Restart**. After the threshold, confirm that the broker still responds with the same process ID, reports the model unloaded, and no longer has a model listener. If the broker disappeared, its PID changed, or the computer slept during the test, idle release is unverified.
 5. **Optional NPU.** Run `.\scripts\Test-Install.ps1 -Npu` separately, with GPU inference off. Confirm OpenVINO reports the NPU as the execution device. Then try an eligible automatic review and inspect `rank_attempted`, `rank_device` and any `rank_fallback` in the receipt. Test fallback in a disposable setup without NPU support: an automatic job should fall back visibly to CPU lexical lookup, while an explicit NPU job should fail. CPU lexical lookup and semantic ranking use different algorithms; their timings alone cannot isolate a hardware effect.
 6. **Review safety.** Check staged and working scope in a disposable repository, and confirm `git status --short` and `git diff --stat` are unchanged after a review. Treat any generated patch as a proposal; inspect and test it independently before applying it.
+
+## Verify an installer upgrade
+
+Use a disposable Silicon Handoff runtime for installer tests, not a working private setup. Record the target runtime and release pins before comparing results.
+
+1. Run `-PlanOnly` against a new destination. Confirm it remains absent or unchanged and that no shortcut or service was changed. Repeat against an exact installed runtime; engine, model and verified matches should be marked `reuse`. Plan output is not proof of execution.
+2. Preview with `-SkipNpu -SkipCSharpGraph -NoShortcut` and check that these components are skipped without being removed. Preview with `-Offline` before using local artifacts; an absent required input should be identified without downloading it.
+3. Exercise confirmation on a disposable profile: decline a required replacement and confirm no install writes occurred. If you decline only an optional change, verify that component remains intact. Supply the original inputs for a matching interrupted engine repair; do not force reuse of missing core binaries or unrecognized provenance.
+4. If a core change is blocked, verify that the previous runtime remains unchanged. Use a different `-RuntimeRoot`; confirm the plan does not adopt or replace an unrelated installation. Do not run both profiles' services at once.
+5. After an approved test apply, run `.\scripts\Test-Install.ps1 -RuntimeRoot $runtime -VerifyArtifacts -Unit` against that test profile. Separately check `-Live` or `-Npu` as appropriate. Confirm a repeated apply reports matching components as reuse and does not rebuild the compatible engine.
 
 ## Compare like for like
 

@@ -445,7 +445,7 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
 
 def run(job,show=False):
     action=job.get("action")
-    knowledge_mode=job.get("knowledge","off")
+    knowledge_mode=job.get("knowledge","on" if action=="review" else "off")
     if not isinstance(knowledge_mode,str) or knowledge_mode not in ("on","off"):
         raise JobError("Knowledge mode must be on or off.")
     if knowledge_mode=="on" and action!="review":
@@ -484,7 +484,7 @@ def serve():
             elif method=="tools/list":
                 result={"tools":[{"name":"run_local_ai_job","description":
                     "Runs a local-only review, authorized fix-in-copy, visual graph, knowledge inspection, rank, raw generation, stats or project list. "
-                    "Knowledge support is opt-in and available only for read-only reviews. "
+                    "Read-only reviews use verified knowledge links by default; use knowledge=off for wider search. "
                     "Use only on explicit user request. Returns job metadata only; local paths and source/model text are not returned.",
                     "inputSchema":{"type":"object","properties":ARGS,"required":["action"],"additionalProperties":False}}]}
             elif method=="tools/call" and p["params"]["name"]=="run_local_ai_job":

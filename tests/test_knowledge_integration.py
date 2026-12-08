@@ -193,23 +193,28 @@ class KnowledgeIntegrationTests(unittest.TestCase):
         with self.fixture.bridge(model=False):
             return job.run(self.fixture.request(action="knowledge", scope=scope, **kwargs), show=True)
 
-    def test_default_off_preserves_packet_and_ignores_ordinary_manifest_changes(self):
+    def test_default_review_matches_explicit_on_and_off_ignores_manifest_changes(self):
         baseline_tree = self.fixture.git("status", "--porcelain=v1")
         with self.fixture.bridge() as (packets, mapped, _):
             default = job.run(self.fixture.request())
-            explicit = job.run(self.fixture.request(knowledge="off"))
-        self.assertEqual(len(packets), 2)
+            explicit_on = job.run(self.fixture.request(knowledge="on"))
+            explicit_off = job.run(self.fixture.request(knowledge="off"))
+        self.assertEqual(len(packets), 3)
         self.assertEqual(packets[0], packets[1])
-        self.assertEqual(default["snapshot"], explicit["snapshot"])
-        self.assertEqual(default["changed_files"], explicit["changed_files"])
+        self.assertEqual(default["snapshot"], explicit_on["snapshot"])
+        self.assertEqual(default["knowledge_status"], "matched")
+        self.assertEqual(default["changed_files"], explicit_off["changed_files"])
+        self.assertNotIn("knowledge_status", explicit_off)
+        self.assertEqual(found_evidence(packets[0]), [f"{POLICY}:2", f"{REGRESSION}:3"])
+        self.assertEqual(found_evidence(packets[2]), [])
         self.assertTrue(all(MANIFEST not in files for files in mapped))
         self.assertEqual(self.fixture.git("status", "--porcelain=v1"), baseline_tree)
 
         write(self.fixture.repo, MANIFEST, manifest(title="A different ordinary title"))
         with self.fixture.bridge() as (after, _, _):
             ignored = job.run(self.fixture.request(knowledge="off"))
-        self.assertEqual(after, packets[:1])
-        self.assertEqual(ignored["snapshot"], default["snapshot"])
+        self.assertEqual(after, packets[2:3])
+        self.assertEqual(ignored["snapshot"], explicit_off["snapshot"])
 
     def test_on_keeps_diff_separate_and_cites_bounded_source_and_test_without_prose(self):
         before_tree = self.fixture.git("status", "--porcelain=v1")
@@ -250,10 +255,12 @@ class KnowledgeIntegrationTests(unittest.TestCase):
             broad = job.run(dict(args, knowledge="off"))
             narrow = job.run(dict(args, knowledge="on"))
         self.assertEqual(len(packets), 3)
-        self.assertEqual(packets[0], packets[1])
-        self.assertEqual(default["rank_device"], broad["rank_device"])
+        self.assertEqual(packets[0], packets[2])
+        self.assertEqual(default["knowledge_search_narrowed"], narrow["knowledge_search_narrowed"])
+        self.assertEqual(default["rank_device"], narrow["rank_device"])
         self.assertEqual(fake_rank.call_count, 3)
-        _, broad_call, narrow_call = fake_rank.call_args_list
+        default_call, broad_call, narrow_call = fake_rank.call_args_list
+        self.assertEqual(default_call.args[1], narrow_call.args[1])
         broad_windows = broad_call.args[1]
         narrow_windows = narrow_call.args[1]
         self.assertEqual(len(broad_windows), narrow["knowledge_candidates_before"])
@@ -506,21 +513,60 @@ class KnowledgeIntegrationTests(unittest.TestCase):
                 self.assertEqual(self.private_hits(excluded), [])
                 self.assertEqual(excluded["knowledge_stale"], 1)
 
-    def test_invalid_graph_falls_back_to_identical_review_packet(self):
-        write(self.fixture.repo, MANIFEST, "Not valid JSON. Do not quote this.")
-        with self.fixture.bridge() as (packets, _, _):
-            job.run(self.fixture.request(knowledge="off"))
-            on = job.run(self.fixture.request(knowledge="on"))
-        self.assertEqual(len(packets), 2)
-        self.assertEqual(on["knowledge_status"], "invalid")
-        self.assertEqual(on["knowledge_excerpts"], 0)
-        self.assertEqual(packets[0], packets[1])
+    def test_default_review_with_invalid_or_missing_graph_preserves_baseline_packet(self):
+        fixture = self.fixture
+        write(fixture.repo, MANIFEST, "Not valid JSON. Do not quote this.")
+        for state in ("invalid", "missing"):
+            with self.subTest(state=state):
+                if state == "missing":
+                    fixture.git("rm", "--cached", "--", MANIFEST)
+                with fixture.bridge() as (packets, _, _):
+                    job.run(fixture.request(knowledge="off"))
+                    default = job.run(fixture.request())
+                self.assertEqual(len(packets), 2)
+                self.assertEqual(default["knowledge_status"], state)
+                self.assertFalse(default["knowledge_search_narrowed"])
+                self.assertEqual(default["knowledge_excerpts"], 0)
+                self.assertEqual(packets[0], packets[1])
 
-    def test_fix_rejects_explicit_on_before_model_or_resolution(self):
-        with self.fixture.bridge(model=False):
-            with patch.object(knowledge, "select", side_effect=AssertionError("Fix consulted manifest")):
-                with self.assertRaises(job.JobError):
-                    job.run(self.fixture.request(knowledge="on", action="fix", acceptance="Return 9."))
+    def test_nonreview_jobs_never_get_review_default_or_accept_explicit_on(self):
+        with patch.object(knowledge, "select", side_effect=AssertionError("Non-review consulted manifest")):
+            with self.fixture.bridge() as (packets, _, _):
+                fix = self.fixture.request(action="fix", acceptance="Return 9.")
+                default_fix = job.run(fix)
+                job.run(dict(fix, knowledge="off"))
+                ranked = job.run(self.fixture.request(action="rank"))
+                self.assertEqual(len(packets), 2)
+                self.assertEqual(packets[0], packets[1])
+                for result in (default_fix, ranked):
+                    self.assertNotIn("knowledge_status", result)
+            with self.fixture.bridge(model=False):
+                for action in ("fix", "rank", "graph"):
+                    with self.subTest(action=action):
+                        with self.assertRaises(job.JobError):
+                            job.run(self.fixture.request(knowledge="on", action=action,
+                                                         acceptance="Return 9."))
+
+    def test_mcp_review_defaults_to_graph_and_allows_explicit_off(self):
+        args = self.fixture.request()
+        requests = [
+            {"jsonrpc": "2.0", "id": i, "method": "tools/call",
+             "params": {"name": "run_local_ai_job", "arguments": row}}
+            for i, row in enumerate((args, dict(args, knowledge="off")), 1)
+        ]
+        stdin = io.StringIO("".join(json.dumps(row) + "\n" for row in requests))
+        stdout = io.StringIO()
+        with self.fixture.bridge() as (packets, _, _):
+            with patch.object(sys, "stdin", stdin), redirect_stdout(stdout):
+                job.serve()
+        wrappers = [json.loads(line)["result"] for line in stdout.getvalue().splitlines()]
+        self.assertEqual(len(wrappers), 2)
+        self.assertTrue(all(not row.get("isError") for row in wrappers))
+        default, off = [json.loads(row["content"][0]["text"]) for row in wrappers]
+        self.assertEqual(default["knowledge_status"], "matched")
+        self.assertNotIn("knowledge_status", off)
+        self.assertEqual(found_evidence(packets[0]), [f"{POLICY}:2", f"{REGRESSION}:3"])
+        self.assertEqual(found_evidence(packets[1]), [])
 
     def test_cpu_inspect_hides_prose_and_locations_in_mcp_response(self):
         with self.fixture.bridge(model=False) as (_, _, history):

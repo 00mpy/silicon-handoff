@@ -2,32 +2,62 @@
 
 ## Prerequisites and storage
 
-Use Windows x64, a normal Windows account and PowerShell. Visual Studio Community is one option if its license permits your use; Build Tools with the C++ x64 workload also supply the required compiler and SDK. Install the graphics driver and optional NPU driver from Intel/OEM sources rather than changing drivers from an unattended script. Use [Intel's NPU driver notes](https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html) and [OpenVINO's compatibility notes](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html) for this specific generation before enabling the optional NPU path.
+Use Windows x64, a normal Windows account and PowerShell 7.2 or later. The installer supports 64-bit CPython 3.12, 3.13 and 3.14 with pip, venv and Tk. CPython 3.12 is the reference-tested version. Visual Studio Community is one option if its license permits your use; Build Tools with the C++ x64 workload also supply the required compiler and SDK. Install the graphics driver and optional NPU driver from Intel/OEM sources rather than changing drivers from an unattended script. Use [Intel's NPU driver notes](https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html) and [OpenVINO's compatibility notes](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html) for this specific generation before enabling the optional NPU path.
 
-Default runtime: `%LOCALAPPDATA%\SiliconHandoff\runtime`. The same application's state directory also holds its generated local credential and lifecycle metadata. Do not place either in your repository, a synced folder, an archive shared with someone else or a network share. The setup scripts can be checked into OneDrive; open the checkout locally to run them. Plan for extra disk space for the model, engine build, toolchain and optional BGE files. No use of WSL or Docker is necessary.
+Default runtime: `%LOCALAPPDATA%\SiliconHandoff\runtime`. The same application's state directory also holds its generated local credential and lifecycle metadata. Do not place either in your repository, a synced folder, an archive shared with someone else or a network share. You can keep the repository in OneDrive for editing. If the installer rejects a Files On-Demand placeholder or a linked path, run setup from a regular local Windows checkout or a local copy of the reviewed release. Keep the destination outside synced storage; do not bypass the file or destination checks. Plan for extra disk space for the model, engine build, toolchain and optional BGE files. No use of WSL or Docker is necessary.
 
 ## Install modes
 
-Run `.\scripts\Install.ps1 -CheckOnly` first. Install missing OS tools using their official installers, then start a new PowerShell session and re-run the check. Do not change execution policy system-wide for this project. For a ZIP download blocked by Mark of the Web, verify the origin and inspect the specific script before using Windows' per-file unblock action; follow your organisation's policy.
+Start with a read-only component plan. Use the same options and runtime path in the plan and the apply command:
+
+~~~powershell
+.\scripts\Install.ps1 -PlanOnly
+.\scripts\Install.ps1
+~~~
+
+`-PlanOnly` does not create or modify the runtime, contact release servers, prompt, compile, or change services or shortcuts. It reports which components would be `new`, `reuse`, `replace`, `blocked` or `skip`, and why. `-CheckOnly` gives the same read-only preflight but fails if known prerequisites are missing or an in-place change is blocked. Neither mode proves that the installed runtime works.
+
+A normal online run may display a notice about a newer stable release from the official [Silicon Handoff releases](https://github.com/00mpy/silicon-handoff/releases) page. The notice does not pull code, download an installer, apply an update or change the dependency versions in this checkout. Review and select the release yourself. A source checkout without an exact stable tag can see the latest published tag but cannot be compared reliably.
+
+The installer uses the pins in [dependencies.json](../dependencies.json), not the latest versions advertised by external projects. It does not install or update Windows drivers, Intel oneAPI, Visual Studio, system Python, the .NET SDK or Ctags on your behalf. Resolve missing system prerequisites from their official publishers, open a new PowerShell session, and rerun the plan. Do not change execution policy system-wide. For a ZIP blocked by Mark of the Web, verify its origin and inspect the specific script before using Windows' per-file unblock option.
 
 | Scenario | Option |
 | --- | --- |
-| A short local ASCII path outside the repo/sync (use this if the default path is rejected) | `-RuntimeRoot <absolute directory>` |
+| Separate local runtime outside the repo/sync | `-RuntimeRoot <absolute local folder>` |
 | Intel setup cannot find your installed version | `-OneApiVars <absolute oneapi-vars.bat>` |
 | Select Python explicitly | `-PythonExe <absolute python.exe>` |
-| Reuse a trusted engine built from the pinned commit | `-EngineBinDirectory <path to bin>` |
-| Supply the locked artifacts separately | `-ArtifactDirectory <directory>`; add `-Offline` to prohibit installer artifact downloads |
-| Optional NPU semantic path | `-EnableNpu`; for offline Python packages also pass `-WheelDirectory <directory>` |
-| Optional Roslyn and/or Ctags mapping | `-BuildCSharpGraph` supplies the Roslyn graph if the matching .NET SDK is installed; `-CtagsDirectory <directory>` accepts a Ctags installation |
-| No Start menu wrapper | `-NoShortcut` |
+| Supply a trusted engine built from the pinned source commit | `-EngineBinDirectory <path to bin>` |
+| Supply the pinned model, archive and other artifacts locally | `-ArtifactDirectory <directory>` |
+| Forbid release checks and artifact/package downloads | `-Offline`; add `-WheelDirectory <directory>` when installing NPU packages from local wheels |
+| Keep existing Intel NPU components as they are | `-SkipNpu`; otherwise selected when Windows reports a working Intel NPU. `-EnableNpu` requests it explicitly. |
+| Keep the existing native C# graph component as it is | `-SkipCSharpGraph`; otherwise selected when the .NET 11 SDK is available. `-BuildCSharpGraph` requests it explicitly. |
+| Supply Universal Ctags | `-CtagsDirectory <directory containing ctags.exe>`; not downloaded automatically |
+| Leave Start menu shortcuts unchanged | `-NoShortcut` |
+| Suppress confirmation prompts | `-NonInteractive`; does not approve replacements |
 
-Exact artifact filenames and hashes are in [dependencies.json](../dependencies.json). Download installers and large artifacts separately from their upstream publishers. Supply an already built, matching engine for a fully offline setup. Optional native C# graph build targets .NET 11 and uses its SDK-shipped Roslyn assemblies; do not put private NuGet feeds into the package. Without optional tools, the bridge still does Git scoping and lexical retrieval. Graph results are navigation aids, not a proof of call-graph completeness.
+NPU and native C# graph detection are setup hints, not proof of compatibility. The optional pinned NPU packages also need wheels compatible with the selected Python version. For an unavailable SDK, the lightweight code map still works. If the NPU setup cannot be installed or verified, skip it for setup and use CPU lexical fallback. A skip flag leaves already installed optional components alone; it is not an uninstall or a runtime device override. Verify NPU execution separately before relying on it.
+
+Offline setup still needs matching local dependencies. Supply the pinned artifact files for any missing items and all required wheels, including transitive dependencies, if you are installing NPU support. For a new offline engine setup, supply a trusted matching prebuilt kit, or an already staged local checkout of the pinned engine commit and its build tools. An incomplete wheel set or wrong artifact hash is not repaired from the internet in offline mode. The Roslyn build uses the SDK's own assemblies; do not add private package feeds.
 
 ## Upgrade an existing Silicon Handoff runtime
 
-Stop the runtime through its normal control panel. From the updated checkout, rerun Install.ps1 against the same runtime root. Add -EnableNpu to install the pinned NPU packages and BGE model if they are missing. The installer checks the existing model, OpenCode, and matching engine before refreshing the bridge files, and retains the project registry and review history. A checksum mismatch or a different engine release stops the upgrade; don't copy these files over an unrelated OpenCode or custom Apex installation. Use a separate runtime root for those setups.
+1. Point `-PlanOnly` at the existing **Silicon Handoff** runtime, not at a source checkout or an unrelated local AI installation. A nonempty folder without a recognized Silicon Handoff marker is not adopted, migrated or overwritten. The plan is read-only, so you can inspect it before stopping anything.
+2. Stop **Silicon Handoff Control** services normally before applying an upgrade. The installer does not stop running processes. For an accepted in-place update, rerun the same command without `-PlanOnly`. An in-place update preserves project registrations and results; keep a separate backup if you need to roll back.
+3. Matching components are reused. For eligible in-place replacements the installer asks separately before writes; declining a required change aborts the apply without changes, and declining an optional one keeps that component or component group as it is. `-NonInteractive` cannot consent for you.
+4. After a successful apply, run `Test-Install.ps1 -VerifyArtifacts -Unit` against the same root. If you intend to use NPU ranking, also run `Test-Install.ps1 -Npu` separately.
 
-To keep the existing Start menu entry as it is, use -NoShortcut. After the upgrade, run Test-Install.ps1 against the same root with -VerifyArtifacts and, if NPU support is enabled, -Npu. Rerunning without -EnableNpu does not uninstall an existing NPU setup.
+### When the engine is reused or rebuilt
+
+A compatible engine with recorded provenance matching the pinned commit and the expected core files is reused. CMake, Ninja and the C++ tools only run to build a missing native engine from source or resume an interrupted build with the same recorded inputs. If the plan reports a matching interrupted build or prebuilt copy, keep the original setup options and kit, then explicitly approve the repair. Do not delete its record or copy an unrelated server over it. A trusted prebuilt kit still needs the compatible oneAPI runtime.
+
+The installer chooses a **separate runtime** rather than overwriting an incompatible or unrecognized core. Examples include a different recorded engine commit, missing core files from a completed engine install, an incompatible private Python environment, a different core model or OpenCode version, or a same-name immutable artifact with the wrong hash. Keep the old profile, and plan a new one on a fixed local drive:
+
+~~~powershell
+$next = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\runtime-next'
+.\scripts\Install.ps1 -RuntimeRoot $next -PlanOnly
+~~~
+
+A separate runtime is not an automatic migration. Review the plan before applying it; the existing files stay where they are. To leave Start menu entries unchanged, include `-NoShortcut`. Where a new shortcut is created beside an existing one, use the one reported for your chosen runtime. Separate folders preserve each runtime's binaries and artifacts, but they share loopback ports and default per-user state. Run only one runtime's services at a time; this is not full isolation.
 
 ## Review your own code
 
@@ -54,7 +84,7 @@ Supported scopes: `working` (tracked files and uncommitted changes), `staged`, `
 
 ### Enable and verify Intel NPU ranking
 
-Install using `.\scripts\Install.ps1 -EnableNpu`, then run `.\scripts\Test-Install.ps1 -Npu` with GPU inference stopped to verify the Intel NPU path. The driver, OpenVINO and the pinned BGE export are required for NPU ranking. The bridge also works without the optional NPU components.
+Setup selects NPU components when Windows detects a working Intel NPU. If the plan misses a compatible device you have already verified, use `.\scripts\Install.ps1 -EnableNpu`. Then run `.\scripts\Test-Install.ps1 -Npu` with GPU inference stopped to verify the path. The driver, OpenVINO and the pinned BGE export are required for NPU ranking. The bridge also works without the optional NPU components.
 
 Automatic ranking tries the NPU when there are eligible source candidates. That applies to automatic ranking and to review or fix jobs with `--hardware auto` or mixed `--rank auto`. A short candidate list does not disable the NPU. If the automatic NPU attempt fails or the device cannot be verified, the job reports CPU lexical fallback. An explicit `rank --hardware npu` or mixed `--rank npu` request fails instead of substituting CPU. A standalone review pinned to `--hardware gpu` or `--hardware cpu`, or mixed mode with `--rank cpu` or no ranking choice, uses ordinary CPU lookup. There is no ranking call if there are no eligible source candidates.
 
