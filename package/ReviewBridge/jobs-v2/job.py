@@ -20,13 +20,14 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from backends import HERE, LOCAL, BackendError, PORT, stage_env
 import backends
 import graph
+import knowledge
 import routing
 import snapshot as ss
 from snapshot import JobError
 
 REPORTS=HERE/"results"
 FIXTURE=HERE/"fixture"
-ACTIONS=("review","fix","graph","rank","generate","stats","projects")
+ACTIONS=("review","fix","graph","knowledge","rank","generate","stats","projects")
 SCOPES=("working","staged","last-commit","head")
 DEVICES=("auto","cpu","gpu","npu","mixed")
 DIRECT={"cpu","gpu","npu"}
@@ -46,6 +47,10 @@ def route(action,hardware,options):
         raise JobError("Unknown mixed hardware assignment.")
     if action=="graph" and hardware not in ("auto","cpu"):
         raise JobError("Graph parsing is a CPU task. Use rank to access the NPU.")
+    if action=="knowledge":
+        if hardware not in ("auto","cpu"):
+            raise JobError("Knowledge graph inspection is a CPU task.")
+        return "cpu","cpu"
     if action=="rank" and hardware not in ("auto","cpu","npu"):
         raise JobError("Ranking is available on CPU or Intel NPU.")
     if action=="generate" and hardware not in ("auto","gpu","cpu"):
@@ -135,7 +140,37 @@ def contract(action,focus,acceptance,paths,pieces,nav,ctx):
         +"\n--- supporting excerpts ---\n"+ctx+"\n</SOURCE>"
     )
 
-def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
+def knowledge_excerpts(sources,hits):
+    """Quote verified source, never the optional manifest's prose."""
+    units=[]
+    seen=set()
+    for path,line,_ in hits:
+        key=(path,line)
+        if key in seen: continue
+        lines=sources[path].splitlines()
+        heading=f"{path}:{line}\n"
+        room=max(0,280-len(heading)-28)
+        start=line-1
+        previous=""
+        for text in reversed(lines[max(0,start-3):start]):
+            if len(text)+1+len(previous)>room//2: break
+            previous=text+"\n"+previous
+            start-=1
+        if previous:
+            heading=f"{path}:{line} (excerpt starts at {start+1})\n"
+        excerpt="\n".join(lines[line-1:line+5])[:280-len(heading)-len(previous)]
+        if not excerpt.strip(): continue
+        unit=heading+previous+excerpt
+        # Leave one separator for combination with the ordinary support budget.
+        if len("\n".join(units+[unit]))>899: continue
+        units.append(unit)
+        seen.add(key)
+    return units,seen
+
+def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,knowledge_mode="off"):
+    if knowledge_mode=="on" and action!="review":
+        raise JobError("Knowledge mode is only available for read-only review.")
+    use_knowledge=action=="knowledge" or knowledge_mode=="on"
     t0=time.monotonic()
     engine,_=route(action,hardware,options)
     if action=="projects":
@@ -184,10 +219,29 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
                 if show: result["output"]=out
                 return result
             mark=time.monotonic()
-            src,old,meta=ss.snapshot(repo,scope,ws)
+            if use_knowledge:
+                src,old,meta=ss.snapshot(repo,scope,ws,include_knowledge=True)
+                manifest=src.pop(knowledge.MANIFEST,None)
+                old.pop(knowledge.MANIFEST,None)
+            else:
+                src,old,meta=ss.snapshot(repo,scope,ws)
             result.update(project=project,scope=scope,**meta)
             phase["snapshot"]=round(time.monotonic()-mark,2)
             changed=[p for p in sorted(src.keys()|old.keys()) if src.get(p)!=old.get(p)] if scope!="head" else []
+            kg_hits=[]
+            if use_knowledge:
+                mark=time.monotonic()
+                kg=knowledge.select(manifest,src,focus,changed)
+                kg_hits=kg["hits"]
+                result.update(knowledge_status=kg["status"],knowledge_matched=kg["matched"],
+                              knowledge_stale=kg["stale"],knowledge_references=len(kg_hits))
+                phase["knowledge"]=round(time.monotonic()-mark,2)
+            if action=="knowledge":
+                result["engine"]="cpu"
+                if show: result["hits"]=[[path,line] for path,line,_ in kg_hits]
+                return result
+            if use_knowledge:
+                result.update(knowledge_excerpts=0,knowledge_context_chars=0,knowledge_context_bytes=0)
             doc=scope_sources(src,focus,changed)
             if action=="rank":
                 ranker="cpu" if hardware=="cpu" or (hardware=="auto" and len(doc)<12) else "npu"
@@ -231,6 +285,7 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
                      auto_rank and len(doc)>=18 and (scope=="head" or len(changed)>=3))
             prepare=("small" if len(doc)<25 else "medium" if len(doc)<60 else "large")
             bucket="/".join((action,engine,prepare,"warm" if w else "cold","npu" if use_npu else "lexical","v2.1"))
+            if use_knowledge: bucket+="/knowledge-v1"
             if project=="job-fixture": bucket="calibration/"+bucket
             reason="fixed hardware override" if hardware!="auto" else "default; small job uses CPU lookup"
             plan=options.get("schedule","serial")
@@ -265,13 +320,20 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
                 result["changed_files"]=len(changed)
                 result["omitted_from_packet"]=skipped
                 result["coverage"]="partial" if skipped or meta["excluded"] else ("focused" if scope=="head" else "included tracked changes")
-                ctx=[]; looked=set(); size=0
+                ctx,looked=knowledge_excerpts(src,kg_hits)
+                support="\n".join(ctx)
+                size=len(support)
+                count_separators=bool(ctx)
+                if use_knowledge:
+                    result.update(knowledge_excerpts=len(ctx),knowledge_context_chars=size,
+                                  knowledge_context_bytes=len(support.encode("utf-8")))
                 for p,i,_ in hits+[(p,i,None) for p,i,_ in sorted(doc,key=lambda e:-near.get(e[0],0))]:
                     if (p,i) in looked: continue
                     s="\n".join(src[p].splitlines()[i-1:i+15])
                     unit=f"{p}:{i}\n{s[:1100]}"
-                    if len(unit)+size>2700: continue
-                    looked.add((p,i));ctx.append(unit);size+=len(unit)
+                    extra=len(unit)+count_separators
+                    if size+extra>2700: continue
+                    looked.add((p,i));ctx.append(unit);size+=extra
                     if scope=="head": edit_ok.append(p)
                 edit_ok=sorted(set(edit_ok))[:16] if action=="fix" else []
                 return contract(action,focus,acceptance,edit_ok,pieces,"\n".join(navs),"\n".join(ctx)),set(edit_ok)
@@ -339,7 +401,12 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
 
 def run(job,show=False):
     action=job.get("action")
-    focus=textval(job.get("focus",""),"focus",3000,action in ("graph","stats","projects"))
+    knowledge_mode=job.get("knowledge","off")
+    if not isinstance(knowledge_mode,str) or knowledge_mode not in ("on","off"):
+        raise JobError("Knowledge mode must be on or off.")
+    if knowledge_mode=="on" and action!="review":
+        raise JobError("Knowledge mode is only available for read-only review.")
+    focus=textval(job.get("focus",""),"focus",3000,action in ("graph","knowledge","stats","projects"))
     acceptance=textval(job.get("acceptance",""),"acceptance criteria",1200,True)
     scope=job.get("scope","working")
     if scope not in SCOPES: raise JobError("Invalid snapshot scope.")
@@ -349,12 +416,14 @@ def run(job,show=False):
         raise JobError("Use a registered project name.")
     if action=="fix" and not acceptance: raise JobError("Specify the expected behavior before requesting changes.")
     opts={k:job[k] for k in MIXED if job.get(k)}
-    return inner(action,project,scope,focus,acceptance,hardware,opts,job.get("tokens",96),show)
+    pilot={"knowledge_mode":"on"} if knowledge_mode=="on" else {}
+    return inner(action,project,scope,focus,acceptance,hardware,opts,job.get("tokens",96),show,**pilot)
 
 ARGS={"action":{"type":"string","enum":list(ACTIONS)},"project":{"type":"string"},
       "scope":{"type":"string","enum":list(SCOPES)},"focus":{"type":"string","maxLength":3000},
       "acceptance":{"type":"string","maxLength":1200},"hardware":{"type":"string","enum":list(DEVICES)},
       "tokens":{"type":"integer","minimum":1,"maximum":512},
+      "knowledge":{"type":"string","enum":["off","on"]},
       **{k:{"type":"string","enum":list(v)} for k,v in MIXED.items()}}
 
 def serve():
@@ -370,7 +439,8 @@ def serve():
             elif method=="ping": result={}
             elif method=="tools/list":
                 result={"tools":[{"name":"run_local_ai_job","description":
-                    "Runs a local-only review, authorized fix-in-copy, visual graph, rank, raw generation, stats or project list. "
+                    "Runs a local-only review, authorized fix-in-copy, visual graph, knowledge inspection, rank, raw generation, stats or project list. "
+                    "Knowledge support is opt-in and available only for read-only reviews. "
                     "Use only on explicit user request. Returns job metadata only; local paths and source/model text are not returned.",
                     "inputSchema":{"type":"object","properties":ARGS,"required":["action"],"additionalProperties":False}}]}
             elif method=="tools/call" and p["params"]["name"]=="run_local_ai_job":
@@ -400,7 +470,9 @@ def main():
         parser.add_argument("--"+k,**kw)
     parser.add_argument("--show",action="store_true",help="Print local results; don't use this for private repo content in cloud chats.")
     a=vars(parser.parse_args())
-    if a["action"]=="mcp": return serve()
+    if a["action"]=="mcp":
+        if a["knowledge"]=="on": parser.error("--knowledge on is only available for read-only review")
+        return serve()
     show=a.pop("show")
     try:
         result=run({k:v for k,v in a.items() if v is not None},show)

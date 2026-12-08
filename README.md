@@ -49,6 +49,7 @@ On the reference setup the same BGE export built a warm 128-snippet index in **4
 
 - [Workflow map](docs/workflow.html) and [GPU generation route](docs/components/gpu.html).
 - [Project source map](docs/code-graph.html) and [how to regenerate it](guides/code-graph.md).
+- [Optional knowledge graph pilot](guides/knowledge-graph.md): link project decisions to source and tests for read-only review, with no change to the default.
 
 - [Windows setup and bringing your own repository](guides/windows.md)
 - [Verification, hardware comparisons and interpretation](guides/testing.md)

@@ -1,0 +1,317 @@
+"""Exercise Knowledge Graph wiring with a disposable Git repo and no model services.
+
+Windows: python -B -m unittest discover -s tests -p test_knowledge_integration.py -v
+The fixture never relies on a real project registry, model, or user files.
+"""
+from contextlib import ExitStack, contextmanager, redirect_stdout
+import io
+import json
+import os
+import re
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+
+BRIDGE = Path(__file__).resolve().parents[1] / "package" / "ReviewBridge" / "jobs-v2"
+if os.name == "nt":
+    sys.path.insert(0, str(BRIDGE))
+    import job
+    import knowledge
+
+ENTRY = "app/cli.py"
+POLICY = "core/rules.py"
+REGRESSION = "qa/test_rules.py"
+MANIFEST = "guides/knowledge-graph.json"
+FOCUS = "Compare ledger reconciliation behavior."
+TITLE = "Discard this non-evidence title"
+KEYWORD = "Deliberately unrelated wording"
+POLICY_LINE = "def settle_credit(balance):"
+REGRESSION_LINE = "def test_credit_clamps_negative_balances():"
+# The code and assertion are the evidence, not just file names or manifest metadata.
+EVIDENCE = {
+    POLICY: (2, POLICY_LINE, "return max(0, balance)"),
+    REGRESSION: (3, REGRESSION_LINE, "assert settle_credit(-3) == 0"),
+}
+
+
+def _git_path():
+    return shutil.which("git") or (
+        str(path) if (path := Path(os.environ.get("ProgramFiles", ".")) / "Git/cmd/git.exe").is_file()
+        else None
+    )
+
+
+def manifest(test_path=REGRESSION, source_anchor=POLICY_LINE, title=TITLE, keyword=KEYWORD):
+    return json.dumps({"version": 1, "decisions": [{
+        "id": "rules-evidence", "title": title, "keywords": ["ledger reconciliation", keyword],
+        "source": [{"path": POLICY, "anchor": source_anchor}],
+        "tests": [{"path": test_path, "anchor": REGRESSION_LINE}],
+    }]})
+
+
+def write(root, name, source):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(source, encoding="utf-8", newline="\n")
+
+
+class Fixture:
+    def __init__(self, directory):
+        self.root = Path(directory).resolve()
+        self.repo = self.root / "synthetic-review"
+        self.runtime = self.root / "bridge-scratch"
+        self.repo.mkdir()
+        self.runtime.mkdir()
+        self.git("init", "-q")
+        self.git("config", "user.name", "Synthetic Fixture")
+        self.git("config", "user.email", "fixture@users.noreply.github.com")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "core.autocrlf", "false")
+        write(self.repo, ENTRY, "def run():\n    return 7\n")
+        write(self.repo, POLICY, "# Local policy.\n" + POLICY_LINE + "\n    return max(0, balance)\n")
+        write(self.repo, REGRESSION, "from core.rules import settle_credit\n\n"
+              + REGRESSION_LINE + "\n    assert settle_credit(-3) == 0\n")
+        write(self.repo, MANIFEST, manifest())
+        # Repeated search terms make lexical retrieval spend its support budget on
+        # plausible distractions, none of which implement or test the policy.
+        for i in range(6):
+            write(self.repo, f"examples/demo_{i}.py",
+                  ("# compare ledger reconciliation dashboard statistics examples extra\n" * 300))
+        self.git("add", "--", ".")
+        self.git("commit", "-qm", "Create the synthetic baseline")
+        write(self.repo, ENTRY, "def run():\n    return 9\n")
+
+    def git(self, *args):
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                   GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+        return subprocess.run([_git_path(), "-C", str(self.repo), "-c", "core.hooksPath=NUL",
+                               "-c", "core.fsmonitor=false", *args], env=env, check=True,
+                              capture_output=True, timeout=20).stdout
+
+    @contextmanager
+    def bridge(self, model=True):
+        packets, mapped, persisted = [], [], []
+
+        def unavailable(*_args, **_kwargs):
+            raise AssertionError("A CPU metadata request reached a model or GPU/NPU backend.")
+
+        def fake_headless(_port, packet, _runtime):
+            packets.append(packet)
+            return json.dumps({"findings": "Synthetic review only.", "edits": []})
+
+        def graph_build(workspace, sources, env):
+            mapped.append(tuple(sources))
+            # The real code map uses source metadata, with its built-in fallback
+            # if no optional tool is installed.
+            return real_graph(workspace, sources, env)
+
+        def record(*args):
+            persisted.append(args)
+
+        def repo_for(project):
+            if project != "synthetic-review":
+                raise job.ss.old.UserError("Fixture project was not registered.")
+            return self.repo
+
+        @contextmanager
+        def fake_server(_device, _scratch):
+            yield 1
+
+        real_graph = job.graph.build
+        with ExitStack() as stack:
+            for target, attribute, value in (
+                (job, "HERE", self.runtime),
+                (job, "REPORTS", self.runtime / "results"),
+                (job.ss.old, "repo_for", repo_for),
+                (job.graph, "build", graph_build if model else unavailable),
+                (job.backends, "warm_hint", (lambda _device: True) if model else unavailable),
+                (job.backends, "server", fake_server if model else unavailable),
+                (job.backends, "headless", fake_headless if model else unavailable),
+                (job.backends, "npu", unavailable),
+                (job.backends, "raw", unavailable),
+                (job.routing, "record", record),
+            ):
+                stack.enter_context(patch.object(target, attribute, value))
+            yield packets, mapped, persisted
+
+    @staticmethod
+    def request(**kwargs):
+        return {"action": "review", "project": "synthetic-review", "scope": "working",
+                "hardware": "cpu", "focus": FOCUS, **kwargs}
+
+
+def supporting(packet):
+    return packet.split("\n--- supporting excerpts ---\n", 1)[1].removesuffix("\n</SOURCE>")
+
+
+def found_evidence(packet):
+    context = supporting(packet)
+    headings = list(re.finditer(r"^([^:\n]+):([1-9]\d*)(?: \(excerpt starts at ([1-9]\d*)\))?\n",
+                                context, re.MULTILINE))
+    seen = set()
+    for i, heading in enumerate(headings):
+        path, line, start = heading.groups()
+        if path not in EVIDENCE:
+            continue
+        expected, anchor, body = EVIDENCE[path]
+        end = headings[i + 1].start() if i + 1 < len(headings) else len(context)
+        lines = context[heading.end():end].splitlines()
+        offset = expected - int(start or line)
+        if 0 <= offset < len(lines) and lines[offset] == anchor and any(
+            src.strip() == body for src in lines[offset + 1:]
+        ):
+            seen.add(path)
+    return [f"{path}:{gold[0]}" for path, gold in EVIDENCE.items() if path in seen]
+
+
+@unittest.skipUnless(os.name == "nt" and _git_path(), "requires Windows and Git")
+class KnowledgeIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory(prefix="silicon-knowledge-test-")
+        self.addCleanup(temp.cleanup)
+        self.fixture = Fixture(temp.name)
+
+    def inspect(self, scope="working", **kwargs):
+        with self.fixture.bridge(model=False):
+            return job.run(self.fixture.request(action="knowledge", scope=scope, **kwargs), show=True)
+
+    def test_default_off_preserves_packet_and_ignores_ordinary_manifest_changes(self):
+        baseline_tree = self.fixture.git("status", "--porcelain=v1")
+        with self.fixture.bridge() as (packets, mapped, _):
+            default = job.run(self.fixture.request())
+            explicit = job.run(self.fixture.request(knowledge="off"))
+        self.assertEqual(len(packets), 2)
+        self.assertEqual(packets[0], packets[1])
+        self.assertEqual(default["snapshot"], explicit["snapshot"])
+        self.assertEqual(default["changed_files"], explicit["changed_files"])
+        self.assertTrue(all(MANIFEST not in files for files in mapped))
+        self.assertEqual(self.fixture.git("status", "--porcelain=v1"), baseline_tree)
+
+        write(self.fixture.repo, MANIFEST, manifest(title="A different ordinary title"))
+        with self.fixture.bridge() as (after, _, _):
+            ignored = job.run(self.fixture.request(knowledge="off"))
+        self.assertEqual(after, packets[:1])
+        self.assertEqual(ignored["snapshot"], default["snapshot"])
+
+    def test_on_keeps_diff_separate_and_cites_bounded_source_and_test_without_prose(self):
+        before_tree = self.fixture.git("status", "--porcelain=v1")
+        with self.fixture.bridge() as (packets, mapped, _):
+            off = job.run(self.fixture.request(knowledge="off"))
+            on = job.run(self.fixture.request(knowledge="on"))
+        self.assertEqual(len(packets), 2)
+        baseline, assisted = packets
+        self.assertEqual(baseline.split("\n--- supporting excerpts ---\n", 1)[0],
+                         assisted.split("\n--- supporting excerpts ---\n", 1)[0])
+        self.assertEqual(off["changed_files"], on["changed_files"])
+        self.assertEqual(off["omitted_from_packet"], on["omitted_from_packet"])
+        self.assertEqual(on["knowledge_excerpts"], 2)
+        self.assertLessEqual(on["knowledge_context_chars"], 900)
+        self.assertIn("+    return 9", assisted)
+        self.assertIn("-    return 7", assisted)
+        self.assertTrue(all(MANIFEST not in files for files in mapped))
+        for marker in (TITLE, KEYWORD, MANIFEST, "rules-evidence"):
+            self.assertNotIn(marker, assisted)
+        self.assertLessEqual(len(supporting(assisted)), 2700)
+        self.assertEqual(found_evidence(baseline), [])
+        self.assertEqual(found_evidence(assisted), [f"{POLICY}:2", f"{REGRESSION}:3"])
+        self.assertEqual(self.fixture.git("status", "--porcelain=v1"), before_tree)
+
+    def test_scope_tracks_frozen_head_index_and_working_manifest_versions(self):
+        f = self.fixture
+        write(f.repo, MANIFEST, manifest(title="Different staged title"))
+        f.git("add", "--", MANIFEST)
+        write(f.repo, MANIFEST, manifest(source_anchor="not in the current source"))
+        head = self.inspect("head")
+        staged = self.inspect("staged")
+        working = self.inspect("working")
+        self.assertIn([POLICY, 2], self.private_hits(head))
+        self.assertEqual(self.private_hits(staged), self.private_hits(head))
+        self.assertEqual(self.private_hits(working), [])
+        self.assertEqual(working["knowledge_status"], "no-match")
+        self.assertEqual(working["knowledge_stale"], 1)
+
+        # Same manifest, but each action must resolve source text from its own scope.
+        write(f.repo, MANIFEST, manifest())
+        write(f.repo, POLICY, POLICY_LINE + "\n    return 1\n\n" + POLICY_LINE + "\n    return 2\n")
+        self.assertTrue(self.private_hits(self.inspect("head")))
+        self.assertTrue(self.private_hits(self.inspect("staged")))
+        self.assertEqual(self.private_hits(self.inspect("working")), [])
+
+        # Last-commit uses the committed after-image, not the current working copy.
+        f.git("commit", "-qm", "Change only the committed manifest")
+        self.assertTrue(self.private_hits(self.inspect("last-commit")))
+
+    def test_untracked_manifest_and_out_of_scope_or_ambiguous_refs_are_not_used(self):
+        f = self.fixture
+        f.git("rm", "--cached", "--", MANIFEST)
+        no_manifest = self.inspect()
+        self.assertEqual(self.private_hits(no_manifest), [])
+        self.assertEqual(no_manifest["knowledge_status"], "missing")
+        for path in ("obj/test_rules.py", "untracked/test_rules.py"):
+            with self.subTest(path=path):
+                write(f.repo, path, REGRESSION_LINE + "\n    return None\n")
+                if path.startswith("obj/"):
+                    f.git("add", "--", path)
+                write(f.repo, MANIFEST, manifest(test_path=path))
+                f.git("add", "--", MANIFEST)
+                excluded = self.inspect()
+                self.assertEqual(self.private_hits(excluded), [])
+                self.assertEqual(excluded["knowledge_stale"], 1)
+
+    def test_invalid_graph_falls_back_to_identical_review_packet(self):
+        write(self.fixture.repo, MANIFEST, "Not valid JSON. Do not quote this.")
+        with self.fixture.bridge() as (packets, _, _):
+            job.run(self.fixture.request(knowledge="off"))
+            on = job.run(self.fixture.request(knowledge="on"))
+        self.assertEqual(len(packets), 2)
+        self.assertEqual(on["knowledge_status"], "invalid")
+        self.assertEqual(on["knowledge_excerpts"], 0)
+        self.assertEqual(packets[0], packets[1])
+
+    def test_fix_rejects_explicit_on_before_model_or_resolution(self):
+        with self.fixture.bridge(model=False):
+            with patch.object(knowledge, "select", side_effect=AssertionError("Fix consulted manifest")):
+                with self.assertRaises(job.JobError):
+                    job.run(self.fixture.request(knowledge="on", action="fix", acceptance="Return 9."))
+
+    def test_cpu_inspect_hides_prose_and_locations_in_mcp_response(self):
+        with self.fixture.bridge(model=False) as (_, _, history):
+            args = self.fixture.request(action="knowledge")
+            local = job.run(args, show=True)
+            self.assertIn(POLICY, str(self.private_hits(local)))
+            self.assertIn(REGRESSION, str(self.private_hits(local)))
+            payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                "name": "run_local_ai_job", "arguments": args}}
+            stdin = io.StringIO(json.dumps(payload) + "\n")
+            stdout = io.StringIO()
+            with patch.object(sys, "stdin", stdin), redirect_stdout(stdout):
+                job.serve()
+            wrapper = json.loads(stdout.getvalue())["result"]
+            self.assertFalse(wrapper.get("isError"))
+            public = json.loads(wrapper["content"][0]["text"])
+            self.assertEqual(public.get("engine"), "cpu")
+            self.assertEqual(public.get("knowledge_status"), "matched")
+            self.assertTrue(all(type(v) in (bool, int, float, str, type(None))
+                                for key, v in public.items() if key.startswith("knowledge_")))
+            for marker in (TITLE, KEYWORD, MANIFEST, POLICY, REGRESSION, "rules-evidence",
+                           self.fixture.runtime.name):
+                self.assertNotIn(marker, json.dumps(public))
+            self.assertEqual(history, [])
+            for hardware in ("gpu", "npu", "mixed"):
+                with self.subTest(device=hardware):
+                    with self.assertRaises(job.JobError):
+                        job.run(dict(args, hardware=hardware))
+
+    @staticmethod
+    def private_hits(result):
+        return [list(hit) for hit in result.get("hits", [])]
+
+
+if __name__ == "__main__":
+    unittest.main()

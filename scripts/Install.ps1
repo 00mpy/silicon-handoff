@@ -85,6 +85,7 @@ try {
         'OpenCode\NpuSearch.py', 'ReviewBridge\review_bridge.py',
         'ReviewBridge\jobs-v2\backends.py', 'ReviewBridge\jobs-v2\graph.py',
         'ReviewBridge\jobs-v2\job.py', 'ReviewBridge\jobs-v2\routing.py', 'ReviewBridge\jobs-v2\snapshot.py',
+        'ReviewBridge\jobs-v2\knowledge.py',
         'ReviewBridge\jobs-v2\SourceGraph.cs', 'ReviewBridge\jobs-v2\SourceGraph.csproj', 'ReviewBridge\jobs-v2\NuGet.Config',
         'ReviewBridge\jobs-v2\Job.cmd', 'ReviewBridge\jobs-v2\test_jobs.py',
         'ReviewBridge\jobs-v2\service-manager\common.py', 'ReviewBridge\jobs-v2\service-manager\control.py',

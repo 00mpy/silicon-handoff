@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "decisions": [
+    {
+      "id": "broker-ownership",
+      "title": "Verify broker ownership before authenticated requests",
+      "keywords": ["broker ownership", "broker identity", "listener ownership", "wrong process"],
+      "source": [
+        {
+          "path": "package/ReviewBridge/jobs-v2/service-manager/common.py",
+          "anchor": "def broker_connection("
+        }
+      ],
+      "tests": [
+        {
+          "path": "package/ReviewBridge/jobs-v2/service-manager/test_service.py",
+          "anchor": "def test_wrong_process_never_receives_an_authenticated_request("
+        }
+      ]
+    },
+    {
+      "id": "idle-model-release",
+      "title": "Protect active streams before unloading an idle model",
+      "keywords": ["idle model", "idle release", "idle timeout", "active streams", "model unload", "stream protection"],
+      "source": [
+        {
+          "path": "package/ReviewBridge/jobs-v2/service-manager/service.py",
+          "anchor": "self.unload(reason=\"idle\")"
+        }
+      ],
+      "tests": [
+        {
+          "path": "package/ReviewBridge/jobs-v2/service-manager/test_service.py",
+          "anchor": "def test_idle_protects_stream_and_releases_afterwards("
+        }
+      ]
+    },
+    {
+      "id": "activity-snapshot-privacy",
+      "title": "Exclude free text from the public activity snapshot",
+      "keywords": ["activity privacy", "activity snapshot", "free text titles", "activity snapshot privacy"],
+      "source": [
+        {
+          "path": "scripts/build_repo_activity.py",
+          "anchor": "\"Release published\","
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/test_build_repo_activity.py",
+          "anchor": "def test_omits_free_text_titles_names_tags_and_branch_names("
+        }
+      ]
+    }
+  ]
+}
