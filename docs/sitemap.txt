@@ -10,6 +10,7 @@ https://00mpy.github.io/silicon-handoff/components/code-map.html
 https://00mpy.github.io/silicon-handoff/components/controller.html
 https://00mpy.github.io/silicon-handoff/components/gpu.html
 https://00mpy.github.io/silicon-handoff/components/handoff.html
+https://00mpy.github.io/silicon-handoff/components/knowledge-graph.html
 https://00mpy.github.io/silicon-handoff/components/model-checks.html
 https://00mpy.github.io/silicon-handoff/components/npu.html
 https://00mpy.github.io/silicon-handoff/components/online.html
