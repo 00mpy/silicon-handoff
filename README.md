@@ -1,0 +1,62 @@
+# Silicon Handoff
+
+**A local-first AI coding setup for Windows.**
+
+The aim is to hand a code review to your own workstation without uploading the checkout to a model provider. The bridge freezes eligible Git-tracked files, builds a small review packet, and gives it to OpenCode backed by a local model. It returns a review or a proposed patch. Nothing is committed or pushed for you. Most people should start with read-only review.
+
+This is the setup, glue code and test recipe. It is not a model, a fork of OpenCode, or a recommendation to buy particular hardware.
+
+## Quick start
+
+Use native **64-bit Windows 11** and **PowerShell 7.2+**. Keep the Git checkout wherever you like, including OneDrive. Keep the model, tools, local reports and credentials outside that checkout.
+
+1. Install [Git for Windows](https://gitforwindows.org/), [CPython 3.12 for Windows](https://www.python.org/downloads/windows/), and the [Visual Studio Desktop development with C++ workload](https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation), including MSVC x64 tools, Windows SDK, CMake and Ninja. Install the [Intel oneAPI C++ toolchain](https://www.intel.com/content/www/us/en/docs/dpcpp-cpp-compiler/get-started-guide/2026-2/get-started-on-windows.html) and supported Intel graphics driver. If supplying a trusted, matching prebuilt engine, skip the compiler prerequisites, but keep the required oneAPI runtime environment. Do not use administrator mode for day-to-day operation.
+2. Clone this repo, open PowerShell in it, then check and install:
+
+   ~~~powershell
+   .\scripts\Install.ps1 -CheckOnly
+   .\scripts\Install.ps1
+   .\scripts\Test-Install.ps1 -Unit
+   ~~~
+
+   Inspect the scripts before running them. Installer downloads the pinned engine source, OpenCode and model, and verifies the pinned binaries/model. Expect a roughly 6 GB model download plus toolchain files. For prerequisites, offline/reuse mode and Windows policy guidance, see [Windows setup](guides/windows.md).
+3. With both existing and new local AI services stopped, use the included synthetic fixture to verify first generation and review. The test starts and stops its own services:
+
+   ~~~powershell
+   .\scripts\Test-Install.ps1 -Live
+   ~~~
+
+4. In daily use, open **Silicon Handoff Control** from Start and select **Start services**. That starts the private loopback services, not the model. [Register a trusted Git checkout](guides/windows.md#review-your-own-code), then start with `review --hardware auto`. [Codex MCP](guides/windows.md#connect-codex-on-the-same-pc) is optional; no cloud provider or login is needed for the local workflow.
+
+## What runs where
+
+| Work | Default route | Why |
+| --- | --- | --- |
+| Scope Git changes, parse code, exact search | CPU | Little startup cost, predictable. |
+| Semantic ranking over more source | Optional Intel NPU | The BGE embedder runs here, not Bonsai. Auto can fall back to CPU search. |
+| Generate a local review or proposed edit | Intel Arc GPU | Bonsai is the large model. The control process loads it on demand and can unload it after inactivity. |
+| CPU-only Bonsai | Explicit, experimental | Higher latency and a RAM guard. It is not the NPU route. |
+
+Auto is not model training. The bridge uses workload rules to pick retrieval and learns serial versus overlapping preparation from comparable local timings. It does not infer a universally fastest device or train Bonsai. Explicit pins stay explicit. A successful review receipt means the job completed and its output parsed, not that the finding is true. Check every finding against the source.
+
+## Reference workstation
+
+Built from a native Windows setup on an **Intel Core Ultra X9 388H**, **Arc B390 integrated GPU**, **Intel NPU** and **32 GB shared RAM**, using the High Performance profile and an 18 GB configurable shared graphics-memory limit. That is the reference configuration, not a universal minimum or an 18 GB dedicated-VRAM requirement. Bonsai PTQ1_0 used the pinned Arc/SYCL fork; an earlier on-device check offloaded 65/65 layers. WSL2, other accelerators and general cross-device Bonsai reasoning are not supported by this release recipe.
+
+On the reference setup the same BGE export built a warm 128-snippet index in **4.29 s on CPU** versus **0.60 s on NPU**. The cold compile and first embedding went the other way: **0.43 s CPU** versus **3.52 s NPU**. GPU generation was off for these samples. See [what was measured and how to repeat it](guides/testing.md). These are single-machine observations, not product claims.
+
+## More
+
+- [Workflow map](docs/workflow.html) and [GPU generation route](docs/components/gpu.html).
+- [Project source map](docs/code-graph.html) and [how to regenerate it](guides/code-graph.md).
+
+- [Windows setup and bringing your own repository](guides/windows.md)
+- [Verification, hardware comparisons and interpretation](guides/testing.md)
+- [Troubleshooting and the fixes that worked](guides/troubleshooting.md)
+- [Upstream dependencies, attribution and licensing](THIRD_PARTY.md)
+- [Security boundaries and public reporting](SECURITY.md)
+- [Pre-publish privacy audit](guides/release-audit.md)
+- [Check models with any AI chat or API](guides/model-checks.md)
+- [Project site source](docs/) and [hosting notes](guides/site-maintenance.md).
+
+The MIT license here covers this project's original setup and bridge code. It does not relicense the independently downloaded tools, drivers or weights.

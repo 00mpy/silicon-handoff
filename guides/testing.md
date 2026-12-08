@@ -1,0 +1,33 @@
+# Test and benchmark
+
+Keep three kinds of evidence separate: deterministic script/unit checks, on-device inference checks, and whether a model's answer is correct.
+
+## Windows verification ladder
+
+1. **Preflight.** Run `.\scripts\Install.ps1 -CheckOnly` in PowerShell. It checks prerequisites and paths; it does not install the runtime, start services, or prove that a clean Windows installation works.
+2. **Clean install and unit tests.** On a fresh supported Windows environment, follow the [Windows setup](windows.md) with a new local runtime folder, then run `.\scripts\Test-Install.ps1 -Unit`. The synthetic fixture has a checked-in base and an intentionally different working copy. Tests check scope, patch restrictions and service behavior using a fake model. Record the exact build and any skipped optional tests.
+3. **Live smoke test.** Stop **Silicon Handoff Control** services and any older local AI stack using their normal controls. Run `.\scripts\Test-Install.ps1 -Live` with no competing model workload. It starts its own broker and OpenCode, checks real inference and a synthetic code review, explicitly unloads the model, and shuts down the services it started. This tests explicit unload, not timed idle release.
+4. **Panel and idle release, separately.** Open **Silicon Handoff Control** and start services. A status query should leave the model unloaded. Verify that listeners on ports 18382–18384 bind only to `127.0.0.1`; the model listener may not exist yet. Run one local request to load the managed model. After the request ends, note the idle threshold and confirm that no requests are active. Leave the same broker running, without using **Release model memory**, **Stop**, or **Restart**. After the threshold, confirm that the broker still responds with the same process ID, reports the model unloaded, and no longer has a model listener. If the broker disappeared, its PID changed, or the computer slept during the test, idle release is unverified.
+5. **Optional NPU.** Run `.\scripts\Test-Install.ps1 -Npu` separately, with GPU inference off. Confirm the exact NPU execution device. CPU exact search and NPU semantic search use different algorithms; those timings alone cannot isolate a hardware effect.
+6. **Review safety.** Check staged and working scope in a disposable repository, and confirm `git status --short` and `git diff --stat` are unchanged after a review. Treat any generated patch as a proposal; inspect and test it independently before applying it.
+
+## Compare like for like
+
+For embeddings, run the same pinned BGE OpenVINO export, tokenizer, batch size, sequence length and precision separately on CPU and NPU. If a GPU plugin supports the exact same export, add a separate GPU run. Check OpenVINO `EXECUTION_DEVICES`, not just availability, and mark unsupported cases rather than rerouting them. The included `Benchmark-Embedding.ps1` runs this comparison with a small known-answer corpus. Use direct runs to calibrate and automatic jobs afterwards to see what the bridge chooses.
+
+Separate (1) cold compile + first inference, (2) warm index build, (3) cached query and (4) whole-job time. Give each configuration three or more repetitions, alternate device order, and evaluate a known answer before accepting a timing. Do not claim that a result about embeddings measures model reasoning. For a CPU/GPU/NPU reasoning comparison, first identify a model and runtime that actually run the **same** generative artifact and effort settings on all three. This setup does not supply one.
+
+### Reference observations, not guarantees
+
+OpenVINO 2026.4.1, BGE-base INT8, batch 1 / sequence 128, three repetitions per condition, no Bonsai GPU process during comparison. Rounded mean times from the original reference installation:
+
+| Operation | CPU | NPU |
+| --- | ---: | ---: |
+| Cold compile + first embedding | 0.43 s | 3.52 s |
+| Warm search, 8 snippets | 239 ms | 59 ms |
+| Warm search, 32 snippets | 902 ms | 165 ms |
+| Warm search, 128 snippets | 4.21 s | 0.58 s |
+| Warm 128-snippet index build | 4.29 s | 0.60 s |
+| Cached-index query | 32.32 ms | 6.52 ms |
+
+Cold one-offs favoured CPU here. Warm/repeated embedding work favoured NPU. Start with these as deployment hints, not fixed thresholds; user code, power mode, memory pressure and driver versions matter. Routing records store timings locally, not source text. Benchmark outputs are separate from production routing so a synthetic microbenchmark does not silently alter decisions on real reviews.

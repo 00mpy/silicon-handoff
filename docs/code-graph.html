@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<title>Interactive code graph | Silicon Handoff</title>
+<meta name="description" content="Explore the relationships between Silicon Handoff's source files: imports, script references, site assets and resolved calls.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/code-graph.html">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/code-graph.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Interactive code graph | Silicon Handoff">
+<meta property="og:description" content="Explore the relationships between Silicon Handoff's source files.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/code-graph.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Interactive code graph","description":"Explore the relationships between Silicon Handoff's source files.","url":"https://00mpy.github.io/silicon-handoff/code-graph.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}</script>
+<script src="assets/code-graph-data.js" defer></script>
+<script src="assets/code-graph.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container mast">
+    <a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a>
+    <nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html" aria-current="location">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav>
+  </div>
+</header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="components/code-map.html">Code map guide</a></li><li aria-current="page">Interactive code graph</li></ol></nav>
+<main id="main">
+  <section class="hero-doc code-graph-hero">
+    <div class="container">
+      <p class="eyebrow">Project structure</p>
+      <h1>Interactive code graph</h1>
+      <p class="lead">Pick a source file to see what points to it and what it uses. Follow the links to trace a path through the project.</p>
+      <a class="graph-hero-link" href="components/code-map.html">How the local code map is built</a>
+    </div>
+  </section>
+  <div class="container band graph-dashboard">
+    <section class="graph-source" aria-label="Graph source">
+      <div>
+        <p id="graph-source-label" class="eyebrow">Static source map</p>
+        <p id="graph-source-status" role="status">JavaScript is needed to explore the graph.</p>
+      </div>
+      <dl id="graph-totals" class="graph-totals" hidden>
+        <div><dd id="graph-files-total"></dd><dt>Files</dt></div>
+        <div><dd id="graph-edges-total"></dd><dt>Relationships</dt></div>
+      </dl>
+    </section>
+    <div id="graph-explorer" hidden>
+      <p id="graph-announcement" class="graph-sr" role="status"></p>
+      <section id="graph-entries" class="graph-entries" aria-label="Suggested starting points" hidden>
+        <span class="eyebrow">Start here</span><div id="graph-entry-links"></div>
+      </section>
+      <div class="graph-grid">
+        <aside class="graph-library" aria-labelledby="graph-directory-heading">
+          <h2 id="graph-directory-heading">Files</h2>
+          <div class="graph-control-row">
+            <label for="graph-filter">Search files</label>
+            <input id="graph-filter" type="search" placeholder="Name or path" autocomplete="off">
+            <label for="graph-area">Area</label>
+            <select id="graph-area"><option value="">All areas</option></select>
+          </div>
+          <p id="graph-results" class="graph-muted" role="status"></p>
+          <ul id="graph-files" aria-label="Source files"></ul>
+          <button type="button" id="graph-more" class="graph-button" hidden>Show more files</button>
+        </aside>
+        <section class="graph-map" aria-labelledby="graph-map-heading">
+          <div class="graph-map-header">
+            <div>
+              <p class="eyebrow">Selected file</p>
+              <h2 id="graph-map-heading" tabindex="-1"></h2>
+              <p class="graph-file-path"><code id="graph-node-path"></code></p>
+              <p id="graph-node-meta" class="graph-muted"></p>
+            </div>
+            <div class="graph-control-row graph-kind-control">
+              <label for="graph-kind">Relationship</label>
+              <select id="graph-kind">
+                <option value="">All relationships</option>
+                <option value="import">Imports</option>
+                <option value="script">Script references</option>
+                <option value="asset">Asset references</option>
+                <option value="call">Resolved calls</option>
+              </select>
+            </div>
+          </div>
+          <figure class="graph-figure">
+            <ul class="graph-legend" aria-label="Relationship legend">
+              <li class="edge-import">Import</li><li class="edge-script">Script reference</li><li class="edge-asset">Asset reference</li><li class="edge-call">Resolved call</li>
+            </ul>
+            <svg id="graph-canvas" role="group" aria-label="Select a connected file on the map"></svg>
+            <figcaption id="graph-caption">Arrows point from a file to the source it references. The lists below show every matching connection.</figcaption>
+          </figure>
+          <div class="graph-neighbours">
+            <section aria-labelledby="graph-in-heading"><h3 id="graph-in-heading">Referenced by</h3><ul id="graph-incoming"></ul></section>
+            <section aria-labelledby="graph-out-heading"><h3 id="graph-out-heading">References</h3><ul id="graph-outgoing"></ul></section>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="graph-footnote">This map covers the pre-audit source snapshot of 9 December 2026 (Brisbane time), not the current checkout or a live trace. Imports and references do not prove that code ran. Dynamic lookups, external dependencies and unresolved calls can be absent.</p>
+    <noscript><p class="graph-footnote">You can still read the <a href="components/code-map.html">code map guide</a> or the <a href="workflow.html">workflow map</a>.</p></noscript>
+  </div>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="learn.html">Documentation</a> · <a href="#top">Back to top</a></span></div></footer>
+</body>
+</html>

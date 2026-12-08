@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/open-grove.svg">
+<meta name="color-scheme" content="dark">
+<title>Intel Arc B390 GPU for local AI on Windows | Silicon Handoff</title>
+<meta name="description" content="Learn when Silicon Handoff chooses the Intel Arc GPU, when it uses the CPU or NPU, and how to verify Bonsai GPU offload on Windows.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/components/gpu.html">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/component-map.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intel Arc B390 GPU for local AI on Windows | Silicon Handoff">
+<meta property="og:description" content="Learn when Silicon Handoff chooses the Intel Arc GPU, when it uses the CPU or NPU, and how to verify Bonsai GPU offload on Windows.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/components/gpu.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Intel Arc B390 GPU","item":"https://00mpy.github.io/silicon-handoff/components/gpu.html"}]},{"@type":"TechArticle","headline":"Intel Arc B390 GPU for local AI on Windows","description":"Learn when Silicon Handoff chooses the Intel Arc GPU, when it uses the CPU or NPU, and how to verify Bonsai GPU offload on Windows.","url":"https://00mpy.github.io/silicon-handoff/components/gpu.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="../index.html">Home</a></li><li><a href="../learn.html">Documentation</a></li><li aria-current="page">Intel Arc B390 GPU</li></ol></nav>
+<main id="main">
+<section class="hero-doc"><div class="container"><p class="eyebrow">Local generation hardware</p><h1>Intel Arc B390 GPU</h1><p class="lead">Automatic reviews run the language model on the Arc GPU. The CPU and NPU do different jobs. Here is when the bridge uses each one and how to verify GPU offload.</p></div></section>
+<div class="container band component-with-map">
+<!-- BEGIN GENERATED COMPONENT MAP -->
+<figure class="mini-map" aria-labelledby="mini-map-caption">
+<figcaption id="mini-map-caption">
+<span class="eyebrow">Workflow position</span>
+<strong>You are here: GPU generation</strong>
+</figcaption>
+<svg viewBox="0 0 507 350" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="mini-map-title mini-map-description">
+<title id="mini-map-title">Compact workflow map</title>
+<desc id="mini-map-description">The local bridge routes source preparation to the CPU, optionally ranks context on the NPU, and defaults to the GPU for generation. OpenCode calls Bonsai on Arc, which runs on that GPU. OpenCode sends findings or a proposed patch to the review gate, where a reviewer checks them before use. Dashed arrows mark optional help and model checks. Select a component to read its guide.</desc>
+<defs>
+<marker id="mini-map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="#4BBCFF"/></marker>
+<marker id="mini-map-optional-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="#FFD586"/></marker>
+</defs>
+<rect class="mini-map-local" x="112" y="3" width="393" height="344" rx="10"/>
+<text class="mini-map-zone mini-map-zone-optional" x="8" y="17">BY REQUEST</text>
+<text class="mini-map-zone" x="122" y="17">ON THIS WINDOWS WORKSTATION</text>
+<g class="mini-map-edges" marker-end="url(#mini-map-arrow)" aria-hidden="true">
+<path d="M175 73v27"/>
+<path d="M230 127h10v-22h7"/>
+<path d="M230 127h10v50h7"/>
+<path d="M359 105h11v21h9"/>
+<path d="M359 177h11v-31h9"/>
+<path d="M436 73v36"/>
+<path d="M436 160v63"/>
+<path d="M178 151v99h69"/>
+<path d="M382 250H362"/>
+<path d="M491 136h7v183H233"/>
+</g>
+<g class="mini-map-edges mini-map-optional-edges" marker-end="url(#mini-map-optional-arrow)" aria-hidden="true">
+<path d="M103 49h15"/>
+<path d="M54 226V76"/>
+</g>
+<a href="online.html" class="mini-map-optional" aria-label="Optional online help"><rect class="mini-map-node" x="5" y="25" width="98" height="48" rx="7"/><text x="54" y="45" text-anchor="middle"><tspan x="54" dy="0">Online</tspan><tspan x="54" dy="19">help</tspan></text></a>
+<a href="handoff.html" aria-label="Local review bridge"><rect class="mini-map-node" x="121" y="25" width="109" height="48" rx="7"/><text x="175.5" y="45" text-anchor="middle"><tspan x="175.5" dy="0">Local</tspan><tspan x="175.5" dy="19">bridge</tspan></text></a>
+<a href="controller.html" aria-label="Windows control panel"><rect class="mini-map-node" x="382" y="25" width="109" height="48" rx="7"/><text x="436.5" y="45" text-anchor="middle"><tspan x="436.5" dy="0">Control</tspan><tspan x="436.5" dy="19">panel</tspan></text></a>
+<a href="routing.html" aria-label="Task routing"><rect class="mini-map-node" x="121" y="103" width="109" height="48" rx="7"/><text x="175.5" y="123" text-anchor="middle"><tspan x="175.5" dy="0">Task</tspan><tspan x="175.5" dy="19">routing</tspan></text></a>
+<a href="code-map.html" aria-label="CPU code map"><rect class="mini-map-node" x="250" y="81" width="109" height="48" rx="7"/><text x="304.5" y="101" text-anchor="middle"><tspan x="304.5" dy="0">CPU</tspan><tspan x="304.5" dy="19">code map</tspan></text></a>
+<a href="npu.html" aria-label="Intel NPU retrieval"><rect class="mini-map-node" x="250" y="153" width="109" height="48" rx="7"/><text x="304.5" y="173" text-anchor="middle"><tspan x="304.5" dy="0">NPU</tspan><tspan x="304.5" dy="19">retrieval</tspan></text></a>
+<a href="opencode.html" aria-label="OpenCode"><rect class="mini-map-node" x="382" y="112" width="109" height="48" rx="7"/><text x="436.5" y="142" text-anchor="middle"><tspan x="436.5" dy="0">OpenCode</tspan></text></a>
+<a href="model-checks.html" class="mini-map-optional" aria-label="Model checks"><rect class="mini-map-node" x="5" y="226" width="98" height="48" rx="7"/><text x="54" y="246" text-anchor="middle"><tspan x="54" dy="0">Model</tspan><tspan x="54" dy="19">checks</tspan></text></a>
+<a href="gpu.html" aria-current="page" aria-label="GPU generation"><rect class="mini-map-node" x="250" y="226" width="109" height="48" rx="7"/><path class="mini-map-corner" d="M260 242v-6h6"/><text x="304.5" y="246" text-anchor="middle"><tspan x="304.5" dy="0">GPU</tspan><tspan x="304.5" dy="19">generation</tspan></text></a>
+<a href="bonsai.html" aria-label="Bonsai on Arc"><rect class="mini-map-node" x="382" y="226" width="109" height="48" rx="7"/><text x="436.5" y="246" text-anchor="middle"><tspan x="436.5" dy="0">Bonsai</tspan><tspan x="436.5" dy="19">on Arc</tspan></text></a>
+<a href="review-gate.html" class="mini-map-review" aria-label="Review gate"><rect class="mini-map-node" x="121" y="295" width="109" height="48" rx="7"/><text x="175.5" y="315" text-anchor="middle"><tspan x="175.5" dy="0">Review</tspan><tspan x="175.5" dy="19">gate</tspan></text></a>
+</svg>
+<p class="mini-map-footer"><span>Dashed lines: optional handoffs.</span><a href="../workflow.html">Full workflow map</a></p>
+</figure>
+<!-- END GENERATED COMPONENT MAP -->
+<article class="doc-body">
+<section aria-labelledby="gpu-choice"><h2 id="gpu-choice">When the bridge chooses the GPU</h2>
+<dl>
+<dt>Review, propose a fix or generate text</dt><dd>Automatic mode defaults to the Arc GPU for Bonsai generation. Choose CPU explicitly for a CPU-only comparison, or set the generation engine in mixed mode for a review or proposed fix. The NPU cannot run Bonsai in this setup.</dd>
+<dt>Build a code map or find relevant snippets</dt><dd>The CPU always builds the code map and can do keyword-based lookup. A broader review can also use the NPU to rank candidate snippets by meaning. If an automatic NPU attempt fails, the bridge can use CPU lookup; that changes preparation, not the generation device.</dd>
+</dl>
+<p>Timing history helps choose whether to prepare context first or overlap preparation with model startup. It does not switch Bonsai between chips. See <a href="routing.html">hardware choices and scheduling</a> for the details.</p></section>
+<section aria-labelledby="gpu-role"><h2 id="gpu-role">What runs on the GPU</h2>
+<p><a href="opencode.html">OpenCode</a> manages the review: it reads the selected evidence, calls the model and assembles the findings. The <a href="bonsai.html">Arc Engine Bonsai server</a> loads the pinned Ternary Bonsai 2.5 27B PTQ1_0 weights and uses its llama.cpp SYCL backend to run model computations on the Arc GPU. The <a href="controller.html">local broker</a> starts the server on demand and can unload a managed model after it has been idle. Raw generation can use the same GPU path without OpenCode.</p>
+<p>See the <a href="code-map.html">CPU code map</a> and <a href="npu.html">Intel NPU ranking guide</a> for the preparation steps. A parallel job overlaps separate stages; it does not split a single Bonsai response across the CPU, GPU and NPU.</p></section>
+<section aria-labelledby="gpu-proof"><h2 id="gpu-proof">Verify offload, then verify the result</h2>
+<ol>
+<li>In the SYCL engine's diagnostics, confirm the selected device is the intended Intel GPU. The bundled GPU profile selects <code>level_zero:gpu</code>. A device appearing in a list only proves it can be seen.</li>
+<li>For hardware verification, check the engine's startup output for its GPU device and actual layer-offload count while it loads the model. The Windows reference run reported <strong>65 of 65 layers offloaded</strong>. The package requests GPU layers with <code>-ngl 99</code>; that flag alone is not evidence that every layer was offloaded. If you check Windows Task Manager, use the GPU compute engine for the inference process during an active run rather than the default 3D chart.</li>
+<li>From the installed checkout, use <code>.\scripts\Test-Install.ps1 -Live</code> after closing other model workloads and stopping this stack normally. The script starts its own temporary broker, checks known-answer cold and warm generation, and checks a synthetic OpenCode review. A healthy endpoint or a correct answer alone does not prove GPU offload; use the engine evidence as well.</li>
+</ol>
+<p>See the <a href="../hardware.html#windows-prerequisites">Windows verification checklist</a> and the <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/SYCL.md">upstream llama.cpp SYCL guide</a>. When comparing settings, keep the model, prompt, context and power profile fixed. Compare cold start and warm end-to-end review time separately.</p></section>
+<section aria-labelledby="gpu-memory"><h2 id="gpu-memory">Leave headroom in shared memory</h2>
+<p>The <a href="https://www.intel.com/content/www/us/en/products/sku/245526/intel-core-ultra-x9-processor-388h-18m-cache-up-to-5-10-ghz/specifications.html">Core Ultra X9 388H</a> includes Arc B390 graphics. The project reference uses native Windows 11 with 32 GB of system RAM. The tested <strong>18 GB shared GPU memory limit</strong> is a cap on the GPU's share of that RAM, not dedicated VRAM or a permanently reserved amount. The model weights, context cache and runtime buffers all need space, alongside Windows and other apps.</p>
+<p>Start with the packaged 16,384-token context and one inference slot. The broker's 9 GiB available-RAM check before a cold load is a guard, not a guarantee. Avoid running a second large model while diagnosing a load failure. If the memory limit is actually the bottleneck, use the <a href="../hardware.html#shared-memory">Windows shared-memory walkthrough</a> and <a href="https://www.intel.com/content/www/us/en/support/articles/000101789/graphics.html">Intel's control guide</a> instead of copying the reference cap blindly. Other GPUs and WSL are not validated by this Windows recipe.</p></section>
+<nav class="related" aria-label="Related guides"><a href="../workflow.html">Back to the workflow map</a> &middot; <a href="bonsai.html">Bonsai and its server</a> &middot; <a href="../hardware.html">Tested Windows setup</a></nav>
+</article></div>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff &middot; Independent Windows setup project</span><span><a href="../learn.html">Project documentation</a> &middot; <a href="#top">Back to top</a></span></div></footer>
+</body></html>

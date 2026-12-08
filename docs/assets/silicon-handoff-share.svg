@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc"><title id="title">Silicon Handoff</title><desc id="desc">Open Grove logo with the title Silicon Handoff: local AI coding and review on Windows</desc><defs><radialGradient id="g"><stop stop-color="#1b3c68"/><stop offset="1" stop-color="#0B162A"/></radialGradient></defs><rect width="1200" height="630" fill="#0B162A"/><ellipse cx="1020" cy="30" rx="680" ry="520" fill="url(#g)"/><g id="open-grove" transform="translate(94 95) scale(.83)"><rect x="8" y="8" width="112" height="112" rx="26" fill="#0B2350" stroke="#2072BD" stroke-width="3"/>
+<path d="M30 43c8-12 21-19 34-19s26 7 34 19" fill="none" stroke="#4BBCFF" stroke-width="7" stroke-linecap="round"/>
+<path d="m35 54-12 14 12 14m58-28 12 14-12 14" fill="none" stroke="#D2D2D2" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M64 74 C55 74 47 69 47 60 V55" stroke="#F05032"/>
+  <path d="M64 67 C73 67 81 62 81 54 V52" stroke="#65DFA1"/>
+  <path d="M64 45 V80" stroke="#FFFFFF"/>
+</g>
+<circle cx="47" cy="55" r="4.8" fill="#F05032"/>
+<circle cx="81" cy="52" r="4.8" fill="#65DFA1"/>
+<circle cx="64" cy="45" r="4.8" fill="#FFFFFF"/>
+<circle cx="64" cy="80" r="4.8" fill="#FFFFFF"/>
+<path d="M21 94h86l-6 10H27z" fill="#D2D2D2"/><path d="M56 97h16" stroke="#0B2350" stroke-width="3.5" stroke-linecap="round"/></g><text x="102" y="297" fill="#F1F6FF" font-family="system-ui, sans-serif" font-weight="720" font-size="77">Silicon Handoff</text><text x="106" y="369" fill="#4BBCFF" font-family="system-ui, sans-serif" font-size="34">Local AI coding and review on Windows</text><path d="M105 480h250l70-55h287l68 55h294" fill="none" stroke="#7cceff" stroke-width="3"/><circle cx="105" cy="480" r="6" fill="#7cceff"/><circle cx="1074" cy="480" r="6" fill="#7cceff"/></svg>

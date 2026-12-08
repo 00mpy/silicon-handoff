@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<meta name="color-scheme" content="dark">
+<title>Repository activity | Silicon Handoff</title>
+<meta name="description" content="Explore Silicon Handoff repository updates, contributors and public forks in an interactive activity timeline.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/activity.html">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/activity.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Repository activity | Silicon Handoff">
+<meta property="og:description" content="Explore Silicon Handoff repository updates, contributors and public forks in an interactive activity timeline.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/activity.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Repository activity","item":"https://00mpy.github.io/silicon-handoff/activity.html"}]},{"@type":"WebPage","name":"Repository activity","description":"Explore Silicon Handoff repository updates, contributors and public forks in an interactive activity timeline.","url":"https://00mpy.github.io/silicon-handoff/activity.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+<script src="assets/activity.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container mast">
+    <a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a>
+    <nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html" aria-current="page">Activity</a><a href="why.html">About the project</a></nav>
+  </div>
+</header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li aria-current="page">Repository activity</li></ol></nav>
+<main id="main">
+  <section class="hero-doc activity-hero">
+    <div class="container">
+      <p class="eyebrow">Project pulse</p>
+      <h1>Repository activity</h1>
+      <p class="lead">See how the project has changed over time, who's contributed, and where people have started their own public forks.</p>
+    </div>
+  </section>
+  <div class="container activity-dashboard">
+    <section id="source-panel" class="activity-source" aria-label="Data source" data-mode="pending">
+      <div>
+        <p id="source-mode" class="eyebrow">Repository snapshot</p>
+        <p id="source-status" role="status">JavaScript is needed to load the snapshot and use the filters.</p>
+        <dl id="snapshot-meta" class="activity-snapshot-meta" hidden>
+          <div><dt id="snapshot-fetch-label">Last successful snapshot</dt><dd id="source-age"></dd></div>
+          <div><dt>Record dates (UTC)</dt><dd id="snapshot-span"></dd></div>
+        </dl>
+        <p id="snapshot-scope" class="activity-muted activity-snapshot-scope" hidden></p>
+      </div>
+      <button type="button" id="refresh-snapshot" class="activity-button" hidden>Refresh snapshot</button>
+    </section>
+    <div id="activity-overview" hidden>
+      <dl class="activity-metrics" aria-label="Snapshot totals">
+        <div><dt>Recorded updates</dt><dd id="metric-activity"></dd><small>Across the loaded history</small></div>
+        <div><dt>GitHub contributors</dt><dd id="metric-contributors"></dd><small>Named accounts in the snapshot</small></div>
+        <div><dt>Public direct forks</dt><dd id="metric-forks"></dd><small>Still visible at the snapshot date</small></div>
+      </dl>
+      <section aria-labelledby="history-title" class="activity-pane">
+        <div class="activity-heading">
+          <div><p class="eyebrow">Timeline</p><h2 id="history-title">Changes over time</h2></div>
+          <div class="activity-controls">
+            <label>Time range<select id="activity-range"><option value="7">7 days</option><option value="30">30 days</option><option value="90" selected>90 days</option><option value="all">All loaded history</option></select></label>
+            <label>Activity type<select id="activity-kind"><option value="all">All activity</option><option value="commit">Commits</option><option value="pull">Pull requests</option><option value="issue">Issues</option><option value="release">Releases</option><option value="fork">Forks created</option></select></label>
+          </div>
+        </div>
+        <ul class="activity-key" aria-label="Activity legend">
+          <li class="kind-commit">Commits</li><li class="kind-pull">Pull requests</li><li class="kind-issue">Issues</li><li class="kind-release">Releases</li><li class="kind-fork">Forks created</li>
+        </ul>
+        <figure class="activity-chart-wrap">
+          <figcaption id="chart-help" class="activity-muted">Select a bar to see the updates in that date window. Dates are grouped by UTC.</figcaption>
+          <div id="activity-chart" class="activity-chart" role="group" aria-label="Activity by date window" aria-describedby="chart-help"></div>
+          <div id="chart-labels" class="chart-labels" aria-hidden="true"></div>
+        </figure>
+        <div class="activity-results">
+          <p id="activity-summary" class="activity-muted" role="status"></p>
+          <button type="button" class="activity-button activity-button-small" id="clear-window" hidden>Clear date window</button>
+        </div>
+        <ol id="activity-history" class="activity-history" aria-label="Repository updates"></ol>
+        <button type="button" class="activity-button" id="show-history" hidden>Show more updates</button>
+      </section>
+      <div class="activity-people">
+        <section aria-labelledby="contributors-title" class="activity-pane">
+          <p class="eyebrow">People</p><h2 id="contributors-title">Contributors</h2>
+          <p class="activity-muted">GitHub's commit attribution. Pull request and issue authors appear in the timeline, not in this ranking.</p>
+          <label class="activity-search">Find a contributor<input id="contributor-search" type="search" placeholder="Search by username" autocomplete="off"></label>
+          <p id="contributor-summary" class="activity-muted activity-count" role="status"></p>
+          <ul id="contributor-list" class="activity-directory"></ul>
+          <p id="anonymous-count" class="activity-muted activity-count"></p>
+          <button type="button" class="activity-button" id="show-contributors" hidden>Show more contributors</button>
+        </section>
+        <section aria-labelledby="forks-title" class="activity-pane">
+          <p class="eyebrow">Downstream</p><h2 id="forks-title">Forks</h2>
+          <p class="activity-muted">Public direct forks, newest first. Private forks and deleted forks are not included.</p>
+          <label class="activity-search">Find a fork<input id="fork-search" type="search" placeholder="Search by owner or repository" autocomplete="off"></label>
+          <p id="fork-summary" class="activity-muted activity-count" role="status"></p>
+          <ul id="fork-list" class="activity-directory"></ul>
+          <button type="button" class="activity-button" id="show-forks" hidden>Show more forks</button>
+        </section>
+      </div>
+      <details id="coverage-panel" class="activity-pane activity-coverage">
+        <summary>What this snapshot covers</summary>
+        <p class="activity-muted">This is a periodic view of public GitHub data, not a live feed or a complete repository audit log.</p>
+        <dl id="coverage-details"></dl>
+      </details>
+    </div>
+  </div>
+</main>
+<footer class="site-footer"><div class="container"><a href="index.html">Silicon Handoff home</a><a href="learn.html">Documentation index</a></div></footer>
+</body>
+</html>

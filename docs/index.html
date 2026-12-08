@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Silicon Handoff is a Windows setup for running AI code reviews locally with OpenCode, an on-demand GPU model, and optional NPU search.">
+<title>Silicon Handoff | Local AI coding on Windows</title>
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:title" content="Silicon Handoff | Local AI coding on Windows">
+<meta property="og:description" content="A Windows setup for local AI code review using OpenCode, an on-demand Arc model and optional Intel NPU search.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}</script>
+<style>
+:root{color-scheme:dark;--bg:#0B162A;--panel:#132442;--paper:#F1F6FF;--muted:#B1C3DC;--line:#304866;--accent:#4BBCFF;--aqua:#7cceff;--gold:#FFD586;--night:#0B162A;--max:73rem}
+*,*:before,*:after{box-sizing:border-box}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-underline-offset:.24em}a:hover{color:#fff}a:focus-visible{outline:2px solid var(--gold);outline-offset:5px;border-radius:3px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.06;letter-spacing:-.035em}h1{font-size:clamp(3.05rem,6.7vw,6.3rem);max-width:10ch}h2{font-size:clamp(2rem,4.7vw,3.9rem)}h3{font-size:1.36rem}code,.mono,.eyebrow,.num{font-family:ui-monospace,Consolas,monospace}
+.container{width:min(calc(100% - 2.2rem),var(--max));margin-inline:auto}.skip{position:absolute;top:.5rem;left:.5rem;z-index:3;padding:.5rem 1rem;background:var(--accent);color:var(--night);transform:translateY(-160%)}.skip:focus{transform:none}
+header{border-bottom:1px solid var(--line);background:#0B162A}.mast{min-height:4.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem 1rem;padding-block:.55rem}.brand{display:inline-flex;gap:.64rem;align-items:center;font-weight:730;letter-spacing:-.015em;color:var(--paper);text-decoration:none;min-height:2.75rem}.brand svg{width:1.9rem;height:1.9rem;flex:none}.mast nav{display:flex;gap:clamp(.7rem,4vw,2rem);flex-wrap:wrap}.mast nav a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:2.75rem;font-size:.88rem}.mast nav a:hover,.mast nav a[aria-current]{color:var(--accent)}.mast nav a[aria-current]{text-decoration:underline;text-underline-offset:.3em}
+.hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 88% 5%,#1B3C68,transparent 55%),linear-gradient(168deg,#0e1b32,var(--bg));padding-block:clamp(3rem,8vw,7.8rem);border-bottom:1px solid var(--line)}.hero-wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:center;gap:clamp(2rem,5vw,4.5rem)}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.11em;font-weight:670;font-size:.72rem;margin-bottom:1.1rem}.hero h1 em{display:inline-block;color:var(--accent);font-style:normal}.lead{font-size:clamp(1.02rem,1.8vw,1.26rem);color:var(--muted);max-width:40ch;margin-top:1.4rem}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem;margin-top:1.75rem}.btn{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:2.95rem;padding:.62rem 1rem;background:var(--accent);color:var(--night);text-decoration:none;border:1px solid var(--accent);border-radius:.35rem;font-weight:760}.btn:hover{background:#86d2ff;color:var(--night);border-color:#86d2ff}.textlink{min-height:2.75rem;display:inline-flex;align-items:center;gap:.45rem;font-weight:650}
+.schematic{margin:0;overflow:hidden;border:1px solid #355f85;border-radius:.7rem;background:#11213c;box-shadow:0 22px 60px rgb(0 0 0/.27)}.schematic header{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center;border-bottom:1px solid #304866;background:#132442;padding:.75rem 1rem;color:var(--muted);font-size:.72rem;letter-spacing:.06em}.online{color:#65dfa1}.online:before{content:"";display:inline-block;width:.48rem;height:.48rem;margin-right:.48rem;background:currentColor;border-radius:50%;box-shadow:0 0 .7rem #65dfa199}.schematic svg{display:block;width:100%;height:auto}.schematic figcaption{font-size:.85rem;color:var(--muted);margin:0;padding:.75rem 1rem;border-top:1px solid #304866}
+.band{padding-block:clamp(3.2rem,7vw,6rem);border-bottom:1px solid var(--line)}.intro{max-width:43rem;margin-bottom:2rem}.intro p:not(.eyebrow){color:var(--muted);margin-top:.9rem;max-width:59ch}
+.route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.route article{padding:1.45rem;border:1px solid var(--line);border-radius:.5rem;background:var(--panel)}.route .num{display:inline-block;margin-bottom:1.3rem;font-size:.78rem;font-weight:690;letter-spacing:.08em;color:var(--accent)}.route article:nth-child(2) .num{color:var(--aqua)}.route article:nth-child(3) .num{color:var(--gold)}.route article p{margin-top:.72rem;color:var(--muted);font-size:.95rem}
+.evidence{background:#132442}.evidence-wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(1rem,6vw,5rem);align-items:start}.evidence .intro{margin-bottom:.4rem}.evidence code{color:var(--paper)}.stacked{display:grid;gap:1rem}.metric{margin:0;border:1px solid var(--line);border-radius:.5rem;padding:1.2rem 1.35rem;background:#11203b}.metric h3{font-size:1.12rem;line-height:1.28;margin-bottom:1rem}.measure{display:grid;grid-template-columns:2.5rem minmax(0,1fr) 5rem;align-items:center;gap:.72rem;margin-top:.7rem}.measure dt{color:var(--muted)}.measure dd{display:contents;margin:0}.measure strong{text-align:right;font-size:.9rem;color:var(--paper);white-space:nowrap}.track{display:block;background:#304866;height:.5rem;border-radius:.4rem}.fill{display:block;height:100%;width:var(--width);border-radius:inherit;background:var(--gold)}.fill.npu{background:var(--aqua)}.speed-note{color:var(--muted);font-size:.87rem;max-width:63ch}
+.ready{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.4rem}.ready p:not(.eyebrow){margin-top:.8rem;color:var(--muted);max-width:53ch}
+footer{padding-block:1.8rem;color:var(--muted);font-size:.84rem}footer .container{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65rem 1rem}
+@media(max-width:53rem){.hero-wrap,.evidence-wrap{grid-template-columns:minmax(0,1fr)}.hero-wrap>div{max-width:38rem}.schematic{max-width:43rem}.route article{padding:1.15rem}}
+@media(max-width:39rem){.mast{column-gap:2rem}.mast nav{column-gap:.68rem;row-gap:0}.route{grid-template-columns:minmax(0,1fr)}.route .num{margin-bottom:.7rem}.eyebrow{line-height:1.55}.metric{padding:1rem}.measure{gap:.48rem;grid-template-columns:2.5rem minmax(0,1fr) 4.4rem}.schematic header,.schematic figcaption{padding:.6rem .75rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="container mast">
+    <a class="brand" href="#top">
+      <img src="assets/open-grove.svg" width="30" height="30" alt="">
+      Silicon Handoff
+    </a>
+    <nav aria-label="Project pages"><a href="index.html" aria-current="page">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="container hero-wrap">
+      <div>
+        <p class="eyebrow">Native Windows · Local AI coding</p>
+        <h1 id="title">Put your silicon <em>to work.</em></h1>
+        <p class="lead">Set up a local coding and review workstation. Give it a repository and a task, then review the findings or patch without sending your source code to a cloud model.</p>
+        <div class="actions">
+          <a class="btn" href="hardware.html">Windows setup guide <span aria-hidden="true">↗</span></a>
+          <a class="textlink" href="workflow.html">Explore the workflow map <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <figure class="schematic">
+        <header class="mono"><span>ROUTING / WORKSTATION PROFILE</span><span class="online">LOCAL</span></header>
+        <svg viewBox="0 0 530 342" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">Local code review workflow</title>
+          <desc id="diagram-desc">A repository snapshot is mapped on CPU, with optional NPU ranking. OpenCode sends its request to the local Bonsai server, which runs the model on the GPU. OpenCode returns a report or a proposed patch for review.</desc>
+          <defs>
+            <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" fill="#355f85" opacity=".42"/></pattern>
+            <linearGradient id="flow" x1="0%" x2="100%"><stop offset="0%" stop-color="#7cceff"/><stop offset="100%" stop-color="#4BBCFF"/></linearGradient>
+          </defs>
+          <rect width="530" height="342" fill="url(#dots)"/>
+          <path d="M129 73V109M129 184V218H257M388 157V218H272M265 275V290" fill="none" stroke="#3c7aa8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M129 91H388V111M388 157V218H272" fill="none" stroke="#7cceff" stroke-width="2" stroke-dasharray="4 5"/>
+          <circle cx="129" cy="91" r="4" fill="#4BBCFF"/><circle cx="265" cy="218" r="4" fill="#4BBCFF"/>
+          <rect x="36" y="26" width="186" height="49" rx="8" fill="#162c4f" stroke="#3a729d"/>
+          <rect x="36" y="110" width="186" height="75" rx="8" fill="#152a4c" stroke="#3e83b4"/>
+          <rect x="299" y="110" width="178" height="48" rx="8" fill="#162c4f" stroke="#3f87b9" stroke-dasharray="4 4"/>
+          <rect x="169" y="232" width="192" height="44" rx="8" fill="#173157" stroke="url(#flow)"/>
+          <rect x="169" y="291" width="192" height="31" rx="8" fill="#152b4d" stroke="#3b76a3"/>
+          <g fill="#F1F6FF" font-family="Consolas, monospace" font-size="15">
+            <text x="55" y="56">Repo snapshot</text><text x="55" y="143">CPU · map / lookup</text><text x="315" y="139">NPU · rank</text>
+            <text x="189" y="259">GPU · Bonsai</text><text x="190" y="312" font-size="13">Report / patch</text>
+          </g>
+          <text x="55" y="163" fill="#B1C3DC" font-family="system-ui, sans-serif" font-size="12">Build context in Windows</text>
+          <text x="390" y="139" fill="#B1C3DC" font-family="system-ui, sans-serif" font-size="11" letter-spacing=".6">OPTIONAL</text>
+        </svg>
+        <figcaption>The <a href="components/gpu.html">GPU is the default for generation</a>. The NPU assists retrieval when it helps.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="band" id="workflow" aria-labelledby="workflow-title">
+    <div class="container">
+      <div class="intro">
+        <p class="eyebrow">The workflow</p>
+        <h2 id="workflow-title">One job. The right hardware for each step.</h2>
+        <p>Silicon Handoff is the setup and testing layer, not another model or coding editor. It brings the tools together and keeps local inference on your PC. Read <a href="why.html">why I built Silicon Handoff</a>.</p>
+      </div>
+      <div class="route">
+        <article><p class="num">01 / PREPARE</p><h3>Map what matters</h3><p>Work from a disposable snapshot. Start with targeted source lookup and a code map; use semantic ranking on the NPU when the workload justifies it.</p></article>
+        <article><p class="num">02 / GENERATE</p><h3>Load only when needed</h3><p>OpenCode uses the local coding model. The background service loads Bonsai on demand and can free memory again after an idle period.</p></article>
+        <article><p class="num">03 / VERIFY</p><h3>Keep the result reviewable</h3><p>Read the findings, inspect any proposed edits, and run trusted tests. The working repository stays separate from the agent’s snapshot.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="band evidence" id="benchmarks" aria-labelledby="evidence-title">
+    <div class="container evidence-wrap">
+      <div class="intro">
+        <p class="eyebrow">Measured on Windows</p>
+        <h2 id="evidence-title">Startup changes the answer.</h2>
+        <p>The CPU wins a cold one-off. The NPU pulls ahead on a warmed, larger embedding job. Choose using the whole job time, not only the chip’s peak speed.</p>
+        <p>Reference machine: Intel Core Ultra X9 388H with Arc B390, 32 GB shared memory. Same <code>BGE-base INT8</code> model on both chips; GPU inference off.</p>
+      </div>
+      <div class="stacked">
+        <article class="metric"><h3>Cold compile + first embedding</h3>
+          <dl>
+            <div class="measure"><dt>CPU</dt><dd><span class="track" aria-hidden="true"><span class="fill" style="--width:12.2%"></span></span><strong>0.43 s</strong></dd></div>
+            <div class="measure"><dt>NPU</dt><dd><span class="track" aria-hidden="true"><span class="fill npu" style="--width:100%"></span></span><strong>3.52 s</strong></dd></div>
+          </dl>
+        </article>
+        <article class="metric"><h3>Warm 128-passage index build</h3>
+          <dl>
+            <div class="measure"><dt>CPU</dt><dd><span class="track" aria-hidden="true"><span class="fill" style="--width:100%"></span></span><strong>4.29 s</strong></dd></div>
+            <div class="measure"><dt>NPU</dt><dd><span class="track" aria-hidden="true"><span class="fill npu" style="--width:14%"></span></span><strong>0.60 s</strong></dd></div>
+          </dl>
+        </article>
+        <p class="speed-note">Each timing is the mean of three trials. Bars use a separate time scale per test. These are embedding measurements, not Bonsai generation or reasoning benchmarks.</p>
+      </div>
+    </div>
+  </section>
+  <section class="band" aria-labelledby="start-title">
+    <div class="container ready">
+      <div><p class="eyebrow">Reproduce it</p><h2 id="start-title">Start with the Windows setup.</h2><p>Read the prerequisites, follow the <a href="https://github.com/00mpy/silicon-handoff#quick-start">install steps on GitHub</a>, and use the verification guide before trying it on a real repository.</p></div>
+      <a class="btn" href="hardware.html">Read the setup guide <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="learn.html">Source and documentation</a> · <a href="#benchmarks">Benchmarks</a> · <a href="https://github.com/00mpy/silicon-handoff">GitHub repository</a> · <a href="#top">Back to top</a></span></div>
+</footer>
+</body>
+</html>

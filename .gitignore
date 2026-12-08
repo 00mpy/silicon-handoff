@@ -1,0 +1,25 @@
+# Never put runtime state or downloaded/vendor dependencies in this repository.
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite*
+*.jsonl
+*.log
+*.zip
+*.exe
+*.dll
+*.gguf
+*.safetensors
+*.pem
+*.pfx
+*.key
+*.lock
+.venv/
+.env*
+runtime/
+results/
+profile/
+*.token
+broker-token.txt
+projects.json
+report.diff

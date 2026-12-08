@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<meta name="color-scheme" content="dark">
+<title>Why Silicon Handoff exists | Silicon Handoff</title>
+<meta name="description" content="Why Silicon Handoff uses a local model, a review packet and one control panel for code review on native Windows.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/why.html">
+<link rel="stylesheet" href="assets/docs.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why Silicon Handoff exists | Silicon Handoff">
+<meta property="og:description" content="Why Silicon Handoff uses a local model, a review packet and one control panel for code review on native Windows.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/why.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Why Silicon Handoff exists","item":"https://00mpy.github.io/silicon-handoff/why.html"}]},{"@type":"TechArticle","headline":"Why Silicon Handoff exists","description":"Why Silicon Handoff uses a local model, a review packet and one control panel for code review on native Windows.","url":"https://00mpy.github.io/silicon-handoff/why.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html">Activity</a><a href="why.html" aria-current="page">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="learn.html">Documentation</a></li><li aria-current="page">Why Silicon Handoff exists</li></ol></nav>
+<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Project notes</p><h1>Why Silicon Handoff exists</h1><p class="lead">Why Silicon Handoff uses a local model, a review packet and one control panel for code review on native Windows.</p></div></section>
+<div class="container band"><div class="doc-body">
+<section><h2>Local review without a second workflow</h2><p>Silicon Handoff gives a local model a small, inspectable snapshot of a Git change instead of sending the entire checkout to a model provider. A developer can ask for a review, see which source it used and decide whether to act on the result.</p></section>
+<section><h2>Each processor has a job</h2><p>On the reference Windows setup, the CPU scopes and searches the source, the optional Intel NPU ranks relevant passages, and the Arc GPU runs the large language model. The useful measure is how long a grounded review takes from request to result, not just how quickly the model produces tokens.</p></section>
+<section><h2>One control panel, no hidden release step</h2><p>OpenCode and the model are managed from one panel. The model loads on demand and releases memory when idle. Reviews and proposed patches are for the developer to inspect. The project never commits or publishes the result.</p><p><a href="workflow.html">See how those decisions fit into the workflow.</a></p></section></div></div>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>
+</body></html>

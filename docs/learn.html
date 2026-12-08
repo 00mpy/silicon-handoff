@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<meta name="color-scheme" content="dark">
+<title>Project documentation | Silicon Handoff</title>
+<meta name="description" content="Explore the Windows AI workflow, tested workstation setup, and how local and optional hosted components connect.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/learn.html">
+<link rel="stylesheet" href="assets/docs.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Project documentation | Silicon Handoff">
+<meta property="og:description" content="Explore the Windows AI workflow, tested workstation setup, and how local and optional hosted components connect.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/learn.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Project documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"}]},{"@type":"CollectionPage","headline":"Project documentation","description":"Explore the Windows AI workflow, tested workstation setup, and how local and optional hosted components connect.","url":"https://00mpy.github.io/silicon-handoff/learn.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html" aria-current="page">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li aria-current="page">Project documentation</li></ol></nav>
+<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Documentation</p><h1>Project documentation</h1><p class="lead">Explore the Windows AI workflow, tested workstation setup, and how local and optional hosted components connect.</p></div></section>
+<div class="container band"><div class="intro"><h2>Choose a starting point</h2><p>Start with the map if you’re deciding where a task belongs, or go straight to the machine settings if you’re preparing a Windows workstation.</p></div>
+<div class="card-grid route-cards"><article class="card"><h3><a href="workflow.html">Follow the workflow map</a></h3><p>Trace a request, see what can run together and spot the places that need a decision.</p></article><article class="card"><h3><a href="hardware.html">Check the tested Windows setup</a></h3><p>Hardware, dependencies and the graphics-memory setting used on the reference laptop.</p></article><article class="card"><h3><a href="why.html">Read why I built it</a></h3><p>A working draft about the extra steps the project was meant to remove.</p></article></div>
+<div class="intro"><h2>Components, piece by piece</h2><p>Each guide identifies its role in Silicon Handoff, the original project or tooling, and what is required to connect it.</p></div><div class="card-grid"><article class="card"><p class="eyebrow">01 / component</p><h3><a href="components/controller.html">Windows control panel</a></h3><p>Start local services without opening a shell. The model loads only when needed.</p></article>
+<article class="card"><p class="eyebrow">02 / component</p><h3><a href="components/handoff.html">Local review bridge</a></h3><p>Send a scoped repository job from Windows or from a configured Codex client on the same PC.</p></article>
+<article class="card"><p class="eyebrow">03 / component</p><h3><a href="components/routing.html">Routing and parallel execution</a></h3><p>Choose CPUs, optional NPU retrieval and GPU inference by job phase.</p></article>
+<article class="card"><p class="eyebrow">04 / component</p><h3><a href="components/code-map.html">Code map and searchable context</a></h3><p>Build a symbol map from the local snapshot and keep review inputs focused.</p><p><a href="code-graph.html">Explore the project source map</a>.</p></article>
+<article class="card"><p class="eyebrow">05 / component</p><h3><a href="components/opencode.html">OpenCode</a></h3><p>Turn the selected evidence into local findings or a proposed patch.</p></article>
+<article class="card"><p class="eyebrow">06 / component</p><h3><a href="components/bonsai.html">Bonsai and Arc inference</a></h3><p>Run the language model locally and manage the cost of loading it.</p></article>
+<article class="card"><p class="eyebrow">07 / component</p><h3><a href="components/npu.html">Intel NPU retrieval</a></h3><p>Decide when semantic search earns its startup time.</p></article>
+<article class="card"><p class="eyebrow">08 / component</p><h3><a href="components/model-checks.html">Provider-neutral model checks</a></h3><p>Compare answers to a synthetic task without sharing a repository.</p></article>
+<article class="card"><p class="eyebrow">09 / component</p><h3><a href="components/gpu.html">GPU generation</a></h3><p>See when the bridge chooses the GPU, what runs on Intel Arc and how to verify offload.</p></article>
+<article class="card"><p class="eyebrow">10 / workflow step</p><h3><a href="components/review-gate.html">Review gate</a></h3><p>Check the evidence and decide what to use, revise or discard before applying a patch.</p></article>
+<article class="card"><p class="eyebrow">11 / component</p><h3><a href="components/online.html">Optional online assistance</a></h3><p>Separate public research or a requested second opinion from the local source path.</p></article></div></div>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>
+</body></html>

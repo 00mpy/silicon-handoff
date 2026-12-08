@@ -1,0 +1,42 @@
+{
+  "engine": {
+    "url": "https://github.com/Jumbo-Juice/Arc-Engine-Bonsai.git",
+    "commit": "0e6969793a019b3f70bf10ae59d2a8d534b1d711"
+  },
+  "opencode": {
+    "version": "2.4.6",
+    "file": "opencode-windows-x64.zip",
+    "sha256": "a7419f73dc9c4ec0f12ab13573d13d425346a9ea04dcb6abadda99d9eaf2bfad",
+    "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.6/opencode-windows-x64.zip"
+  },
+  "bonsai": {
+    "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+    "sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+    "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/f71afa90d5f8f07f0518b6105eaf9b50e2c6d210/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"
+  },
+  "npu": {
+    "modelDirectory": "NPU-Bench/2026-12-08-portable/bge-base-int8-9a76c2f",
+    "pythonPackages": [
+      "openvino==2026.4.1",
+      "numpy==2.5.5",
+      "tokenizers==0.22.2"
+    ],
+    "artifacts": [
+      {
+        "file": "openvino_model.bin",
+        "sha256": "6ef31c33031a015c23df2e68f6431502939e93bcacc49c7ea0817462a499d5d3",
+        "url": "https://huggingface.co/OpenVINO/bge-base-en-v1.5-int8-ov/resolve/9a76c2f2cf23bb2fd4a20469a5170cb7ebe0d5d2/openvino_model.bin"
+      },
+      {
+        "file": "openvino_model.xml",
+        "sha256": "f16607701f78958892f099d799f843c1658d4c1c853bb9ebedff658f07dc6c6b",
+        "url": "https://huggingface.co/OpenVINO/bge-base-en-v1.5-int8-ov/resolve/9a76c2f2cf23bb2fd4a20469a5170cb7ebe0d5d2/openvino_model.xml"
+      },
+      {
+        "file": "tokenizer.json",
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "url": "https://huggingface.co/OpenVINO/bge-base-en-v1.5-int8-ov/resolve/9a76c2f2cf23bb2fd4a20469a5170cb7ebe0d5d2/tokenizer.json"
+      }
+    ]
+  }
+}

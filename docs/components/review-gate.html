@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../assets/open-grove.svg">
+<meta name="color-scheme" content="dark">
+<title>Review gate for local AI code changes | Silicon Handoff</title>
+<meta name="description" content="Check the snapshot, findings and proposed patch before deciding whether a Silicon Handoff review should proceed, be reworked or be rejected.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/components/review-gate.html">
+<link rel="stylesheet" href="../assets/docs.css">
+<link rel="stylesheet" href="../assets/component-map.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Review gate for local AI code changes | Silicon Handoff">
+<meta property="og:description" content="Check the snapshot, findings and proposed patch before deciding whether a Silicon Handoff review should proceed, be reworked or be rejected.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/components/review-gate.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Review gate","item":"https://00mpy.github.io/silicon-handoff/components/review-gate.html"}]},{"@type":"TechArticle","headline":"Review gate for local AI code changes","description":"Check the snapshot, findings and proposed patch before deciding whether a Silicon Handoff review should proceed, be reworked or be rejected.","url":"https://00mpy.github.io/silicon-handoff/components/review-gate.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="../index.html">Home</a></li><li><a href="../learn.html">Documentation</a></li><li aria-current="page">Review gate</li></ol></nav>
+<main id="main">
+<section class="hero-doc"><div class="container"><p class="eyebrow">Final handoff</p><h1>Review gate</h1><p class="lead">The model returns findings or a proposed fix. This is where the person responsible for the code checks the evidence and decides what to do with it.</p></div></section>
+<div class="container band component-with-map">
+<!-- BEGIN GENERATED COMPONENT MAP -->
+<figure class="mini-map" aria-labelledby="mini-map-caption">
+<figcaption id="mini-map-caption">
+<span class="eyebrow">Workflow position</span>
+<strong>You are here: Review gate</strong>
+</figcaption>
+<svg viewBox="0 0 507 350" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="mini-map-title mini-map-description">
+<title id="mini-map-title">Compact workflow map</title>
+<desc id="mini-map-description">The local bridge routes source preparation to the CPU, optionally ranks context on the NPU, and defaults to the GPU for generation. OpenCode calls Bonsai on Arc, which runs on that GPU. OpenCode sends findings or a proposed patch to the review gate, where a reviewer checks them before use. Dashed arrows mark optional help and model checks. Select a component to read its guide.</desc>
+<defs>
+<marker id="mini-map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="#4BBCFF"/></marker>
+<marker id="mini-map-optional-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="#FFD586"/></marker>
+</defs>
+<rect class="mini-map-local" x="112" y="3" width="393" height="344" rx="10"/>
+<text class="mini-map-zone mini-map-zone-optional" x="8" y="17">BY REQUEST</text>
+<text class="mini-map-zone" x="122" y="17">ON THIS WINDOWS WORKSTATION</text>
+<g class="mini-map-edges" marker-end="url(#mini-map-arrow)" aria-hidden="true">
+<path d="M175 73v27"/>
+<path d="M230 127h10v-22h7"/>
+<path d="M230 127h10v50h7"/>
+<path d="M359 105h11v21h9"/>
+<path d="M359 177h11v-31h9"/>
+<path d="M436 73v36"/>
+<path d="M436 160v63"/>
+<path d="M178 151v99h69"/>
+<path d="M382 250H362"/>
+<path d="M491 136h7v183H233"/>
+</g>
+<g class="mini-map-edges mini-map-optional-edges" marker-end="url(#mini-map-optional-arrow)" aria-hidden="true">
+<path d="M103 49h15"/>
+<path d="M54 226V76"/>
+</g>
+<a href="online.html" class="mini-map-optional" aria-label="Optional online help"><rect class="mini-map-node" x="5" y="25" width="98" height="48" rx="7"/><text x="54" y="45" text-anchor="middle"><tspan x="54" dy="0">Online</tspan><tspan x="54" dy="19">help</tspan></text></a>
+<a href="handoff.html" aria-label="Local review bridge"><rect class="mini-map-node" x="121" y="25" width="109" height="48" rx="7"/><text x="175.5" y="45" text-anchor="middle"><tspan x="175.5" dy="0">Local</tspan><tspan x="175.5" dy="19">bridge</tspan></text></a>
+<a href="controller.html" aria-label="Windows control panel"><rect class="mini-map-node" x="382" y="25" width="109" height="48" rx="7"/><text x="436.5" y="45" text-anchor="middle"><tspan x="436.5" dy="0">Control</tspan><tspan x="436.5" dy="19">panel</tspan></text></a>
+<a href="routing.html" aria-label="Task routing"><rect class="mini-map-node" x="121" y="103" width="109" height="48" rx="7"/><text x="175.5" y="123" text-anchor="middle"><tspan x="175.5" dy="0">Task</tspan><tspan x="175.5" dy="19">routing</tspan></text></a>
+<a href="code-map.html" aria-label="CPU code map"><rect class="mini-map-node" x="250" y="81" width="109" height="48" rx="7"/><text x="304.5" y="101" text-anchor="middle"><tspan x="304.5" dy="0">CPU</tspan><tspan x="304.5" dy="19">code map</tspan></text></a>
+<a href="npu.html" aria-label="Intel NPU retrieval"><rect class="mini-map-node" x="250" y="153" width="109" height="48" rx="7"/><text x="304.5" y="173" text-anchor="middle"><tspan x="304.5" dy="0">NPU</tspan><tspan x="304.5" dy="19">retrieval</tspan></text></a>
+<a href="opencode.html" aria-label="OpenCode"><rect class="mini-map-node" x="382" y="112" width="109" height="48" rx="7"/><text x="436.5" y="142" text-anchor="middle"><tspan x="436.5" dy="0">OpenCode</tspan></text></a>
+<a href="model-checks.html" class="mini-map-optional" aria-label="Model checks"><rect class="mini-map-node" x="5" y="226" width="98" height="48" rx="7"/><text x="54" y="246" text-anchor="middle"><tspan x="54" dy="0">Model</tspan><tspan x="54" dy="19">checks</tspan></text></a>
+<a href="gpu.html" aria-label="GPU generation"><rect class="mini-map-node" x="250" y="226" width="109" height="48" rx="7"/><text x="304.5" y="246" text-anchor="middle"><tspan x="304.5" dy="0">GPU</tspan><tspan x="304.5" dy="19">generation</tspan></text></a>
+<a href="bonsai.html" aria-label="Bonsai on Arc"><rect class="mini-map-node" x="382" y="226" width="109" height="48" rx="7"/><text x="436.5" y="246" text-anchor="middle"><tspan x="436.5" dy="0">Bonsai</tspan><tspan x="436.5" dy="19">on Arc</tspan></text></a>
+<a href="review-gate.html" class="mini-map-review" aria-current="page" aria-label="Review gate"><rect class="mini-map-node" x="121" y="295" width="109" height="48" rx="7"/><path class="mini-map-corner" d="M131 311v-6h6"/><text x="175.5" y="315" text-anchor="middle"><tspan x="175.5" dy="0">Review</tspan><tspan x="175.5" dy="19">gate</tspan></text></a>
+</svg>
+<p class="mini-map-footer"><span>Dashed lines: optional handoffs.</span><a href="../workflow.html">Full workflow map</a></p>
+</figure>
+<!-- END GENERATED COMPONENT MAP -->
+<article class="doc-body">
+<section aria-labelledby="handoff-output"><h2 id="handoff-output">What the bridge hands over</h2>
+<p>A read-only review saves findings in <code>review.txt</code>. A <a href="handoff.html">fix request</a> can also produce <code>proposed.patch</code> after the bridge checks the replacements against exact source text and approved file paths in a disposable copy. The bridge does not apply it to the registered checkout, stage it, commit it or push it. The review gate is a step you follow, not a separate service or a merge approval in the bridge.</p>
+</section>
+<section aria-labelledby="review-checklist"><h2 id="review-checklist">Check the result before acting</h2>
+<ol>
+<li><strong>Match the snapshot.</strong> Open <code>summary.json</code> and check the base, reviewed Git state and scope. Reopen the cited files and lines against the same snapshot. Check for excluded changes or files left out of the model's review packet. If the branch moved, check the current diff or rerun the review on the new snapshot.</li>
+<li><strong>Read the whole diff.</strong> For a proposed fix, verify that every change serves the requested outcome. Scope and text-match checks do not prove the code is correct. Look for unrelated edits and missing edge cases.</li>
+<li><strong>Test in a scratch checkout.</strong> Test the changed behavior against a matching copy before changing the original. Use the project's own checks and reproduce the reported issue where possible. The bridge only automatically verifies patches to its bundled synthetic calculator fixture; other proposed fixes report tests as <em>not run</em>. A completed run or a passing timing statistic is not approval.</li>
+</ol>
+</section>
+<section aria-labelledby="review-decision"><h2 id="review-decision">Proceed, rework or reject</h2>
+<dl>
+<dt>Proceed</dt><dd>The evidence matches the snapshot, the proposed changes stay in scope, and the relevant checks pass. The repository owner or an authorised operator decides what to accept and applies any patch through the usual Git review process.</dd>
+<dt>Rework</dt><dd>Coverage is incomplete, a finding cannot be reproduced yet, or the intended fix needs tests or a narrower diff. Record what is missing and rerun on a stable, relevant snapshot.</dd>
+<dt>Reject</dt><dd>The finding contradicts the source, or the patch changes unrelated behaviour or fails a required check. Keep the working tree unchanged and record the reason.</dd>
+</dl>
+<p><a href="opencode.html">OpenCode</a> or another reviewer can report what it checked and what remains uncertain. A reviewer reporting checks does not grant authorisation to change or publish anything.</p>
+</section>
+<nav class="related" aria-label="Related guides"><a href="../workflow.html">Back to the workflow map</a> &middot; <a href="handoff.html">Git snapshot and job bridge</a> &middot; <a href="../learn.html">All components</a></nav>
+</article></div>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff &middot; Independent Windows setup project</span><span><a href="../learn.html">Project documentation</a> &middot; <a href="#top">Back to top</a></span></div></footer>
+</body></html>

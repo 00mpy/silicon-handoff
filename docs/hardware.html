@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<meta name="color-scheme" content="dark">
+<title>Tested Windows hardware and setup | Silicon Handoff</title>
+<meta name="description" content="See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/hardware.html">
+<link rel="stylesheet" href="assets/docs.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tested Windows hardware and setup | Silicon Handoff">
+<meta property="og:description" content="See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/hardware.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Tested Windows hardware and setup","item":"https://00mpy.github.io/silicon-handoff/hardware.html"}]},{"@type":"TechArticle","headline":"Tested Windows hardware and setup","description":"See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.","url":"https://00mpy.github.io/silicon-handoff/hardware.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html" aria-current="page">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="learn.html">Documentation</a></li><li aria-current="page">Tested Windows hardware and setup</li></ol></nav>
+<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Windows reference</p><h1>Tested Windows hardware and setup</h1><p class="lead">See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.</p></div></section>
+<section class="band" id="reference" aria-labelledby="reference-title">
+  <div class="container">
+    <div class="intro">
+      <p class="eyebrow">What we ran</p>
+      <h2 id="reference-title">The tested Windows reference</h2>
+      <p>Our lowest tested configuration is also our only tested configuration for this Windows recipe. Use it as a starting point, not a minimum spec for buying hardware. Less memory, other Intel generations, discrete GPUs and eGPUs are not validated here.</p>
+    </div>
+    <div class="route">
+      <article>
+        <p class="num">01 / WORKSTATION</p>
+        <h3>32 GB shared system RAM</h3>
+        <p>MSI Prestige 16 AI+ C3MG, Intel Core Ultra X9 388H, integrated Arc B390 and native 64-bit Windows 11. The reference used the High Performance profile for its benchmark runs. See the <a href="https://au.msi.com/Business-Productivity/Prestige-16-AI-Plus-C3MX/Specification">MSI model-family specs</a> and <a href="https://www.intel.com/content/www/us/en/products/sku/245526/intel-core-ultra-x9-processor-388h-18m-cache-up-to-5-10-ghz/specifications.html">Intel processor specs</a>.</p>
+      </article>
+      <article>
+        <p class="num">02 / GENERATION</p>
+        <h3>Arc B390 with SYCL</h3>
+        <p>Intel graphics driver <code>32.0.101.8724</code> and oneAPI <code>2026.2</code> are reference versions, not minimum driver requirements. An earlier native run offloaded 65 of 65 layers of the pinned 27B Bonsai PTQ1_0 model. The packaged profile uses a 16,384-token context and one inference slot. See <a href="components/gpu.html">GPU generation</a> for routing and offload checks.</p>
+      </article>
+      <article>
+        <p class="num">03 / OPTIONAL SEARCH</p>
+        <h3>Intel NPU for embeddings</h3>
+        <p>NPU driver <code>32.0.100.5600</code> and OpenVINO <code>2026.4.1</code> were recorded on the reference laptop. The NPU can run the pinned BGE text embedder for search ranking; it does not run Bonsai in this setup. Without the NPU, the bridge can still use CPU lexical search.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band evidence" id="shared-memory" aria-labelledby="shared-memory-title">
+  <div class="container">
+    <div class="intro">
+      <p class="eyebrow">Intel Graphics Software</p>
+      <h2 id="shared-memory-title">Set the shared GPU memory limit</h2>
+      <p>The reference laptop displayed an <strong>18 GB</strong> selectable limit. This is a cap on how much of the system's RAM the integrated GPU may use, not 18 GB of separate VRAM or a permanent reservation. Leave the default alone if your workload already runs reliably.</p>
+    </div>
+    <div class="evidence-wrap">
+      <div class="stacked">
+        <ol>
+          <li>Open <strong>Intel Graphics Software</strong> from Windows Start. Find <strong>Shared GPU Memory Override</strong> in the app's graphics settings. Use <a href="https://www.intel.com/content/www/us/en/support/articles/000101789/graphics.html">Intel's control guide and screenshot</a> to identify the panel.</li>
+          <li>Record your current setting. If a real workload is hitting its graphics-memory limit, enable the override and pick a supported limit. The reference used the setting that displayed <strong>18 GB</strong>; don't substitute that number if your device offers different choices.</li>
+          <li>Save/apply the change if prompted, then <strong>restart Windows</strong>. Reopen the Intel app to check that the new setting persisted. In <a href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">Task Manager's Performance view</a>, compare GPU memory while a model is running and check available system RAM as well as the engine's reported device and offload.</li>
+          <li>Compare the same workload before and after. If you see paging, instability or worse performance, restore the previous setting and restart again.</li>
+        </ol>
+        <p class="speed-note">Intel documents a default of 57% and a maximum that varies with installed RAM. Intel lists a Core Ultra Series 2 or later CPU, at least 10 GB of system RAM, Intel Graphics Software 25.26.1602.2 and graphics driver 32.0.101.6974 as the feature baseline. These are prerequisites for the control, not requirements for running this coding stack.</p>
+        <p class="speed-note">If the control is missing or won’t retain a setting, check the laptop manufacturer's driver/app package and <a href="https://www.intel.com/content/www/us/en/support/articles/000103274/graphics.html">Intel's documented save issue for settings below 50%</a>. A registry or hidden BIOS tweak is not part of this setup.</p>
+      </div>
+      <div class="stacked">
+        <figure class="schematic">
+          <svg viewBox="0 0 480 170" role="img" aria-labelledby="hardware-before-title hardware-before-desc">
+            <title id="hardware-before-title">Before: record the default or existing shared memory setting</title>
+            <desc id="hardware-before-desc">An illustration, not a screenshot, of the settings to check before enabling an override. Intel lists 57 percent as the default; the current limit is specific to the machine.</desc>
+            <rect width="480" height="170" fill="#11213c"/>
+            <rect x="18" y="19" width="444" height="132" rx="8" fill="#182a46" stroke="#355f85"/>
+            <text x="35" y="50" fill="#7cceff" font-family="Consolas,monospace" font-size="16">BEFORE / ILLUSTRATION</text>
+            <text x="35" y="83" fill="#F1F6FF" font-family="system-ui,sans-serif" font-size="21" font-weight="650">Shared GPU Memory Override</text>
+            <text x="35" y="119" fill="#B1C3DC" font-family="system-ui,sans-serif" font-size="18">Record the existing setting</text>
+            <rect x="333" y="102" width="106" height="27" rx="4" fill="#243d60" stroke="#3a729d"/>
+            <text x="346" y="121" fill="#F1F6FF" font-family="Consolas,monospace" font-size="14">AS FOUND</text>
+          </svg>
+          <figcaption>Before: record the existing limit. This diagram does not assume a starting value for the reference laptop.</figcaption>
+        </figure>
+        <figure class="schematic">
+          <svg viewBox="0 0 480 170" role="img" aria-labelledby="hardware-after-title hardware-after-desc">
+            <title id="hardware-after-title">After: 18 gigabytes shown as the reference laptop's limit</title>
+            <desc id="hardware-after-desc">An illustration, not a screenshot, showing the 18 gigabyte example selected for this laptop. Restart Windows after changing the limit.</desc>
+            <rect width="480" height="170" fill="#11213c"/>
+            <rect x="18" y="19" width="444" height="132" rx="8" fill="#182a46" stroke="#355f85"/>
+            <text x="35" y="50" fill="#4BBCFF" font-family="Consolas,monospace" font-size="16">AFTER / ILLUSTRATION</text>
+            <text x="35" y="83" fill="#F1F6FF" font-family="system-ui,sans-serif" font-size="21" font-weight="650">Shared GPU Memory Override</text>
+            <text x="35" y="119" fill="#B1C3DC" font-family="system-ui,sans-serif" font-size="18">Reference limit · restart to apply</text>
+            <rect x="363" y="102" width="76" height="27" rx="4" fill="#173157" stroke="#4BBCFF"/>
+            <text x="373" y="121" fill="#F1F6FF" font-family="Consolas,monospace" font-size="16">18 GB</text>
+          </svg>
+          <figcaption>After: 18 GB is the limit selected on this machine, not the amount in use or a target for all PCs.</figcaption>
+        </figure>
+        <p class="speed-note">These are original walkthrough diagrams. A genuine <a href="https://www.intel.com/content/dam/support/us/en/images/graphics/25/101789-img1.png">Intel settings screenshot</a> shows the real control; a verified before/after pair for this exact laptop isn't available.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="windows-prerequisites" aria-labelledby="windows-prerequisites-title">
+  <div class="container">
+    <div class="intro">
+      <p class="eyebrow">Checklist</p>
+      <h2 id="windows-prerequisites-title">Get Windows ready</h2>
+      <p>Install the prerequisites and check the device before downloading a model or changing graphics settings.</p>
+    </div>
+    <div class="stacked">
+      <ul>
+        <li><strong>Windows and tools:</strong> native x64 Windows 11, <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows">PowerShell 7.2 or later</a>, Git for Windows and 64-bit CPython (3.12 recommended, with pip, venv and Tk). For an engine build, install the <a href="https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170">Visual Studio Desktop development with C++ workload</a>, including MSVC x64, Windows SDK, CMake and Ninja, and the <a href="https://www.intel.com/content/www/us/en/docs/dpcpp-cpp-compiler/get-started-guide/2026-2/get-started-on-windows.html">Intel oneAPI DPC++/C++ toolchain</a>. Use the environment script belonging to your installed oneAPI version, not a copied example path.</li>
+        <li><strong>Storage and free RAM:</strong> allow for a roughly 6 GB model plus the tools, source/build files and optional embedding artifacts. Keep the runtime, credentials and job data in a local folder outside the checkout and OneDrive. The service checks for at least <strong>9 GiB of available physical RAM</strong> before a cold GPU model load; that guard is not a guarantee that native Windows, other apps and the GPU all have enough headroom. Close existing model workloads during tests.</li>
+        <li><strong>BIOS and power:</strong> no custom BIOS setting or firmware flash was needed for the integrated Arc B390 reference. Use the OEM-supported firmware and drivers for your exact SKU. <a href="https://www.intel.com/content/www/us/en/support/articles/000091128/graphics/intel-arc-discrete-graphics-family.html">Intel's Resizable BAR guidance</a> applies to a separate discrete desktop Arc platform, not the reference laptop's memory-override switch. Do not apply desktop BIOS instructions to the integrated GPU. Benchmark plugged in, with the same power profile between runs.</li>
+        <li><strong>Optional NPU:</strong> check the <a href="https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html">Intel NPU driver notes</a> and the <a href="https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html">OpenVINO release notes</a>. Confirm actual inference on <code>NPU</code>, not only that the NPU is listed. Skip this step when using CPU search only.</li>
+      </ul>
+      <div>
+        <h3>Run a test before relying on it</h3>
+        <p>From the checkout, start with <code>.\scripts\Install.ps1 -CheckOnly</code>. After setup, run the unit checks, a real generation and review fixture, and optional NPU checks with the GPU inference workload off. Cold startup, warm processing, cached search and total review time are different measurements. A faster embedding stage doesn't prove the entire job is faster. Keep the model, context and power profile fixed when comparing settings.</p>
+        <p class="actions"><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/windows.md">Native Windows setup</a><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/testing.md">Verification and benchmarks</a><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/troubleshooting.md">Windows pitfalls and fixes</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>
+</body></html>
