@@ -2,7 +2,8 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const DAY = 86400000;
-  const PREVIEW = window.location.protocol === "file:";
+  const LOCAL_FILE = window.location.protocol === "file:";
+  const REPOSITORY = "00mpy/silicon-handoff";
   const MAX_ROWS = 20000;
   const KINDS = {
     commit: ["Commit", "Commits"],
@@ -40,7 +41,7 @@
     return value;
   }
   function githubUrl(value) {
-    if (PREVIEW || typeof value !== "string" || value.length > 2048) return null;
+    if (typeof value !== "string" || value.length > 2048) return null;
     try {
       const url = new URL(value);
       return url.origin === "https://github.com" && !url.username && !url.password ? url.href : null;
@@ -54,6 +55,8 @@
   }
   function snapshot(data) {
     if (!data || data.schema !== 1 || !data.coverage) throw new Error("Unsupported snapshot format");
+    const repository = text(data.repository, 140);
+    if (repository.toLowerCase() !== REPOSITORY) throw new Error("Snapshot repository does not match");
     const unique = new Set();
     const activity = rows(data.activity, (item) => {
       if (!Object.hasOwn(KINDS, item.kind)) throw new Error("Unknown activity type");
@@ -72,34 +75,7 @@
     for (const record of activity) include(record.at);
     for (const fork of forks) { include(fork.createdAt); include(fork.updatedAt); }
     const recordDates = Number.isFinite(first) ? [first, last] : null;
-    return { repository: text(data.repository, 140), fetchedAt: timestamp(data.fetchedAt), coverage, partial, activity, contributors, forks, recordDates, anonymousCommits: count(data.anonymousCommits) };
-  }
-
-  function demoSnapshot() {
-    const fetchedAt = "2026-12-08T09:00:00Z";
-    const before = (age) => new Date(Date.parse(fetchedAt) - DAY * age).toISOString();
-    const stories = {
-      commit: ["Add configuration examples", "Check a clean Windows install", "Document the hardware fallback", "Update the workflow guide", "Improve local test output", "Add a diagnostic fixture"],
-      pull: ["Refine the Windows setup guide", "Add an offline verification recipe", "Review branch-safety notes", "Make the logs easier to scan"],
-      issue: ["Clarify the check-only flag", "Request a portable example", "Report an ambiguous model setting", "Add a troubleshooting note"],
-      release: ["Example release 0.4", "Example release 0.3", "Example release 0.2"],
-    };
-    const actors = ["example-alex", "example-jules", "example-mika", "example-river", "example-sam"];
-    const commits = [0,1,1,3,4,7,8,10,12,12,16,21,22,27,29,33,37,38,46,47,53,61,62,68,74,77,80,91,97,110,115,133,146,168,184];
-    const pulls = [2,9,12,22,28,39,44,62,74,111,149];
-    const issues = [4,11,12,20,27,28,42,53,72,86,107,165];
-    const releases = [5,43,117];
-    const forks = [
-      { name: "example-fern/silicon-handoff", createdAt: before(6), updatedAt: before(2) },
-      { name: "example-wren/review-lab", createdAt: before(18), updatedAt: before(1) },
-      { name: "example-cedar/handoff-experiments", createdAt: before(48), updatedAt: before(13) },
-      { name: "example-lake/windows-ai-notes", createdAt: before(108), updatedAt: before(101) },
-    ];
-    const activity = Object.entries({ commit: commits, pull: pulls, issue: issues, release: releases }).flatMap(([kind, offsets]) =>
-      offsets.map((age, index) => ({ id: kind + index, kind, at: before(age), title: stories[kind][index % stories[kind].length], actor: actors[(index + age) % actors.length] })));
-    forks.forEach((fork, index) => activity.push({ id: "fork" + index, kind: "fork", at: fork.createdAt, title: fork.name, actor: fork.name.split("/")[0] }));
-    const coverage = Object.fromEntries(Object.keys(SOURCES).map((key) => [key, "Fictional entries for previewing this view. These are not GitHub records."]));
-    return { schema: 1, repository: "example/silicon-handoff", fetchedAt, coverage, activity, contributors: actors.map((login, i) => ({ login, commits: [13, 8, 6, 4, 2][i] })), forks, anonymousCommits: 2 };
+    return { repository, fetchedAt: timestamp(data.fetchedAt), coverage, partial, activity, contributors, forks, recordDates, anonymousCommits: count(data.anonymousCommits) };
   }
 
   function stamp(date, precise = false) {
@@ -232,7 +208,6 @@
     $("snapshot-meta").hidden = !data;
     $("snapshot-scope").hidden = !data;
     if (!data) return;
-    $("snapshot-fetch-label").textContent = PREVIEW ? "Example snapshot time" : "Last successful snapshot";
     $("source-age").replaceChildren(stamp(data.fetchedAt, true));
     const dates = $("snapshot-span");
     if (data.recordDates) {
@@ -247,7 +222,7 @@
       : "Dates of available activity and fork records, regardless of the timeline filters. Not a complete audit log.";
   }
   async function refresh() {
-    if (loading || PREVIEW) return;
+    if (loading || LOCAL_FILE) return;
     loading = true;
     const refreshButton = $("refresh-snapshot");
     refreshButton.disabled = true;
@@ -257,7 +232,7 @@
     try {
       const response = await fetch(new URL("assets/repo-activity.json", window.location.href), { cache: "no-store", credentials: "omit", redirect: "error", signal: controller.signal });
       if (response.status === 404) {
-        if (!state.data) source("unavailable", "Snapshot not available", "No public repository snapshot has been published yet.");
+        if (!state.data) source("unavailable", "Snapshot not available", "No published snapshot is available now. View the original records on GitHub below.");
         else source("stale", "Showing the previous snapshot", "A newer snapshot is not available. The previous view remains open.");
         return;
       }
@@ -271,7 +246,7 @@
         state.data.repository + (partial ? " · Some coverage is limited; see details below." : " · These numbers are not live.") + (old ? " The snapshot is more than two days old." : ""));
     } catch {
       if (state.data) source("stale", "Showing the previous snapshot", "The update could not be read. The previous view remains open.");
-      else source("unavailable", "Snapshot unavailable", "The public snapshot could not be read. Refresh to try again.");
+      else source("unavailable", "Snapshot unavailable", "The published snapshot could not be read. Reload it or view the original records on GitHub below.");
     } finally {
       window.clearTimeout(timer);
       refreshButton.disabled = false;
@@ -279,6 +254,12 @@
     }
   }
 
+  if (LOCAL_FILE) {
+    source("local", "Open the hosted activity dashboard", "This local file does not load repository data. Use the hosted dashboard or its published JSON snapshot below.");
+    return;
+  }
+
+  $("hosted-activity-link").hidden = true;
   for (const control of ["activity-range", "activity-kind"]) $(control).addEventListener("change", () => {
     state.window = null;
     state.historyLimit = 12;
@@ -299,12 +280,6 @@
   $("show-forks").addEventListener("click", () => { state.forkLimit += 12; renderDirectory("fork"); });
   $("refresh-snapshot").addEventListener("click", refresh);
 
-  if (PREVIEW) {
-    state.data = snapshot(demoSnapshot());
-    source("demo", "Fictional preview", "These example records are not from GitHub. Open a hosted copy after launch to read a published repository snapshot.");
-    renderData();
-  } else {
-    $("refresh-snapshot").hidden = false;
-    refresh();
-  }
+  $("refresh-snapshot").hidden = false;
+  refresh();
 })();

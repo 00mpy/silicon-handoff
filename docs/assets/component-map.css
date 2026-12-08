@@ -1,4 +1,4 @@
-.component-with-map{display:grid;gap:1.25rem;align-items:start}
+.component-with-map{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;align-items:start}
 .mini-map{width:100%;max-width:36rem;margin:0;padding:.8rem;background:#101e35;border:1px solid #355f85;border-radius:.7rem}
 .mini-map figcaption{display:grid;gap:.14rem;margin:0 0 .55rem}
 .mini-map .eyebrow{margin:0}

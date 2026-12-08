@@ -1,6 +1,6 @@
 # Repository activity and refresh
 
-The activity page is a static GitHub Pages-compatible view. In a local file preview it uses clearly labelled fictional data. A hosted copy with no prepared snapshot says the feed is not ready. The display never contacts a private repository and the browser never receives a GitHub token.
+The activity page is a static GitHub Pages view. A local file links to the hosted dashboard and its public JSON snapshot without showing example activity. The hosted view reads its own validated snapshot and shows the last successful collection time. If it has no snapshot, it says so and links to GitHub itself. The browser does not call the GitHub API or receive a token.
 
 ## What the dashboard counts
 
@@ -18,12 +18,12 @@ In a build copy, first create the output directory, then run the public-only col
 
     python scripts/build_repo_activity.py --repo OWNER/REPO --output BUILD_ROOT/assets/repo-activity.json
 
-The command requires the output path explicitly and uses credential-free requests. It confirms the repository is public before collecting. The default reads at most five pages per data source and labels any result capped by pagination. The last valid JSON survives a failed run. Use a throwaway build directory for the data; there is no need to commit generated GitHub records back to the source.
+The command requires the output path explicitly and uses credential-free requests. It confirms the repository is public before collecting. The default reads at most five pages per data source and labels any result capped by pagination. The last valid JSON survives a failed run. For a branch-based Pages deployment, copy the reviewed aggregate to the published docs folder as assets/repo-activity.json before publishing. A deployment that packages a separate build folder can include the same file there instead. Do not commit raw API responses.
 
 ## How to keep it current after approval
 
 1. Build the sanitized JSON from public GitHub REST data and run the site validator before uploading the finished site. Deploy only the documentation folder and its snapshot. If GitHub is unavailable or rate-limited, keep the previous successful deployment rather than replacing it with an empty file.
-2. Run that build after a public push or fork, plus a modest scheduled sweep (for example, once an hour) for changes such as new issues and PRs. Offer a manual GitHub Actions run. The site shows the last successful snapshot time; its Refresh button re-reads that snapshot. It does not query GitHub from the visitor’s browser or promise real-time delivery.
+2. Run that build after a public push or fork, plus a modest scheduled sweep (for example, once an hour) for changes such as new issues and PRs. Offer a manual GitHub Actions run. The site shows the last successful snapshot time; **Reload published snapshot** re-reads that file. It does not query GitHub from the visitor’s browser or promise real-time delivery.
 3. Keep workflows disabled until release approval. When approved, grant collection read-only access, isolate Pages deploy permissions, and never execute fork or contributor code as part of the refresh. Scheduled runs can be delayed, and GitHub can disable them on inactive public repositories.
 
 Calling GitHub from each browser can work when a small public repo needs only a few requests, but shares a [60-request-per-hour unauthenticated limit](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) per IP. A webhook and separate receiver/storage can record fork events as they happen after setup, but it cannot recover unseen historical events. The inexpensive fit here is a static snapshot plus GitHub’s existing pages for detail.

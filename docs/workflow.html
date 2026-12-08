@@ -6,27 +6,27 @@
 <link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
 <meta name="color-scheme" content="dark">
 <title>Local AI workflow and delegation map | Silicon Handoff</title>
-<meta name="description" content="Follow a local code-review request and see when the bridge chooses the CPU for preparation, the NPU for ranking, or the GPU for generation.">
+<meta name="description" content="Follow a local code review from the CPU code map and knowledge graph to optional Intel NPU ranking, Arc GPU generation and human review.">
 <link rel="canonical" href="https://00mpy.github.io/silicon-handoff/workflow.html">
 <link rel="stylesheet" href="assets/docs.css">
 <meta property="og:site_name" content="Silicon Handoff">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Local AI workflow and delegation map | Silicon Handoff">
-<meta property="og:description" content="Follow a local code-review request and see when the bridge chooses the CPU for preparation, the NPU for ranking, or the GPU for generation.">
+<meta property="og:description" content="Follow a local code review from the CPU code map and knowledge graph to optional Intel NPU ranking, Arc GPU generation and human review.">
 <meta property="og:url" content="https://00mpy.github.io/silicon-handoff/workflow.html">
 <meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
 <meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Local AI workflow and delegation map","item":"https://00mpy.github.io/silicon-handoff/workflow.html"}]},{"@type":"TechArticle","headline":"Local AI workflow and delegation map","description":"Follow a local code-review request and see when the bridge chooses the CPU for preparation, the NPU for ranking, or the GPU for generation.","url":"https://00mpy.github.io/silicon-handoff/workflow.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Local AI workflow and delegation map","item":"https://00mpy.github.io/silicon-handoff/workflow.html"}]},{"@type":"TechArticle","headline":"Local AI workflow and delegation map","description":"Follow a local code review from the CPU code map and knowledge graph to optional Intel NPU ranking, Arc GPU generation and human review.","url":"https://00mpy.github.io/silicon-handoff/workflow.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html" aria-current="page">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="learn.html">Documentation</a></li><li aria-current="page">Local AI workflow and delegation map</li></ol></nav>
-<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Workflow</p><h1>Local AI workflow and delegation map</h1><p class="lead">Follow a local code-review request and see when the bridge chooses the CPU for preparation, the NPU for ranking, or the GPU for generation.</p></div></section>
+<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Workflow</p><h1>Local AI workflow and delegation map</h1><p class="lead">Follow a local code review from the CPU code map and knowledge graph to optional Intel NPU ranking, Arc GPU generation and human review.</p></div></section>
 <div class="container band"><ul class="legend" aria-label="Connection legend"><li><span class="line-icon" aria-hidden="true"></span> Implemented connection; some stages depend on routing</li><li><span class="line-icon optional" aria-hidden="true"></span> Optional request or manual handoff</li></ul>
 <figure class="diagram"><svg viewBox="0 0 1120 650" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="map-title map-desc" class="mono">
 <title id="map-title">Silicon Handoff component and delegation map</title>
-<desc id="map-desc">Task routing uses the CPU for source preparation, can use the NPU for ranking, and selects the GPU by default for model generation. OpenCode calls the Bonsai on Arc server, which runs inference on the selected Arc GPU. The reviewer checks findings or a proposed patch at the Review gate before relying on them. Dashed lines show optional online help or manual model checks. Equivalent links and explanations follow the diagram.</desc>
+<desc id="map-desc">Task routing uses the CPU for source preparation. The optional Knowledge graph checks project decision links before candidate ranking. The Intel NPU can rank eligible snippets; the GPU is the default for model generation. OpenCode calls the Bonsai on Arc server, which runs inference on the selected Arc GPU. The reviewer checks findings or a proposed patch at the Review gate before relying on them. Dashed lines show optional online help or manual model checks. Equivalent links and explanations follow the diagram.</desc>
 <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" fill="#4BBCFF"/></marker><marker id="arrow-manual" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" fill="#FFD586"/></marker></defs>
 <rect x="308" y="41" width="795" height="590" rx="18" fill="#172947" stroke="#304866"/>
 <text x="333" y="65" fill="#7cceff" font-size="13" letter-spacing="2">ON THIS WINDOWS WORKSTATION</text>
@@ -35,7 +35,9 @@
 <path d="M452 156v90"/>
 <path d="M575 274h26v-33h33"/>
 <path d="M575 298h26v80h33"/>
-<path d="M452 324v180h181"/>
+<path d="M340 314h-20v190h314"/>
+<path d="M455 324v36"/>
+<path d="M575 396h59"/>
 <path d="M839 241h39v60h27"/>
 <path d="M839 378h39v-42h27"/>
 <path d="M981 156v115"/>
@@ -65,6 +67,7 @@
 <a href="components/controller.html" aria-label="Windows control panel: details"><g transform="translate(868 84)"><rect width="215" height="72" rx="11" fill="#192d4b" stroke="#7cceff" /><text x="14" y="29" fill="#F1F6FF" font-size="18" font-weight="700">Windows control panel</text><text x="14" y="51" fill="#B1C3DC" font-size="13">Start and stop local services</text></g></a>
 <a href="components/routing.html" aria-label="Task routing: details"><g transform="translate(340 252)"><rect width="235" height="72" rx="11" fill="#192d4b" stroke="#81a9d4" /><text x="14" y="29" fill="#F1F6FF" font-size="18" font-weight="700">Task routing</text><text x="14" y="51" fill="#B1C3DC" font-size="13">Scope, device and schedule</text></g></a>
 <a href="components/code-map.html" aria-label="CPU code map: details"><g transform="translate(639 205)"><rect width="200" height="72" rx="11" fill="#192d4b" stroke="#81a9d4" /><text x="14" y="29" fill="#F1F6FF" font-size="18" font-weight="700">CPU code map</text><text x="14" y="51" fill="#B1C3DC" font-size="13">Track files and symbols</text></g></a>
+<a href="components/knowledge-graph.html" aria-label="Knowledge graph: verified project decision links before ranking"><g transform="translate(340 365)"><rect width="235" height="72" rx="11" fill="#192d4b" stroke="#7cceff" /><text x="14" y="29" fill="#F1F6FF" font-size="18" font-weight="700">Knowledge graph</text><text x="14" y="51" fill="#B1C3DC" font-size="13">Check decision links on CPU</text></g></a>
 <a href="components/npu.html" aria-label="Intel NPU retrieval: details"><g transform="translate(639 342)"><rect width="200" height="72" rx="11" fill="#192d4b" stroke="#81a9d4" /><text x="14" y="29" fill="#F1F6FF" font-size="18" font-weight="700">Intel NPU retrieval</text><text x="14" y="51" fill="#B1C3DC" font-size="13">Optional semantic rank</text></g></a>
 <a href="components/opencode.html" aria-label="OpenCode: details"><g transform="translate(910 276)"><rect width="173" height="72" rx="11" fill="#192d4b" stroke="#81a9d4" /><text x="14" y="29" fill="#F1F6FF" font-size="18" font-weight="700">OpenCode</text><text x="14" y="51" fill="#B1C3DC" font-size="13">Assemble findings</text></g></a>
 <a href="components/gpu.html" aria-label="GPU generation route: details"><g transform="translate(639 468)"><rect width="200" height="72" rx="11" fill="#192d4b" stroke="#81a9d4"/><text x="14" y="29" fill="#F1F6FF" font-size="18" font-weight="700">GPU generation</text><text x="14" y="51" fill="#B1C3DC" font-size="13">Default; CPU on request</text></g></a>
@@ -74,7 +77,7 @@
 </g></svg><figcaption>Select a step to see how it works. The tinted area is the same Windows workstation; it does not expose the model to the internet.</figcaption></figure>
 <section class="flow-small callout" aria-labelledby="mobile-flow"><h2 id="mobile-flow">The same route on a small screen</h2><ol>
 <li><a href="components/handoff.html">Submit a local job</a> to the <a href="components/routing.html">scheduler</a>; the <a href="components/controller.html">control panel</a> manages background services.</li>
-<li>The CPU builds the <a href="components/code-map.html">code map</a>. If the job warrants it, the <a href="components/npu.html">NPU ranks candidate snippets</a>.</li>
+<li>The CPU builds the <a href="components/code-map.html">code map</a> and can check the <a href="components/knowledge-graph.html">Knowledge graph</a> for links to source and tests before ranking. If available, the <a href="components/npu.html">Intel NPU can rank candidate snippets</a>. It does not verify the project links or generate the review.</li>
 <li>The bridge selects the <a href="components/gpu.html">GPU for generation</a> by default. CPU-only generation is an explicit alternative; the NPU does not generate the review.</li>
 <li><a href="components/opencode.html">OpenCode</a> sends the packet to <a href="components/bonsai.html">Bonsai on Arc</a> on the default route.</li>
 <li>At the <a href="components/review-gate.html">Review gate</a>, check findings against the source and test any proposed patch before using it. The bridge does not apply patches to your working checkout.</li>
@@ -82,11 +85,12 @@
 <div class="doc-body">
 <section aria-labelledby="hardware-choice"><h2 id="hardware-choice">How the bridge picks hardware</h2>
 <dl><dt>Build a map or find exact matches</dt><dd>The <a href="components/code-map.html">CPU</a> builds the structural map and handles straightforward text lookup.</dd>
-<dt>Rank likely relevant snippets</dt><dd>The bridge may use the <a href="components/npu.html">NPU</a> on a larger review or when requested. The NPU returns ranked context, not a review.</dd>
+<dt id="decision-refs">Check project decisions before ranking</dt><dd>The optional <a href="components/knowledge-graph.html">Knowledge graph</a> verifies authored source and test links on the CPU. A strong verified match can narrow the supporting shortlist for an automatic review of committed HEAD. Unrelated, stale or ambiguous links leave the ordinary search in place.</dd>
+<dt>Rank likely relevant snippets</dt><dd>The bridge can use the <a href="components/npu.html">Intel NPU</a> to rank eligible snippets. It ranks the shortlist whether or not knowledge narrowed it, and returns context, not a review.</dd>
 <dt>Generate a review, proposed fix or raw response</dt><dd>The <a href="components/gpu.html">GPU</a> is the default engine. A caller can explicitly choose CPU-only generation. For a review or fix, mixed mode can choose the generation engine and snippet ranking separately.</dd></dl>
 <p>Timing history helps pick a serial or parallel schedule. It does not automatically switch the generation engine from GPU to CPU.</p></section>
 <section aria-labelledby="parallel"><h2 id="parallel">Where parallel work helps</h2>
-<p>A fresh snapshot and an agreed repository scope come first. From that point the code map and retrieval can be prepared independently. On a parallel run, both can overlap the model server’s startup. OpenCode waits for the selected evidence before it sends the review prompt. A local model job still uses one large model at a time.</p>
+<p>A fresh snapshot and an agreed repository scope come first. If enabled, the bridge checks knowledge links before ranking. The code map and retrieval can then be prepared independently; on a parallel run, both can overlap the model server’s startup. OpenCode waits for the selected evidence before it sends the review prompt. A local model job still uses one large model at a time.</p>
 <p>For a small or warm request, the overhead of starting another device can outweigh the saved time. <a href="components/routing.html">Routing and parallel execution</a> explains what the bridge measures before it changes that choice. Separate public research or a requested comparison can run while the PC is busy, but the shipped bridge does not schedule hosted jobs or transmit source automatically.</p></section>
 <section aria-labelledby="routes"><h2 id="routes">Three routes you can use</h2>
 <dl><dt>Local review from the terminal</dt><dd>Pass a registered project and a task to the <a href="components/handoff.html">local bridge</a>. It returns local findings or an optional proposed patch. Take those through the <a href="components/review-gate.html">Review gate</a>; nothing is applied or committed automatically.</dd>

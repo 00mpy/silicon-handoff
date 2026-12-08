@@ -33,7 +33,7 @@
 </figcaption>
 <svg viewBox="0 0 507 350" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="mini-map-title mini-map-description">
 <title id="mini-map-title">Compact workflow map</title>
-<desc id="mini-map-description">The local bridge routes source preparation to the CPU, optionally ranks context on the NPU, and defaults to the GPU for generation. OpenCode calls Bonsai on Arc, which runs on that GPU. OpenCode sends findings or a proposed patch to the review gate, where a reviewer checks them before use. Dashed arrows mark optional help and model checks. Select a component to read its guide.</desc>
+<desc id="mini-map-description">The local bridge uses the CPU to build the code map and can check authored knowledge graph references before ranking. The Intel NPU can rank candidates; the GPU is the default for generation. OpenCode calls Bonsai on Arc, which runs on that GPU. OpenCode sends findings or a proposed patch to the review gate, where a reviewer checks them before use. Dashed arrows mark optional help and model checks. Select a component to read its guide.</desc>
 <defs>
 <marker id="mini-map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="#4BBCFF"/></marker>
 <marker id="mini-map-optional-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="#FFD586"/></marker>
@@ -49,7 +49,9 @@
 <path d="M359 177h11v-31h9"/>
 <path d="M436 73v36"/>
 <path d="M436 160v63"/>
-<path d="M178 151v99h69"/>
+<path d="M121 141h-5v109h131"/>
+<path d="M175 151v19"/>
+<path d="M230 194h17"/>
 <path d="M382 250H362"/>
 <path d="M491 136h7v183H233"/>
 </g>
@@ -62,6 +64,7 @@
 <a href="controller.html" aria-label="Windows control panel"><rect class="mini-map-node" x="382" y="25" width="109" height="48" rx="7"/><text x="436.5" y="45" text-anchor="middle"><tspan x="436.5" dy="0">Control</tspan><tspan x="436.5" dy="19">panel</tspan></text></a>
 <a href="routing.html" aria-label="Task routing"><rect class="mini-map-node" x="121" y="103" width="109" height="48" rx="7"/><text x="175.5" y="123" text-anchor="middle"><tspan x="175.5" dy="0">Task</tspan><tspan x="175.5" dy="19">routing</tspan></text></a>
 <a href="code-map.html" aria-label="CPU code map"><rect class="mini-map-node" x="250" y="81" width="109" height="48" rx="7"/><text x="304.5" y="101" text-anchor="middle"><tspan x="304.5" dy="0">CPU</tspan><tspan x="304.5" dy="19">code map</tspan></text></a>
+<a href="knowledge-graph.html" aria-label="Knowledge graph"><rect class="mini-map-node" x="121" y="173" width="109" height="48" rx="7"/><text x="175.5" y="193" text-anchor="middle"><tspan x="175.5" dy="0">Knowledge</tspan><tspan x="175.5" dy="19">graph</tspan></text></a>
 <a href="npu.html" aria-current="page" aria-label="Intel NPU retrieval"><rect class="mini-map-node" x="250" y="153" width="109" height="48" rx="7"/><path class="mini-map-corner" d="M260 169v-6h6"/><text x="304.5" y="173" text-anchor="middle"><tspan x="304.5" dy="0">NPU</tspan><tspan x="304.5" dy="19">retrieval</tspan></text></a>
 <a href="opencode.html" aria-label="OpenCode"><rect class="mini-map-node" x="382" y="112" width="109" height="48" rx="7"/><text x="436.5" y="142" text-anchor="middle"><tspan x="436.5" dy="0">OpenCode</tspan></text></a>
 <a href="model-checks.html" class="mini-map-optional" aria-label="Model checks"><rect class="mini-map-node" x="5" y="226" width="98" height="48" rx="7"/><text x="54" y="246" text-anchor="middle"><tspan x="54" dy="0">Model</tspan><tspan x="54" dy="19">checks</tspan></text></a>

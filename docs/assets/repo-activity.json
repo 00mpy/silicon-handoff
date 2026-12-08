@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "repository": "00mpy/silicon-handoff",
+  "fetchedAt": "2026-12-08T20:43:28Z",
+  "coverage": {
+    "commits": "Default-branch commit history; dated by committer time. Commit messages are omitted.",
+    "pulls": "Public pull requests in all states, dated when opened. Original titles are omitted.",
+    "issues": "Public issues in all states, dated when opened. Original titles are omitted and pull requests are not counted again.",
+    "releases": "Published releases, excluding drafts, dated when published. Names and tags are omitted.",
+    "contributors": "Accounts GitHub attributes commits to; anonymous commits are counted without names or emails. GitHub may cache these figures and only links the first 500 author emails to accounts.",
+    "forks": "Currently visible direct public forks, dated when created. Deleted, private and indirect forks are not tracked. Last activity uses last push when available; otherwise creation."
+  },
+  "activity": [
+    {
+      "id": "commit:f2abb5ac968fb694ec6d0b981a67e8e2b4bf6ae5",
+      "kind": "commit",
+      "at": "2026-12-08T20:36:22Z",
+      "title": "Commit f2abb5ac",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/f2abb5ac968fb694ec6d0b981a67e8e2b4bf6ae5"
+    },
+    {
+      "id": "pull:3",
+      "kind": "pull",
+      "at": "2026-12-08T20:30:40Z",
+      "title": "Pull request #3",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/pull/3"
+    },
+    {
+      "id": "commit:bacdfdf6306a63ce69a55f77e7fb83dd5a21b893",
+      "kind": "commit",
+      "at": "2026-12-08T20:30:34Z",
+      "title": "Commit bacdfdf6",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/bacdfdf6306a63ce69a55f77e7fb83dd5a21b893"
+    },
+    {
+      "id": "commit:61150124aa733372db2303d66eb97674257816a6",
+      "kind": "commit",
+      "at": "2026-12-08T20:30:03Z",
+      "title": "Commit 61150124",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/61150124aa733372db2303d66eb97674257816a6"
+    },
+    {
+      "id": "commit:9df90e822a72a02a23ef28ba42a9f067017c5a10",
+      "kind": "commit",
+      "at": "2026-12-08T20:28:53Z",
+      "title": "Commit 9df90e82",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/9df90e822a72a02a23ef28ba42a9f067017c5a10"
+    },
+    {
+      "id": "commit:dcf66e2a3cc4ae0416d1d4262d5c890c64267a39",
+      "kind": "commit",
+      "at": "2026-12-08T20:05:46Z",
+      "title": "Commit dcf66e2a",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/dcf66e2a3cc4ae0416d1d4262d5c890c64267a39"
+    },
+    {
+      "id": "pull:2",
+      "kind": "pull",
+      "at": "2026-12-08T20:01:33Z",
+      "title": "Pull request #2",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/pull/2"
+    },
+    {
+      "id": "commit:d53d713a7a589f4168bde62fd9d232f417887a64",
+      "kind": "commit",
+      "at": "2026-12-08T20:01:19Z",
+      "title": "Commit d53d713a",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/d53d713a7a589f4168bde62fd9d232f417887a64"
+    },
+    {
+      "id": "commit:f7e9242205c40c51bf754f21837b633af43dad1f",
+      "kind": "commit",
+      "at": "2026-12-08T19:33:34Z",
+      "title": "Commit f7e92422",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/f7e9242205c40c51bf754f21837b633af43dad1f"
+    },
+    {
+      "id": "commit:3761392313297043a025c148edfae77994eecbee",
+      "kind": "commit",
+      "at": "2026-12-08T19:15:31Z",
+      "title": "Commit 37613923",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/3761392313297043a025c148edfae77994eecbee"
+    },
+    {
+      "id": "commit:499711b0f98f8ef8880d0b49ad4f49e446dcfc18",
+      "kind": "commit",
+      "at": "2026-12-08T19:12:44Z",
+      "title": "Commit 499711b0",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/499711b0f98f8ef8880d0b49ad4f49e446dcfc18"
+    },
+    {
+      "id": "pull:1",
+      "kind": "pull",
+      "at": "2026-12-08T19:07:03Z",
+      "title": "Pull request #1",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/pull/1"
+    },
+    {
+      "id": "commit:bf556e83bf97fbe3985bff25f0564ad279aff025",
+      "kind": "commit",
+      "at": "2026-12-08T19:04:50Z",
+      "title": "Commit bf556e83",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/bf556e83bf97fbe3985bff25f0564ad279aff025"
+    },
+    {
+      "id": "commit:0251d00acb5821581996acc91318bc4cf67a0f26",
+      "kind": "commit",
+      "at": "2026-12-08T18:32:47Z",
+      "title": "Commit 0251d00a",
+      "actor": "00mpy",
+      "url": "https://github.com/00mpy/silicon-handoff/commit/0251d00acb5821581996acc91318bc4cf67a0f26"
+    }
+  ],
+  "contributors": [
+    {
+      "login": "00mpy",
+      "commits": 11,
+      "url": "https://github.com/00mpy"
+    }
+  ],
+  "forks": [],
+  "anonymousCommits": 0
+}
