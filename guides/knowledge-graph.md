@@ -20,7 +20,13 @@ To let a read-only review use those references, opt in for that job:
 & $job review --project silicon-handoff --scope head --hardware auto --focus 'Check listener ownership and cite the test that covers it.' --knowledge on
 ~~~
 
-Leaving the flag out or passing `--knowledge off` keeps the normal code map and retrieval. The pilot does not add edit permissions or change how fix jobs work. An enabled review still uses the normal route for model inference and ranking; the knowledge lookup itself is CPU-only.
+Leaving the flag out or passing `--knowledge off` keeps the normal code map and retrieval. The pilot never adds edit permissions or changes fix jobs. Decision lookup itself is CPU-only.
+
+### When the graph narrows the search
+
+In an opted-in read-only `head` review using automatic hardware routing, the bridge can narrow the shortlist for optional supporting context and ranking. It first computes the ordinary lexical matches across eligible source. It narrows only when exactly one decision resolves, no relevant decision has stale references, the verified references span at least two files, and the resulting list is smaller. The shortlist combines the verified source and test locations with up to eight matches from the ordinary whole-repository search. That single shortlist can still include relevant material the graph does not know about.
+
+Missing, weak, stale or ambiguous matches keep the ordinary search shortlist. Other scopes and explicit hardware or ranking choices also keep the ordinary candidate list; the opt-in can still supply verified excerpts. Neither the full code map nor included diffs are narrowed. On an automatic review, a small shortlist may let the bridge skip NPU ranking and use CPU lookup instead; Bonsai generation still follows the normal automatic GPU route. A smaller shortlist does not by itself prove a faster review. If the answer leaves out a relevant area, rerun with `--knowledge off` for the ordinary, wider search.
 
 ## Add a decision to your project
 
@@ -59,19 +65,21 @@ Only register trusted checkouts. Do not put credentials, personal information, c
 
 ## Compare with ordinary review
 
-Use the same committed snapshot, focus, warmed Bonsai model, context and reasoning settings, and fixed review route for both runs. Start the managed services in the control panel. Run one short generation to warm the model before taking measurements, verify it stays loaded, and avoid other model jobs during the comparison.
+Use the same committed snapshot, focus, warmed Bonsai model, context and reasoning settings in both runs. Use `--hardware auto` in both arms to measure the complete automatic workflow, including any change in ranking device. To compare graph excerpts alone while keeping retrieval routing fixed, use `--hardware gpu` in both arms instead. Start the managed services in the control panel. Run a short generation before taking measurements, verify the model stays loaded, and avoid other model jobs during the comparison.
 
 ~~~powershell
 $focus = 'Check listener ownership and cite the test that covers it.'
 & $job generate --hardware gpu --tokens 16 --focus 'Reply with ready.'
-& $job review --project silicon-handoff --scope head --hardware gpu --focus $focus
-& $job review --project silicon-handoff --scope head --hardware gpu --focus $focus --knowledge on
+& $job review --project silicon-handoff --scope head --hardware auto --focus $focus
+& $job review --project silicon-handoff --scope head --hardware auto --focus $focus --knowledge on
 ~~~
 
-Alternate which review goes first and repeat until you have at least three runs per condition. Include a focus unrelated to the manifest and one test in a disposable checkout where a reference is deliberately stale. Check correctness against the actual code and tests before comparing times. Track the evidence locations found, correct source/test citations, omissions and unsupported claims. Record median whole-job time separately from preparation and inference. `phases.knowledge` is lookup time only. Compare `knowledge_references` (candidate locations) with `knowledge_excerpts` (excerpts included) and `knowledge_context_chars` (their size, not tokens). Record input tokens only if measured consistently with the same tokenizer. Keep warm and cold runs separate and note if the cache was reused. A successful run, more citations or a faster answer by itself is not evidence of better review quality. See the [baseline testing guide](testing.md).
+Alternate which review goes first and repeat until you have at least three runs per condition. Include a focus unrelated to the manifest and one test in a disposable checkout where a reference is deliberately stale. Check correctness against the actual code and tests before comparing times. Track the evidence locations found, correct source/test citations, omissions and unsupported claims. Record median whole-job time separately from preparation and inference. `phases.knowledge` is lookup time only. Check `knowledge_search_narrowed` and `knowledge_candidates_before`/`knowledge_candidates_after` to see whether search actually narrowed; record the ranking device and generation engine separately. Compare `knowledge_references` (candidate locations) with `knowledge_excerpts` (excerpts included) and `knowledge_context_chars` (their size, not tokens). Record input tokens only if measured consistently with the same tokenizer. Keep warm and cold runs separate and note if the cache was reused. A successful run, more citations or a faster answer by itself is not evidence of better review quality. See the [baseline testing guide](testing.md).
 
 For a quick, model-free check, run `python scripts/benchmark_knowledge_graph.py --runs 3` from the project root on Windows. It compares evidence selection with a synthetic fixture and mocked generation. Use the warmed comparison above to judge the quality and timing of live answers.
 
 ## Design references
 
 The [knowledge-graph (kw) project](https://github.com/ChrisMarxDev/knowledge-graph) is a useful reference for versioned Markdown notes and linked knowledge. At the time of this pilot, its public repository did not list a licence or a native Windows installer, so it was not bundled or installed. The [Open Knowledge Format specification](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) is a separate Markdown/YAML interchange format. This pilot uses neither project's code nor format, and does not claim compatibility. Its narrow JSON manifest keeps references reviewable in Git without adding a graph database, a Markdown parser or a model requirement to lookup.
+
+Microsoft's [GraphRAG local search](https://microsoft.github.io/graphrag/query/local_search/) is an example of combining graph relationships with source text. This pilot uses the same broad idea, but its links are authored and checked against Git, not extracted by a model. It does not run GraphRAG.

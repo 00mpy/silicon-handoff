@@ -14,7 +14,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 BRIDGE = Path(__file__).resolve().parents[1] / "package" / "ReviewBridge" / "jobs-v2"
@@ -28,6 +28,7 @@ POLICY = "core/rules.py"
 REGRESSION = "qa/test_rules.py"
 MANIFEST = "guides/knowledge-graph.json"
 FOCUS = "Compare ledger reconciliation behavior."
+TAIL_MARKER = "Optional tail context remained available."
 TITLE = "Discard this non-evidence title"
 KEYWORD = "Deliberately unrelated wording"
 POLICY_LINE = "def settle_credit(balance):"
@@ -82,6 +83,10 @@ class Fixture:
         for i in range(6):
             write(self.repo, f"examples/demo_{i}.py",
                   ("# compare ledger reconciliation dashboard statistics examples extra\n" * 300))
+        # Ranks beyond the first eight windows, but is short enough for the
+        # broad packet's remaining budget. Its presence tests actual selection.
+        write(self.repo, "examples/demo_00_tail.py",
+              "# compare ledger reconciliation. " + TAIL_MARKER + "\n")
         self.git("add", "--", ".")
         self.git("commit", "-qm", "Create the synthetic baseline")
         write(self.repo, ENTRY, "def run():\n    return 9\n")
@@ -95,7 +100,7 @@ class Fixture:
                               capture_output=True, timeout=20).stdout
 
     @contextmanager
-    def bridge(self, model=True):
+    def bridge(self, model=True, npu_runner=None):
         packets, mapped, persisted = [], [], []
 
         def unavailable(*_args, **_kwargs):
@@ -133,9 +138,10 @@ class Fixture:
                 (job.backends, "warm_hint", (lambda _device: True) if model else unavailable),
                 (job.backends, "server", fake_server if model else unavailable),
                 (job.backends, "headless", fake_headless if model else unavailable),
-                (job.backends, "npu", unavailable),
+                (job.backends, "npu", npu_runner if model and npu_runner else unavailable),
                 (job.backends, "raw", unavailable),
                 (job.routing, "record", record),
+                (job.routing, "history", lambda _bucket: []),
             ):
                 stack.enter_context(patch.object(target, attribute, value))
             yield packets, mapped, persisted
@@ -144,6 +150,11 @@ class Fixture:
     def request(**kwargs):
         return {"action": "review", "project": "synthetic-review", "scope": "working",
                 "hardware": "cpu", "focus": FOCUS, **kwargs}
+
+
+def fake_lexical_npu(_focus, windows):
+    """Use a deterministic ordering; this never executes an NPU workload."""
+    return [(path, line, None) for path, line, _ in windows[:8]]
 
 
 def supporting(packet):
@@ -202,14 +213,17 @@ class KnowledgeIntegrationTests(unittest.TestCase):
     def test_on_keeps_diff_separate_and_cites_bounded_source_and_test_without_prose(self):
         before_tree = self.fixture.git("status", "--porcelain=v1")
         with self.fixture.bridge() as (packets, mapped, _):
-            off = job.run(self.fixture.request(knowledge="off"))
-            on = job.run(self.fixture.request(knowledge="on"))
+            off = job.run(self.fixture.request(hardware="auto", knowledge="off"))
+            on = job.run(self.fixture.request(hardware="auto", knowledge="on"))
         self.assertEqual(len(packets), 2)
         baseline, assisted = packets
         self.assertEqual(baseline.split("\n--- supporting excerpts ---\n", 1)[0],
                          assisted.split("\n--- supporting excerpts ---\n", 1)[0])
         self.assertEqual(off["changed_files"], on["changed_files"])
         self.assertEqual(off["omitted_from_packet"], on["omitted_from_packet"])
+        self.assertFalse(on["knowledge_search_narrowed"])
+        self.assertEqual(on["knowledge_candidates_before"], on["knowledge_candidates_after"])
+        self.assertIn(TAIL_MARKER, supporting(assisted))
         self.assertEqual(on["knowledge_excerpts"], 2)
         self.assertLessEqual(on["knowledge_context_chars"], 900)
         self.assertIn("+    return 9", assisted)
@@ -221,6 +235,95 @@ class KnowledgeIntegrationTests(unittest.TestCase):
         self.assertEqual(found_evidence(baseline), [])
         self.assertEqual(found_evidence(assisted), [f"{POLICY}:2", f"{REGRESSION}:3"])
         self.assertEqual(self.fixture.git("status", "--porcelain=v1"), before_tree)
+
+    def test_strong_head_match_narrows_only_optional_windows_under_auto_routing(self):
+        fake_rank = Mock(side_effect=fake_lexical_npu)
+        args = self.fixture.request(scope="head", hardware="auto")
+        with self.fixture.bridge(npu_runner=fake_rank) as (packets, mapped, history):
+            default = job.run(args)
+            broad = job.run(dict(args, knowledge="off"))
+            narrow = job.run(dict(args, knowledge="on"))
+        self.assertEqual(len(packets), 3)
+        self.assertEqual(packets[0], packets[1])
+        self.assertEqual(default["rank_device"], broad["rank_device"])
+        self.assertEqual(fake_rank.call_count, 2)
+        broad_windows = fake_rank.call_args.args[1]
+        self.assertEqual(len(broad_windows), narrow["knowledge_candidates_before"])
+        self.assertTrue(narrow["knowledge_search_narrowed"])
+        self.assertLess(narrow["knowledge_candidates_after"], len(broad_windows))
+        self.assertLessEqual(narrow["knowledge_candidates_after"], 12)
+        self.assertEqual(narrow["rank_device"], "cpu")
+        self.assertEqual(broad["rank_device"], "npu")  # selected route is mocked
+        self.assertEqual(narrow["engine"], broad["engine"])  # generation unchanged
+        self.assertEqual(narrow["changed_files"], 0)
+        self.assertEqual(broad["omitted_from_packet"], narrow["omitted_from_packet"])
+        self.assertEqual(broad["graph_nodes"], narrow["graph_nodes"])
+        self.assertEqual(broad["graph_edges"], narrow["graph_edges"])
+        self.assertEqual(mapped[0], mapped[1])
+        self.assertEqual(mapped[1], mapped[2])
+        self.assertTrue(all(path in mapped[2] for path in (POLICY, REGRESSION, "examples/demo_00_tail.py")))
+        self.assertTrue(history[-1][0].endswith("/knowledge-v1"))
+        split = "\n--- supporting excerpts ---\n"
+        self.assertEqual(packets[1].split(split, 1)[0], packets[2].split(split, 1)[0])
+        self.assertIn(TAIL_MARKER, supporting(packets[1]))
+        self.assertNotIn(TAIL_MARKER, supporting(packets[2]))
+        self.assertEqual(found_evidence(packets[2]), [f"{POLICY}:2", f"{REGRESSION}:3"])
+
+    def test_head_no_match_stale_and_multiple_matches_keep_full_candidates(self):
+        fixture = self.fixture
+        args = fixture.request(scope="head", hardware="auto")
+        for state, matched, stale in (
+            ("unmatched", 0, 0), ("stale", 0, 1), ("multiple", 2, 0), ("mixed", 1, 1)
+        ):
+            with self.subTest(state=state):
+                decision = json.loads(manifest())["decisions"][0]
+                second = json.loads(manifest())["decisions"][0]
+                second["id"] = "second-rules-evidence"
+                if state == "unmatched":
+                    decision["keywords"] = ["different department"]
+                if state == "stale":
+                    decision["source"][0]["anchor"] = "Moved policy anchor"
+                if state == "mixed":
+                    second["source"][0]["anchor"] = "Moved policy anchor"
+                rows = [decision, second] if state in ("multiple", "mixed") else [decision]
+                write(fixture.repo, MANIFEST, json.dumps({"version": 1, "decisions": rows}))
+                fixture.git("add", "--", MANIFEST)
+                fixture.git("commit", "-qm", "Change synthetic decision coverage")
+                fake_rank = Mock(side_effect=fake_lexical_npu)
+                with fixture.bridge(npu_runner=fake_rank) as (packets, mapped, _):
+                    job.run(dict(args, knowledge="off"))
+                    on = job.run(dict(args, knowledge="on"))
+                self.assertEqual(on["knowledge_matched"], matched)
+                self.assertEqual(on["knowledge_stale"], stale)
+                self.assertIs(on["knowledge_search_narrowed"], False)
+                self.assertEqual(fake_rank.call_count, 2)
+                self.assertEqual(fake_rank.call_args_list[0], fake_rank.call_args_list[1])
+                broad_windows = fake_rank.call_args.args[1]
+                self.assertEqual(len(broad_windows), on["knowledge_candidates_before"])
+                self.assertEqual(len(broad_windows), on["knowledge_candidates_after"])
+                self.assertEqual(mapped[0], mapped[1])
+                if matched == 0:
+                    self.assertEqual(packets[0], packets[1])
+
+    def test_explicit_npu_rank_and_cpu_hardware_keep_unrestricted_search(self):
+        fixture = self.fixture
+        base = fixture.request(scope="head")
+        direct = dict(base, hardware="mixed", rank="npu", engine="cpu", schedule="serial")
+        fake_rank = Mock(side_effect=fake_lexical_npu)
+        with fixture.bridge(npu_runner=fake_rank) as (packets, _, _):
+            baseline = job.run(dict(direct, knowledge="off"))
+            forced = job.run(dict(direct, knowledge="on"))
+            explicit_cpu = job.run(dict(base, hardware="cpu", knowledge="on"))
+        self.assertEqual(fake_rank.call_count, 2)
+        self.assertEqual(fake_rank.call_args_list[0], fake_rank.call_args_list[1])
+        self.assertEqual(baseline["rank_device"], "npu")
+        self.assertEqual(forced["rank_device"], "npu")
+        self.assertEqual(explicit_cpu["rank_device"], "cpu")
+        for result in (forced, explicit_cpu):
+            self.assertFalse(result["knowledge_search_narrowed"])
+            self.assertEqual(result["knowledge_candidates_before"], len(fake_rank.call_args.args[1]))
+            self.assertEqual(result["knowledge_candidates_after"], result["knowledge_candidates_before"])
+        self.assertTrue(all(TAIL_MARKER in supporting(packet) for packet in packets))
 
     def test_scope_tracks_frozen_head_index_and_working_manifest_versions(self):
         f = self.fixture

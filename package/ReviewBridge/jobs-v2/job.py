@@ -95,6 +95,18 @@ def scope_sources(sources,q,changed):
             hits.append((n+int(p in changed),p,i+1,chunk))
     return [(p,i,c) for _,p,i,c in sorted(hits,key=lambda x:(-x[0],x[1],x[2]))[:72]]
 
+def knowledge_candidates(sources,ordinary,hits):
+    """Prioritize verified anchors without losing the highest ordinary matches."""
+    pool={}
+    for path,line,_ in hits:
+        lines=sources[path].splitlines()
+        pool[path,line]=(path,line,"\n".join(lines[line-1:line+27]))
+    if len({path for path,_ in pool})<2:
+        return ordinary
+    for candidate in ordinary[:8]:
+        pool.setdefault(candidate[:2],candidate)
+    return list(pool.values()) if len(pool)<len(ordinary) else ordinary
+
 def write_result(root,data):
     (root/"summary.json").write_text(json.dumps(data,indent=2,ensure_ascii=True),encoding="utf-8")
 
@@ -243,6 +255,16 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
             if use_knowledge:
                 result.update(knowledge_excerpts=0,knowledge_context_chars=0,knowledge_context_bytes=0)
             doc=scope_sources(src,focus,changed)
+            original_count=len(doc)
+            if use_knowledge:
+                # Only an unambiguous committed-source match can reduce optional
+                # retrieval in automatic mode. The full snapshot is still used
+                # for the code map, change evidence, and the ordinary shortlist.
+                if (scope=="head" and hardware=="auto" and kg["status"]=="matched"
+                        and kg["matched"]==1 and kg["stale"]==0):
+                    doc=knowledge_candidates(src,doc,kg_hits)
+                result.update(knowledge_search_narrowed=len(doc)<original_count,
+                              knowledge_candidates_before=original_count,knowledge_candidates_after=len(doc))
             if action=="rank":
                 ranker="cpu" if hardware=="cpu" or (hardware=="auto" and len(doc)<12) else "npu"
                 bucket=f"rank/{len(doc)//12}"; plan=ranker; meta_job=True
@@ -283,7 +305,7 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
             auto_schedule=hardware=="auto" or options.get("schedule")=="auto"
             use_npu=(options.get("rank")=="npu" or
                      auto_rank and len(doc)>=18 and (scope=="head" or len(changed)>=3))
-            prepare=("small" if len(doc)<25 else "medium" if len(doc)<60 else "large")
+            prepare=("small" if original_count<25 else "medium" if original_count<60 else "large")
             bucket="/".join((action,engine,prepare,"warm" if w else "cold","npu" if use_npu else "lexical","v2.1"))
             if use_knowledge: bucket+="/knowledge-v1"
             if project=="job-fixture": bucket="calibration/"+bucket
