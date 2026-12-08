@@ -31,6 +31,9 @@ def git(root, *args):
 
 def embedder():
     global _EMBED
+    # Local inference must not send vendor analytics. This applies only to
+    # this process, before OpenVINO can initialize its telemetry worker.
+    os.environ["OPENVINO_TELEMETRY_OPTOUT"] = "1"
     if _EMBED is not None:
         return _EMBED
     import numpy as np

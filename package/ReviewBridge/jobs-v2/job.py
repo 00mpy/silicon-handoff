@@ -20,13 +20,16 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from backends import HERE, LOCAL, BackendError, PORT, stage_env
 import backends
 import graph
+import knowledge
 import routing
 import snapshot as ss
 from snapshot import JobError
 
 REPORTS=HERE/"results"
+# NPU-first/cache-backed timings are not comparable to old uncached runs.
+NPU_COHORT="v2.2"
 FIXTURE=HERE/"fixture"
-ACTIONS=("review","fix","graph","rank","generate","stats","projects")
+ACTIONS=("review","fix","graph","knowledge","rank","generate","stats","projects")
 SCOPES=("working","staged","last-commit","head")
 DEVICES=("auto","cpu","gpu","npu","mixed")
 DIRECT={"cpu","gpu","npu"}
@@ -46,6 +49,10 @@ def route(action,hardware,options):
         raise JobError("Unknown mixed hardware assignment.")
     if action=="graph" and hardware not in ("auto","cpu"):
         raise JobError("Graph parsing is a CPU task. Use rank to access the NPU.")
+    if action=="knowledge":
+        if hardware not in ("auto","cpu"):
+            raise JobError("Knowledge graph inspection is a CPU task.")
+        return "cpu","cpu"
     if action=="rank" and hardware not in ("auto","cpu","npu"):
         raise JobError("Ranking is available on CPU or Intel NPU.")
     if action=="generate" and hardware not in ("auto","gpu","cpu"):
@@ -90,8 +97,58 @@ def scope_sources(sources,q,changed):
             hits.append((n+int(p in changed),p,i+1,chunk))
     return [(p,i,c) for _,p,i,c in sorted(hits,key=lambda x:(-x[0],x[1],x[2]))[:72]]
 
+def knowledge_candidates(sources,ordinary,hits):
+    """Prioritize verified anchors without losing the highest ordinary matches."""
+    pool={}
+    for path,line,_ in hits:
+        lines=sources[path].splitlines()
+        pool[path,line]=(path,line,"\n".join(lines[line-1:line+27]))
+    if len({path for path,_ in pool})<2:
+        return ordinary
+    for candidate in ordinary[:8]:
+        pool.setdefault(candidate[:2],candidate)
+    return list(pool.values()) if len(pool)<len(ordinary) else ordinary
+
 def write_result(root,data):
     (root/"summary.json").write_text(json.dumps(data,indent=2,ensure_ascii=True),encoding="utf-8")
+
+def rank_windows(focus,doc,requested,automatic,cpu_hits,result,phase,*,project_root):
+    """Run optional ranking and distinguish requested, attempted and actual hardware."""
+    result.update(rank_requested=requested,rank_attempted="none",rank_device="none",
+                  rank_reason="No eligible candidate windows.")
+    if not doc:
+        return cpu_hits
+    mark=time.monotonic()
+    result["rank_attempted"]=requested
+    try:
+        if requested=="cpu":
+            result.update(rank_device="cpu",rank_reason="Explicit CPU or lexical-only ranking.")
+            return cpu_hits
+        evidence={}
+        try:
+            hits=backends.npu(focus or "locate relevant source and tests",doc,
+                              project_root=project_root,telemetry=evidence)
+            if evidence.get("semantic_query_on_npu") is not True:
+                raise BackendError("Intel NPU query execution was not verified.")
+        except (BackendError,RuntimeError,ImportError,OSError,ValueError):
+            if not automatic:
+                result["rank_reason"]="Explicit Intel NPU ranking failed; no CPU fallback requested."
+                raise JobError("The explicitly requested Intel NPU did not complete ranking.")
+            result.update(rank_device="cpu",rank_reason="Intel NPU ranking unavailable; used CPU lexical retrieval.",
+                          rank_fallback="NPU unavailable; lexical retrieval used")
+            return cpu_hits
+        result.update(rank_device="npu",rank_reason="Verified Intel NPU ranking completed.")
+        # Publish only bounded receipts, not local cache paths or search data.
+        if evidence.get("semantic_cache") in ("ready","unavailable","disabled"):
+            result["semantic_cache"]=evidence["semantic_cache"]
+        for key in ("semantic_candidates","semantic_cache_hits","semantic_cache_misses"):
+            value=evidence.get(key)
+            if type(value) is int and 0<=value<=72:
+                result[key]=value
+        result["semantic_query_on_npu"]=True
+        return hits
+    finally:
+        phase["rank"]=round(time.monotonic()-mark,2)
 
 def verify_fixture(orig,new):
     """Trusted regression harness. Do not execute arbitrary patched source."""
@@ -135,7 +192,37 @@ def contract(action,focus,acceptance,paths,pieces,nav,ctx):
         +"\n--- supporting excerpts ---\n"+ctx+"\n</SOURCE>"
     )
 
-def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
+def knowledge_excerpts(sources,hits):
+    """Quote verified source, never the optional manifest's prose."""
+    units=[]
+    seen=set()
+    for path,line,_ in hits:
+        key=(path,line)
+        if key in seen: continue
+        lines=sources[path].splitlines()
+        heading=f"{path}:{line}\n"
+        room=max(0,280-len(heading)-28)
+        start=line-1
+        previous=""
+        for text in reversed(lines[max(0,start-3):start]):
+            if len(text)+1+len(previous)>room//2: break
+            previous=text+"\n"+previous
+            start-=1
+        if previous:
+            heading=f"{path}:{line} (excerpt starts at {start+1})\n"
+        excerpt="\n".join(lines[line-1:line+5])[:280-len(heading)-len(previous)]
+        if not excerpt.strip(): continue
+        unit=heading+previous+excerpt
+        # Leave one separator for combination with the ordinary support budget.
+        if len("\n".join(units+[unit]))>899: continue
+        units.append(unit)
+        seen.add(key)
+    return units,seen
+
+def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,knowledge_mode="off"):
+    if knowledge_mode=="on" and action!="review":
+        raise JobError("Knowledge mode is only available for read-only review.")
+    use_knowledge=action=="knowledge" or knowledge_mode=="on"
     t0=time.monotonic()
     engine,_=route(action,hardware,options)
     if action=="projects":
@@ -184,26 +271,47 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
                 if show: result["output"]=out
                 return result
             mark=time.monotonic()
-            src,old,meta=ss.snapshot(repo,scope,ws)
+            if use_knowledge:
+                src,old,meta=ss.snapshot(repo,scope,ws,include_knowledge=True)
+                manifest=src.pop(knowledge.MANIFEST,None)
+                old.pop(knowledge.MANIFEST,None)
+            else:
+                src,old,meta=ss.snapshot(repo,scope,ws)
             result.update(project=project,scope=scope,**meta)
             phase["snapshot"]=round(time.monotonic()-mark,2)
             changed=[p for p in sorted(src.keys()|old.keys()) if src.get(p)!=old.get(p)] if scope!="head" else []
-            doc=scope_sources(src,focus,changed)
-            if action=="rank":
-                ranker="cpu" if hardware=="cpu" or (hardware=="auto" and len(doc)<12) else "npu"
-                bucket=f"rank/{len(doc)//12}"; plan=ranker; meta_job=True
+            kg_hits=[]
+            if use_knowledge:
                 mark=time.monotonic()
-                hits=[(p,i,None) for p,i,_ in doc[:8]]
-                if ranker=="npu":
-                    try:
-                        hits=backends.npu(focus,doc)
-                    except (BackendError,RuntimeError,ImportError,OSError,ValueError):
-                        if hardware!="auto": raise JobError("The explicitly requested Intel NPU did not complete ranking.")
-                        ranker="cpu"
-                        result["rank_fallback"]="NPU unavailable; lexical retrieval used"
-                phase["rank"]=round(time.monotonic()-mark,2)
+                kg=knowledge.select(manifest,src,focus,changed)
+                kg_hits=kg["hits"]
+                result.update(knowledge_status=kg["status"],knowledge_matched=kg["matched"],
+                              knowledge_stale=kg["stale"],knowledge_references=len(kg_hits))
+                phase["knowledge"]=round(time.monotonic()-mark,2)
+            if action=="knowledge":
+                result["engine"]="cpu"
+                if show: result["hits"]=[[path,line] for path,line,_ in kg_hits]
+                return result
+            if use_knowledge:
+                result.update(knowledge_excerpts=0,knowledge_context_chars=0,knowledge_context_bytes=0)
+            doc=scope_sources(src,focus,changed)
+            original_count=len(doc)
+            if use_knowledge:
+                # Only an unambiguous committed-source match can reduce optional
+                # retrieval in automatic mode. The full snapshot is still used
+                # for the code map, change evidence, and the ordinary shortlist.
+                if (scope=="head" and hardware=="auto" and kg["status"]=="matched"
+                        and kg["matched"]==1 and kg["stale"]==0):
+                    doc=knowledge_candidates(src,doc,kg_hits)
+                result.update(knowledge_search_narrowed=len(doc)<original_count,
+                              knowledge_candidates_before=original_count,knowledge_candidates_after=len(doc))
+            if action=="rank":
+                requested="cpu" if hardware=="cpu" else "npu"
+                bucket=f"rank/{len(doc)//12}/{NPU_COHORT}"; plan=requested if doc else None; meta_job=True
+                hits=rank_windows(focus,doc,requested,hardware=="auto",
+                                  [(p,i,None) for p,i,_ in doc[:8]],result,phase,project_root=repo)
                 (root/"ranking.json").write_text(json.dumps(hits,ensure_ascii=True),encoding="utf-8")
-                result.update(rank_device=ranker,hit_count=len(hits),report=str(root/"ranking.json"))
+                result.update(hit_count=len(hits),report=str(root/"ranking.json"))
                 passed=bool(hits)
                 if show: result["hits"]=hits
                 return result
@@ -227,25 +335,24 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
                 return result
             auto_rank=hardware=="auto" or options.get("rank")=="auto"
             auto_schedule=hardware=="auto" or options.get("schedule")=="auto"
-            use_npu=(options.get("rank")=="npu" or
-                     auto_rank and len(doc)>=18 and (scope=="head" or len(changed)>=3))
-            prepare=("small" if len(doc)<25 else "medium" if len(doc)<60 else "large")
-            bucket="/".join((action,engine,prepare,"warm" if w else "cold","npu" if use_npu else "lexical","v2.1"))
+            requested="npu" if auto_rank or options.get("rank")=="npu" else "cpu"
+            use_npu=requested=="npu" and bool(doc)
+            prepare=("small" if original_count<25 else "medium" if original_count<60 else "large")
+            bucket="/".join((action,engine,prepare,"warm" if w else "cold",
+                             "npu" if use_npu else "lexical",NPU_COHORT if use_npu else "v2.1"))
+            if use_knowledge: bucket+="/knowledge-v1"
             if project=="job-fixture": bucket="calibration/"+bucket
-            reason="fixed hardware override" if hardware!="auto" else "default; small job uses CPU lookup"
+            reason="fixed schedule" if not auto_schedule else "automatic schedule"
             plan=options.get("schedule","serial")
             if auto_schedule:
-                plan,reason=routing.choose(routing.history(bucket),action=="review","parallel" if not w and use_npu else "serial")
+                plan,reason=routing.choose(routing.history(bucket),action=="review","parallel" if use_npu else "serial")
             if hardware=="mixed" and (auto_rank or auto_schedule):
                 reason="mixed override; "+reason
-            result.update(engine=engine,rank_device="npu" if use_npu else "cpu",schedule=plan,route_reason=reason,
+            result.update(engine=engine,schedule=plan,route_reason=reason,rank_requested=requested,
+                          rank_attempted="none",rank_device="none",rank_reason="Ranking has not started.",
                           rank_mode="auto" if auto_rank else "fixed",schedule_mode="auto" if auto_schedule else "fixed")
             def ranked():
-                st=time.monotonic()
-                try:
-                    return backends.npu(focus or "locate relevant source and tests",doc) if use_npu and doc else []
-                finally:
-                    phase["rank"]=round(time.monotonic()-st,2)
+                return rank_windows(focus,doc,requested,auto_rank,[],result,phase,project_root=repo)
             def prepared(g,hits):
                 graph.save(root/"code-graph.html",g,meta["snapshot"])
                 result.update(graph=str(root/"code-graph.html"),graph_nodes=len(g["nodes"]),
@@ -265,24 +372,23 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
                 result["changed_files"]=len(changed)
                 result["omitted_from_packet"]=skipped
                 result["coverage"]="partial" if skipped or meta["excluded"] else ("focused" if scope=="head" else "included tracked changes")
-                ctx=[]; looked=set(); size=0
+                ctx,looked=knowledge_excerpts(src,kg_hits)
+                support="\n".join(ctx)
+                size=len(support)
+                count_separators=bool(ctx)
+                if use_knowledge:
+                    result.update(knowledge_excerpts=len(ctx),knowledge_context_chars=size,
+                                  knowledge_context_bytes=len(support.encode("utf-8")))
                 for p,i,_ in hits+[(p,i,None) for p,i,_ in sorted(doc,key=lambda e:-near.get(e[0],0))]:
                     if (p,i) in looked: continue
                     s="\n".join(src[p].splitlines()[i-1:i+15])
                     unit=f"{p}:{i}\n{s[:1100]}"
-                    if len(unit)+size>2700: continue
-                    looked.add((p,i));ctx.append(unit);size+=len(unit)
+                    extra=len(unit)+count_separators
+                    if size+extra>2700: continue
+                    looked.add((p,i));ctx.append(unit);size+=extra
                     if scope=="head": edit_ok.append(p)
                 edit_ok=sorted(set(edit_ok))[:16] if action=="fix" else []
                 return contract(action,focus,acceptance,edit_ok,pieces,"\n".join(navs),"\n".join(ctx)),set(edit_ok)
-            def collect_npu(call):
-                nonlocal use_npu
-                try: return call()
-                except (BackendError,RuntimeError,ImportError,OSError,ValueError):
-                    if not auto_rank: raise JobError("The explicitly requested Intel NPU did not complete ranking.")
-                    result.update(rank_device="cpu",rank_fallback="NPU unavailable; lexical retrieval used")
-                    use_npu=False
-                    return []
             mark=time.monotonic()
             if plan=="parallel":
                 with ThreadPoolExecutor(max_workers=2) as pool:
@@ -290,12 +396,12 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
                     ih=pool.submit(ranked)
                     with backends.server(engine,runtime) as port:
                         phase["startup"]=round(time.monotonic()-mark,2)
-                        packet,allowed=prepared(ig.result(),collect_npu(ih.result))
+                        packet,allowed=prepared(ig.result(),ih.result())
                         start=time.monotonic()
                         answer=backends.headless(port,packet,runtime)
                         phase["review"]=round(time.monotonic()-start,2)
             else:
-                packet,allowed=prepared(indexed(),collect_npu(ranked))
+                packet,allowed=prepared(indexed(),ranked())
                 mark=time.monotonic()
                 with backends.server(engine,runtime) as port:
                     phase["startup"]=round(time.monotonic()-mark,2)
@@ -339,7 +445,12 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show):
 
 def run(job,show=False):
     action=job.get("action")
-    focus=textval(job.get("focus",""),"focus",3000,action in ("graph","stats","projects"))
+    knowledge_mode=job.get("knowledge","on" if action=="review" else "off")
+    if not isinstance(knowledge_mode,str) or knowledge_mode not in ("on","off"):
+        raise JobError("Knowledge mode must be on or off.")
+    if knowledge_mode=="on" and action!="review":
+        raise JobError("Knowledge mode is only available for read-only review.")
+    focus=textval(job.get("focus",""),"focus",3000,action in ("graph","knowledge","stats","projects"))
     acceptance=textval(job.get("acceptance",""),"acceptance criteria",1200,True)
     scope=job.get("scope","working")
     if scope not in SCOPES: raise JobError("Invalid snapshot scope.")
@@ -349,12 +460,14 @@ def run(job,show=False):
         raise JobError("Use a registered project name.")
     if action=="fix" and not acceptance: raise JobError("Specify the expected behavior before requesting changes.")
     opts={k:job[k] for k in MIXED if job.get(k)}
-    return inner(action,project,scope,focus,acceptance,hardware,opts,job.get("tokens",96),show)
+    pilot={"knowledge_mode":"on"} if knowledge_mode=="on" else {}
+    return inner(action,project,scope,focus,acceptance,hardware,opts,job.get("tokens",96),show,**pilot)
 
 ARGS={"action":{"type":"string","enum":list(ACTIONS)},"project":{"type":"string"},
       "scope":{"type":"string","enum":list(SCOPES)},"focus":{"type":"string","maxLength":3000},
       "acceptance":{"type":"string","maxLength":1200},"hardware":{"type":"string","enum":list(DEVICES)},
       "tokens":{"type":"integer","minimum":1,"maximum":512},
+      "knowledge":{"type":"string","enum":["off","on"]},
       **{k:{"type":"string","enum":list(v)} for k,v in MIXED.items()}}
 
 def serve():
@@ -370,7 +483,8 @@ def serve():
             elif method=="ping": result={}
             elif method=="tools/list":
                 result={"tools":[{"name":"run_local_ai_job","description":
-                    "Runs a local-only review, authorized fix-in-copy, visual graph, rank, raw generation, stats or project list. "
+                    "Runs a local-only review, authorized fix-in-copy, visual graph, knowledge inspection, rank, raw generation, stats or project list. "
+                    "Read-only reviews use verified knowledge links by default; use knowledge=off for wider search. "
                     "Use only on explicit user request. Returns job metadata only; local paths and source/model text are not returned.",
                     "inputSchema":{"type":"object","properties":ARGS,"required":["action"],"additionalProperties":False}}]}
             elif method=="tools/call" and p["params"]["name"]=="run_local_ai_job":
@@ -400,7 +514,9 @@ def main():
         parser.add_argument("--"+k,**kw)
     parser.add_argument("--show",action="store_true",help="Print local results; don't use this for private repo content in cloud chats.")
     a=vars(parser.parse_args())
-    if a["action"]=="mcp": return serve()
+    if a["action"]=="mcp":
+        if a["knowledge"]=="on": parser.error("--knowledge on is only available for read-only review")
+        return serve()
     show=a.pop("show")
     try:
         result=run({k:v for k,v in a.items() if v is not None},show)

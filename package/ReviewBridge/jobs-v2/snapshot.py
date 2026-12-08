@@ -12,6 +12,7 @@ import sys
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 import review_bridge as old
+from knowledge import MANIFEST
 
 SUFFIX=old.EXT|{".xaml",".html",".css"}
 EDITABLE={".cs",".fs",".vb",".c",".cpp",".h",".hpp",".rs",".go",".java",".kt",".swift",
@@ -86,7 +87,7 @@ def clean(data):
     except UnicodeDecodeError:
         return None
 
-def snapshot(repo,scope,dest):
+def snapshot(repo,scope,dest,*,include_knowledge=False):
     head=git(repo,"rev-parse","HEAD").decode().strip()
     base=git(repo,"rev-parse",head+"^").decode().strip() if scope=="last-commit" else head
     before=listed(repo,base)
@@ -95,6 +96,7 @@ def snapshot(repo,scope,dest):
     after=listed(repo,where)
     mapdata={}
     olddata={}
+    graph_current=graph_previous=None
     omitted=0
     omitted_changes=0
     size=0
@@ -113,6 +115,23 @@ def snapshot(repo,scope,dest):
             raise JobError("The snapshot has paths that collide on Windows.")
         case_seen.add(key)
         regular=all(obj is None or obj[0] in ("100644","100755") for obj in (a,b))
+        if include_knowledge and name==MANIFEST:
+            # Same frozen Git scope and file hygiene, but no scratch copy,
+            # ordinary source limits, or change evidence for the sidecar.
+            if regular:
+                if b and scope=="working":
+                    data,unsafe=live(repo,name)
+                    val=clean(data) if data is not None else None
+                    unsafe=unsafe or data is not None and val is None
+                elif b:
+                    val=blob0(b[1])
+                    unsafe=val is None
+                else:
+                    val,unsafe=None,False
+                prev=blob0(a[1]) if a and scope!="head" else None
+                if not unsafe and (not a or scope=="head" or prev is not None):
+                    graph_current,graph_previous=val,prev
+            continue
         if not regular or not allowed(name) or len(mapdata)>=MAX_FILES or size>=MAX_TOTAL:
             omitted+=1
             omitted_changes+=int(a!=b)
@@ -148,6 +167,12 @@ def snapshot(repo,scope,dest):
             olddata[name]=prev
     if git(repo,"rev-parse","HEAD").decode().strip()!=head or (mutable and listed(repo,"index")!=after):
         raise JobError("Git changed during snapshot capture. Retry on a stable checkout.")
+    files=len(mapdata)
+    if graph_current is not None:
+        mapdata[MANIFEST]=graph_current
+        fingerprint.update(MANIFEST.encode()+b"\0"+hashlib.sha256(graph_current.encode()).digest())
+    if graph_previous is not None:
+        olddata[MANIFEST]=graph_previous
     if scope=="working":
         # Detect content edits even when the timestamp was preserved.
         for path,val in mapdata.items():
@@ -155,7 +180,7 @@ def snapshot(repo,scope,dest):
             if unsafe or data is None or clean(data)!=val:
                 raise JobError("Tracked files changed during snapshot capture. Retry when stable.")
     return mapdata,olddata,{"head":head,"base":base,"snapshot":fingerprint.hexdigest(),
-                           "files":len(mapdata),"excluded":omitted,"known_excluded_changes":omitted_changes,
+                           "files":files,"excluded":omitted,"known_excluded_changes":omitted_changes,
                            "bytes":size}
 
 def diff(a,b,p, n=3):

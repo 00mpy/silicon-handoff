@@ -8,18 +8,18 @@ This is the setup, glue code and test recipe. It is not a model, a fork of OpenC
 
 ## Quick start
 
-Use native **64-bit Windows 11** and **PowerShell 7.2+**. Keep the Git checkout wherever you like, including OneDrive. Keep the model, tools, local reports and credentials outside that checkout.
+Use native **64-bit Windows 11** and **PowerShell 7.2+**. You can keep the Git repo in OneDrive for editing; if the installer rejects synced placeholders or linked files, run it from a regular local checkout. Keep the runtime, models, reports and credentials outside both the repository and synced storage.
 
-1. Install [Git for Windows](https://gitforwindows.org/), [CPython 3.12 for Windows](https://www.python.org/downloads/windows/), and the [Visual Studio Desktop development with C++ workload](https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation), including MSVC x64 tools, Windows SDK, CMake and Ninja. Install the [Intel oneAPI C++ toolchain](https://www.intel.com/content/www/us/en/docs/dpcpp-cpp-compiler/get-started-guide/2026-2/get-started-on-windows.html) and supported Intel graphics driver. If supplying a trusted, matching prebuilt engine, skip the compiler prerequisites, but keep the required oneAPI runtime environment. Do not use administrator mode for day-to-day operation.
+1. Install [Git for Windows](https://gitforwindows.org/), [64-bit CPython 3.12, 3.13 or 3.14 for Windows](https://www.python.org/downloads/windows/) (3.12 is the reference-tested version), the [Intel oneAPI C++ toolchain](https://www.intel.com/content/www/us/en/docs/dpcpp-cpp-compiler/get-started-guide/2026-2/get-started-on-windows.html) and a supported Intel graphics driver. If building the engine from source, also install the [Visual Studio C++ desktop workload](https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation) with MSVC x64 tools, Windows SDK, CMake and Ninja. Reusing a matching installed engine or supplying a trusted matching prebuilt kit does not recompile it. Do not use administrator mode for day-to-day operation.
 2. Clone this repo, open PowerShell in it, then check and install:
 
    ~~~powershell
-   .\scripts\Install.ps1 -CheckOnly
+   .\scripts\Install.ps1 -PlanOnly
    .\scripts\Install.ps1
    .\scripts\Test-Install.ps1 -Unit
    ~~~
 
-   Inspect the scripts before running them. Installer downloads the pinned engine source, OpenCode and model, and verifies the pinned binaries/model. Expect a roughly 6 GB model download plus toolchain files. For prerequisites, offline/reuse mode and Windows policy guidance, see [Windows setup](guides/windows.md).
+   Inspect the scripts and read-only component plan first. Setup uses the pins in this checkout, reuses matching components and asks before supported in-place replacements. A fresh setup needs roughly 6 GB for the model download plus toolchain files. For offline setup, optional components and updating an existing runtime safely, see [Windows setup](guides/windows.md).
 3. With both existing and new local AI services stopped, use the included synthetic fixture to verify first generation and review. The test starts and stops its own services:
 
    ~~~powershell
@@ -32,12 +32,12 @@ Use native **64-bit Windows 11** and **PowerShell 7.2+**. Keep the Git checkout 
 
 | Work | Default route | Why |
 | --- | --- | --- |
-| Scope Git changes, parse code, exact search | CPU | Little startup cost, predictable. |
-| Semantic ranking over more source | Optional Intel NPU | The BGE embedder runs here, not Bonsai. Auto can fall back to CPU search. |
+| Scope Git changes, refresh code map, verify exact references | CPU | Deterministic work against the selected snapshot. |
+| Rank eligible review context automatically | Intel NPU when available | The BGE embedder ranks candidates. If the NPU path is unavailable, automatic jobs report a CPU lexical fallback. |
 | Generate a local review or proposed edit | Intel Arc GPU | Bonsai is the large model. The control process loads it on demand and can unload it after inactivity. |
 | CPU-only Bonsai | Explicit, experimental | Higher latency and a RAM guard. It is not the NPU route. |
 
-Auto is not model training. The bridge uses workload rules to pick retrieval and learns serial versus overlapping preparation from comparable local timings. It does not infer a universally fastest device or train Bonsai. Explicit pins stay explicit. A successful review receipt means the job completed and its output parsed, not that the finding is true. Check every finding against the source.
+Automatic ranking tries the configured Intel NPU when it has eligible candidates, even for a short shortlist. Install the [optional NPU components](guides/windows.md#enable-and-verify-intel-npu-ranking) to use that path. Explicit device and ranking choices stay explicit. The bridge uses comparable local timings to choose serial or overlapping preparation, not to train Bonsai or invent a universally fastest device. A successful review is not proof that its findings are true; check them against the source.
 
 ## Reference workstation
 
@@ -49,6 +49,7 @@ On the reference setup the same BGE export built a warm 128-snippet index in **4
 
 - [Workflow map](docs/workflow.html) and [GPU generation route](docs/components/gpu.html).
 - [Project source map](docs/code-graph.html) and [how to regenerate it](guides/code-graph.md).
+- [Knowledge graph for read-only review](guides/knowledge-graph.md): enabled by default when a project supplies verified decision links. Use `--knowledge off` for the ordinary, wider search.
 
 - [Windows setup and bringing your own repository](guides/windows.md)
 - [Verification, hardware comparisons and interpretation](guides/testing.md)

@@ -1,6 +1,7 @@
 """Known-answer same-model benchmark; each cold compile is a separate process."""
 import argparse
 import json
+import os
 from pathlib import Path
 import socket
 import statistics
@@ -26,6 +27,7 @@ def ensure_bonsai_off():
             continue
 
 def sample(model, device, size):
+    os.environ["OPENVINO_TELEMETRY_OPTOUT"] = "1"
     import numpy as np
     import openvino as ov
     from tokenizers import Tokenizer
