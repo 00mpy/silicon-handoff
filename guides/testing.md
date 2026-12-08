@@ -21,6 +21,12 @@ Use a disposable Silicon Handoff runtime for installer tests, not a working priv
 4. If a core change is blocked, verify that the previous runtime remains unchanged. Use a different `-RuntimeRoot`; confirm the plan does not adopt or replace an unrelated installation. Do not run both profiles' services at once.
 5. After an approved test apply, run `.\scripts\Test-Install.ps1 -RuntimeRoot $runtime -VerifyArtifacts -Unit` against that test profile. Separately check `-Live` or `-Npu` as appropriate. Confirm a repeated apply reports matching components as reuse and does not rebuild the compatible engine.
 
+## Verify the standalone native build tools
+
+Use a disposable, regular local Windows checkout and a disposable runtime. Start with `-PlanOnly`: a source build should identify the standalone CMake and Ninja pins and the missing or selected host tools without downloading or starting anything. The same plan with a reused engine, or with a trusted matching engine supplied through `-EngineBinDirectory`, should not ask to provision native build tools.
+
+For an approved source-build test, record the CMake and Ninja versions and the chosen MSVC, oneAPI and SDK. Check that setup uses the pinned tools and that the compiler/linker probe and configure complete in the same oneAPI environment. A successful configure does not verify the finished engine: confirm it linked, then run `.\scripts\Test-Install.ps1 -Live` separately. Use `-Offline -PlanOnly` to check that missing native archives are exposed without a download, and do not run an installer for missing Microsoft components during preview. See the [native build setup](windows.md#native-engine-build-prerequisites). An isolated reference probe configured, compiled, linked and ran a small C/C++/resource build using CMake 4.4.4, Ninja 1.13.2, Visual Studio 2026 MSVC 14.52, SDK 10.0.28000.0, oneAPI 2026.2, oneMKL and Intel GPU-enabled oneDNN. This checked the toolchain, not the complete engine build or model inference.
+
 ## Compare like for like
 
 For embeddings, run the same pinned BGE OpenVINO export, tokenizer, batch size, sequence length and precision separately on CPU and NPU. If a GPU plugin supports the exact same export, add a separate GPU run. Check OpenVINO `EXECUTION_DEVICES`, not just availability, and mark unsupported cases rather than rerouting them. The included `Benchmark-Embedding.ps1` runs this comparison with a small known-answer corpus. Use direct runs to calibrate and automatic jobs afterwards to see what the bridge chooses.

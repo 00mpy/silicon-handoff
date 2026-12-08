@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-ALLOW_ROOT = {".gitattributes", ".gitignore", "README.md", "LICENSE", "THIRD_PARTY.md", "SECURITY.md", "dependencies.json"}
+ALLOW_ROOT = {".gitattributes", ".gitignore", "README.md", "LICENSE", "THIRD_PARTY.md", "SECURITY.md", "dependencies.json", "Install-FromGitHub.ps1"}
 ALLOW_TREE = {"docs","guides","package","scripts","model-check",".github","tests"}
 ALLOW_SUFFIX = {"",".md",".txt",".cjs",".js",".html",".css",".svg",".cmd",".ps1",".py",".cs",".csproj",".config",".json",".yml",".yaml",".toml"}
 BLOCK_NAMES = re.compile(r"(?i)(?:^|[._-])(?:id_rsa|id_ed25519|broker-token|passwd|secret|credentials|projects|config\.local)(?:[._-]|$)")
@@ -102,8 +102,10 @@ def main(argv=None):
         if len(commits)>200: raise RuntimeError("History exceeds the release audit cap (200 commits).")
         for sha in commits:
             data=git("show","-s","--format=%ae%n%ce%n%an%n%cn%n%B",sha).decode("utf-8")
-            for address in data.splitlines()[:2]:
-                if not allowed_email(address): emit(sha[:8],"nonpublic-commit-email")
+            lines=data.splitlines()
+            for index,address in enumerate(lines[:2]):
+                github_committer=(index==1 and address==("noreply@" "github.com") and lines[3]=="GitHub")
+                if not (github_committer or allowed_email(address)): emit(sha[:8],"nonpublic-commit-email")
             for n,line in enumerate(data.splitlines()[2:],3):
                 for _,rule in scan(line.encode(),person): emit(sha[:8],rule,n)
             for item in git("ls-tree","-rz","--full-tree",sha).split(b"\0"):

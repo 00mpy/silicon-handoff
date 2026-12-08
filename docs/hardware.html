@@ -6,23 +6,23 @@
 <link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
 <meta name="color-scheme" content="dark">
 <title>Tested Windows hardware and setup | Silicon Handoff</title>
-<meta name="description" content="See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.">
+<meta name="description" content="Check Windows prerequisites, build with standalone CMake and Ninja, and see the tested Arc B390 hardware and shared memory settings.">
 <link rel="canonical" href="https://00mpy.github.io/silicon-handoff/hardware.html">
 <link rel="stylesheet" href="assets/docs.css">
 <meta property="og:site_name" content="Silicon Handoff">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Tested Windows hardware and setup | Silicon Handoff">
-<meta property="og:description" content="See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.">
+<meta property="og:description" content="Check Windows prerequisites, build with standalone CMake and Ninja, and see the tested Arc B390 hardware and shared memory settings.">
 <meta property="og:url" content="https://00mpy.github.io/silicon-handoff/hardware.html">
 <meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
 <meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Tested Windows hardware and setup","item":"https://00mpy.github.io/silicon-handoff/hardware.html"}]},{"@type":"TechArticle","headline":"Tested Windows hardware and setup","description":"See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.","url":"https://00mpy.github.io/silicon-handoff/hardware.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Tested Windows hardware and setup","item":"https://00mpy.github.io/silicon-handoff/hardware.html"}]},{"@type":"TechArticle","headline":"Tested Windows hardware and setup","description":"Check Windows prerequisites, build with standalone CMake and Ninja, and see the tested Arc B390 hardware and shared memory settings.","url":"https://00mpy.github.io/silicon-handoff/hardware.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html" aria-current="page">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="learn.html">Documentation</a></li><li aria-current="page">Tested Windows hardware and setup</li></ol></nav>
-<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Windows reference</p><h1>Tested Windows hardware and setup</h1><p class="lead">See the tested Arc B390 workstation, what the optional 18 GB shared GPU memory limit means, and how to check the Windows setup.</p></div></section>
+<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Windows reference</p><h1>Tested Windows hardware and setup</h1><p class="lead">Check Windows prerequisites, build with standalone CMake and Ninja, and see the tested Arc B390 hardware and shared memory settings.</p></div></section>
 <section class="band" id="reference" aria-labelledby="reference-title">
   <div class="container">
     <div class="intro">
@@ -107,20 +107,52 @@
   <div class="container">
     <div class="intro">
       <p class="eyebrow">Checklist</p>
-      <h2 id="windows-prerequisites-title">Get Windows ready</h2>
-      <p>Install the prerequisites and check the device before downloading a model or changing graphics settings.</p>
+      <h2 id="windows-prerequisites-title">Windows prerequisites</h2>
+      <p>Choose the components you want first. The read-only plan lists what setup can reuse, what it would install and what needs your attention. It does not download packages, build the engine or change Windows.</p>
+    </div>
+    <div class="route">
+      <article>
+        <h3>Required to run</h3>
+        <p>Native Windows 11 x64, a supported Intel Arc graphics driver, <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows">PowerShell 7.2 or later</a>, <a href="https://gitforwindows.org/">Git for Windows</a> and <a href="https://www.python.org/downloads/windows/">CPython x64 3.12–3.14</a> with pip, venv and Tk, plus the x64 Visual C++ Redistributable. Python 3.12 is the reference-tested version.</p>
+        <p>Use compatible <a href="https://www.intel.com/content/www/us/en/docs/dpcpp-cpp-compiler/get-started-guide/2026-2/get-started-on-windows.html">Intel oneAPI</a> runtime libraries and the environment script from your installed version. The installer keeps pinned OpenCode and Bonsai artifacts private to the chosen runtime. Node and Bun are not required. When a compatible Intel runtime is already installed, a prebuilt engine does not need the Visual Studio IDE. If you still need the full Intel Toolkit installer, it may check for Visual Studio or Build Tools.</p>
+      </article>
+      <article>
+        <h3>Only for an engine source build</h3>
+        <p>Setup verifies and uses portable <a href="https://github.com/Kitware/CMake/releases/tag/v4.4.4">CMake 4.4.4</a> and <a href="https://github.com/ninja-build/ninja/releases/tag/v1.13.2">Ninja 1.13.2</a>, not the Visual Studio copies or a global PATH entry. The source build still needs Intel oneAPI DPC++/SYCL and oneMKL, <a href="https://www.intel.com/content/www/us/en/developer/articles/release-notes/oneapi-toolkit/2026.html">compatible Intel GPU-enabled oneDNN</a> (a separate Windows installation), <a href="https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation">MSVC x64 build tools</a> and a complete <a href="https://learn.microsoft.com/en-us/windows/apps/windows-sdk/">Windows SDK</a>. Ninja itself does not need the SDK; the compiler and linker do.</p>
+        <p>A small isolated C/C++/resource build configured, compiled and ran with the standalone tools, Windows SDK <strong>10.0.28000.0</strong>, MSVC 14.52 and oneAPI 2026.2. That checks the toolchain, not live model inference. A reused matching engine or a trusted matching prebuilt does not download these build tools or recompile the engine.</p>
+      </article>
+      <article>
+        <h3>Optional extras</h3>
+        <p><a href="components/npu.html">Intel NPU ranking</a> needs a compatible <a href="https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html">Intel NPU driver</a>, x64 Visual C++ runtime and compatible OpenVINO dependencies for the pinned BGE embedding model. Without it, code lookup still works on the CPU. A device appearing in Windows does not prove inference ran on it.</p>
+        <p>The .NET 11 SDK enables optional Roslyn code mapping; a supplied Universal Ctags kit can improve symbol lookup. Neither is required for an ordinary review. <a href="components/handoff.html">Codex integration</a> is also optional.</p>
+      </article>
     </div>
     <div class="stacked">
+      <div id="installer-choices" class="callout">
+        <h3>Choose components with the setup wizard</h3>
+        <p>No checkout yet? Download <code>Install-FromGitHub.ps1</code> from the official <a href="https://github.com/00mpy/silicon-handoff/blob/main/Install-FromGitHub.ps1">GitHub repository</a>, inspect it, then run the file in PowerShell 7.2 or later. Choose components before it downloads and verifies the pinned setup snapshot. This step does not require Git. A completed install keeps the verified setup files in a separate folder and shows you where to find them.</p>
+        <p>From your local checkout, run <code>pwsh -NoProfile -STA -File .\scripts\Install-Wizard.ps1</code>. Core is included automatically. Choose the extras you want: NPU ranking, knowledge links, Roslyn or Ctags mapping, and a Start menu shortcut. The wizard opens a visible PowerShell window for <strong>Preview plan</strong> or <strong>Start setup</strong>. Follow any vendor setup, approval or restart prompts there.</p>
+        <p>Prefer a command? Use <code>.\scripts\Install.ps1 -PlanOnly -Components 'core'</code> for a minimal preview. Add only the extras you need. Setup includes required dependencies for your choices and does not uninstall extras you leave unselected.</p>
+      </div>
+      <div id="native-build-setup" class="callout">
+        <h3>When Visual Studio's CMake fails or host tools are missing</h3>
+        <p>Start with the installer plan rather than changing PATH or uninstalling Visual Studio. Setup uses its own pinned CMake and Ninja copies for a source build. If MSVC or the Windows SDK is missing, use Microsoft's Visual Studio Installer to add the C++ x64 tools and a supported SDK, or use <code>-InstallMicrosoftBuildTools</code> in an online apply to get a separate approval prompt for Microsoft's installer. Preview, offline and non-interactive modes do not install host tools.</p>
+        <p>If the plan identifies missing Git, Python, Visual C++ runtime, .NET for Roslyn, or Intel oneAPI libraries, an interactive online run can offer their vendor installers individually. Complete any setup or restart, then rerun from a fresh PowerShell. Drivers and unsupported Windows or PowerShell versions need manual attention.</p>
+        <p>For offline source builds, use a recognized runtime with the pinned upstream source already staged, compatible host tools, and the exact CMake and Ninja ZIPs in <code>-ArtifactDirectory</code> or verified cache. A trusted prebuilt matching engine is the simpler route for a fresh offline install. Leave a partial build that used different tools in place and choose a fresh runtime if setup blocks reuse.</p>
+      </div>
       <ul>
-        <li><strong>Windows and tools:</strong> native x64 Windows 11, <a href="https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows">PowerShell 7.2 or later</a>, Git for Windows and 64-bit CPython (3.12 recommended, with pip, venv and Tk). For an engine build, install the <a href="https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170">Visual Studio Desktop development with C++ workload</a>, including MSVC x64, Windows SDK, CMake and Ninja, and the <a href="https://www.intel.com/content/www/us/en/docs/dpcpp-cpp-compiler/get-started-guide/2026-2/get-started-on-windows.html">Intel oneAPI DPC++/C++ toolchain</a>. Use the environment script belonging to your installed oneAPI version, not a copied example path.</li>
-        <li><strong>Storage and free RAM:</strong> allow for a roughly 6 GB model plus the tools, source/build files and optional embedding artifacts. Keep the runtime, credentials and job data in a local folder outside the checkout and OneDrive. The service checks for at least <strong>9 GiB of available physical RAM</strong> before a cold GPU model load; that guard is not a guarantee that native Windows, other apps and the GPU all have enough headroom. Close existing model workloads during tests.</li>
-        <li><strong>BIOS and power:</strong> no custom BIOS setting or firmware flash was needed for the integrated Arc B390 reference. Use the OEM-supported firmware and drivers for your exact SKU. <a href="https://www.intel.com/content/www/us/en/support/articles/000091128/graphics/intel-arc-discrete-graphics-family.html">Intel's Resizable BAR guidance</a> applies to a separate discrete desktop Arc platform, not the reference laptop's memory-override switch. Do not apply desktop BIOS instructions to the integrated GPU. Benchmark plugged in, with the same power profile between runs.</li>
-        <li><strong>Optional NPU:</strong> check the <a href="https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html">Intel NPU driver notes</a> and the <a href="https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html">OpenVINO release notes</a>. Confirm actual inference on <code>NPU</code>, not only that the NPU is listed. Skip this step when using CPU search only.</li>
+        <li><strong>Storage and free RAM:</strong> allow for a roughly 6 GB model plus tools, source/build files and optional embedding artifacts. Keep runtime, credentials and job data in a local folder outside the checkout and OneDrive. The service checks for at least <strong>9 GiB of available physical RAM</strong> before a cold GPU model load; the guard does not guarantee enough headroom for other applications.</li>
+        <li><strong>BIOS and power:</strong> no custom BIOS setting or firmware flash was needed for the integrated Arc B390 reference. Use the OEM-supported firmware and drivers for your exact SKU. <a href="https://www.intel.com/content/www/us/en/support/articles/000091128/graphics/intel-arc-discrete-graphics-family.html">Intel's Resizable BAR guidance</a> applies to a separate discrete desktop Arc platform, not this laptop's memory setting. Benchmark plugged in, with the same power profile between runs.</li>
       </ul>
       <div>
-        <h3>Run a test before relying on it</h3>
-        <p>From the checkout, start with <code>.\scripts\Install.ps1 -CheckOnly</code>. After setup, run the unit checks, a real generation and review fixture, and optional NPU checks with the GPU inference workload off. Cold startup, warm processing, cached search and total review time are different measurements. A faster embedding stage doesn't prove the entire job is faster. Keep the model, context and power profile fixed when comparing settings.</p>
-        <p class="actions"><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/windows.md">Native Windows setup</a><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/testing.md">Verification and benchmarks</a><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/troubleshooting.md">Windows pitfalls and fixes</a></p>
+        <h3>Verify setup before relying on it</h3>
+        <p>After setup, run the unit checks, then the live generation and review fixture. Test the NPU separately with GPU inference off. A successful configure is not an inference test, and faster embedding does not prove a faster review.</p>
+        <ul>
+          <li><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/prerequisites.md">Full prerequisites and official sources</a></li>
+          <li><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/windows.md">Native Windows setup</a></li>
+          <li><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/testing.md">Verification and benchmarks</a></li>
+          <li><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/troubleshooting.md">Windows troubleshooting</a></li>
+        </ul>
       </div>
     </div>
   </div>

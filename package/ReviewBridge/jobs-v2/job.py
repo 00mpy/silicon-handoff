@@ -445,7 +445,8 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
 
 def run(job,show=False):
     action=job.get("action")
-    knowledge_mode=job.get("knowledge","on" if action=="review" else "off")
+    knowledge_default="on" if action=="review" and not (HERE/"knowledge-default-off").is_file() else "off"
+    knowledge_mode=job.get("knowledge",knowledge_default)
     if not isinstance(knowledge_mode,str) or knowledge_mode not in ("on","off"):
         raise JobError("Knowledge mode must be on or off.")
     if knowledge_mode=="on" and action!="review":

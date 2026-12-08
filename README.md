@@ -10,16 +10,14 @@ This is the setup, glue code and test recipe. It is not a model, a fork of OpenC
 
 Use native **64-bit Windows 11** and **PowerShell 7.2+**. You can keep the Git repo in OneDrive for editing; if the installer rejects synced placeholders or linked files, run it from a regular local checkout. Keep the runtime, models, reports and credentials outside both the repository and synced storage.
 
-1. Install [Git for Windows](https://gitforwindows.org/), [64-bit CPython 3.12, 3.13 or 3.14 for Windows](https://www.python.org/downloads/windows/) (3.12 is the reference-tested version), the [Intel oneAPI C++ toolchain](https://www.intel.com/content/www/us/en/docs/dpcpp-cpp-compiler/get-started-guide/2026-2/get-started-on-windows.html) and a supported Intel graphics driver. If building the engine from source, also install the [Visual Studio C++ desktop workload](https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation) with MSVC x64 tools, Windows SDK, CMake and Ninja. Reusing a matching installed engine or supplying a trusted matching prebuilt kit does not recompile it. Do not use administrator mode for day-to-day operation.
-2. Clone this repo, open PowerShell in it, then check and install:
+1. Start on native Windows 11 x64 with [PowerShell 7.2 or later](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Choose your components first. Setup checks the required host tools and tells you what is missing. The runtime supports [x64 CPython 3.12–3.14](https://www.python.org/downloads/windows/); 3.12 is the reference-tested version. See the [native build options](guides/windows.md#native-engine-build-prerequisites) if you build the engine rather than reuse a matching one. Do not use administrator mode for day-to-day operation.
+2. [Download the standalone setup script](guides/windows.md#start-without-a-checkout) to choose components and fetch the verified setup without cloning. If you already have a local checkout, open PowerShell in it and use the wizard:
 
    ~~~powershell
-   .\scripts\Install.ps1 -PlanOnly
-   .\scripts\Install.ps1
-   .\scripts\Test-Install.ps1 -Unit
+   pwsh -NoProfile -STA -File .\scripts\Install-Wizard.ps1
    ~~~
 
-   Inspect the scripts and read-only component plan first. Setup uses the pins in this checkout, reuses matching components and asks before supported in-place replacements. A fresh setup needs roughly 6 GB for the model download plus toolchain files. For offline setup, optional components and updating an existing runtime safely, see [Windows setup](guides/windows.md).
+   The wizard opens a visible PowerShell window for the plan or install. If you prefer the command line, run `.\scripts\Install.ps1 -PlanOnly -Components 'core'` for a minimal preview, or [choose additional components](guides/windows.md#choose-what-to-install). Setup uses the pins in this checkout, reuses matching components and asks before supported in-place replacements. A fresh setup needs roughly 6 GB for the model download plus toolchain files. Run `.\scripts\Test-Install.ps1 -Unit` after setup.
 3. With both existing and new local AI services stopped, use the included synthetic fixture to verify first generation and review. The test starts and stops its own services:
 
    ~~~powershell
@@ -52,6 +50,7 @@ On the reference setup the same BGE export built a warm 128-snippet index in **4
 - [Knowledge graph for read-only review](guides/knowledge-graph.md): enabled by default when a project supplies verified decision links. Use `--knowledge off` for the ordinary, wider search.
 
 - [Windows setup and bringing your own repository](guides/windows.md)
+- [Prerequisite checklist and official sources](guides/prerequisites.md)
 - [Verification, hardware comparisons and interpretation](guides/testing.md)
 - [Troubleshooting and the fixes that worked](guides/troubleshooting.md)
 - [Upstream dependencies, attribution and licensing](THIRD_PARTY.md)
