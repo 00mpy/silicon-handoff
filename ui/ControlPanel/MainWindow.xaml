@@ -1,7 +1,7 @@
 <Window x:Class="SiliconHandoff.Control.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Silicon Handoff Control" Width="730" Height="710"
+        Title="Silicon Handoff Control" Width="730" Height="740"
         MinWidth="490" MinHeight="450" WindowStartupLocation="CenterScreen"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         FontSize="14">
@@ -30,6 +30,20 @@
         </Trigger>
       </Style.Triggers>
     </Style>
+    <!-- Reserve space from the first layout, even while messages are absent. -->
+    <Style x:Key="ReservedNotice" TargetType="TextBlock" BasedOn="{StaticResource SubtleText}">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+      <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+      <Style.Triggers>
+        <Trigger Property="Text" Value="">
+          <Setter Property="Visibility" Value="Hidden"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
   </Window.Resources>
   <ScrollViewer x:Name="PanelScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="26,22,26,20">
@@ -49,7 +63,7 @@
                  HorizontalAlignment="Right"/>
       <TextBlock x:Name="Subtitle" Style="{StaticResource SubtleText}" Margin="0,4,0,20"
                  Text="Manage OpenCode and the local Bonsai model on this PC."/>
-      <Border Style="{StaticResource PanelCard}">
+      <Border x:Name="ServicesCard" Style="{StaticResource PanelCard}">
         <StackPanel x:Name="ServicesContent">
           <Grid x:Name="ServicesHeader">
             <Grid.ColumnDefinitions>
@@ -63,8 +77,12 @@
           </Grid>
           <TextBlock x:Name="ServiceText" Text="Checking local services…" TextWrapping="Wrap" Margin="0,8,0,0"
                      AutomationProperties.LiveSetting="Polite"/>
-          <TextBlock x:Name="ModelText" Style="{StaticResource SubtleText}" Margin="0,4,0,0"/>
-          <TextBlock x:Name="MemoryText" Style="{StaticResource SubtleText}" Margin="0,4,0,0"/>
+          <TextBlock x:Name="ModelText" Style="{StaticResource SubtleText}" Margin="0,4,0,0"
+                     Height="18" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                     ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+          <TextBlock x:Name="MemoryText" Style="{StaticResource SubtleText}" Margin="0,4,0,0"
+                     Height="18" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                     ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
           <WrapPanel Margin="0,14,0,0">
             <Button x:Name="StartButton" Content="_Start services" Tag="Start" Click="ServiceAction"
                     Padding="11,5" Margin="0,0,8,6"/>
@@ -75,10 +93,10 @@
           </WrapPanel>
           <Button x:Name="ReleaseButton" Content="_Release model memory" Tag="Release" Click="ServiceAction"
                   Margin="0,3,0,0" Padding="11,5" HorizontalAlignment="Left"/>
-          <TextBlock x:Name="ServicesNotice" Style="{StaticResource InlineNotice}" Margin="0,7,0,0"/>
+          <TextBlock x:Name="ServicesNotice" Style="{StaticResource ReservedNotice}" Margin="0,7,0,0"/>
         </StackPanel>
       </Border>
-      <Border Style="{StaticResource PanelCard}" Margin="0,12,0,0">
+      <Border x:Name="SettingsCard" Style="{StaticResource PanelCard}" Margin="0,12,0,0">
         <StackPanel>
           <TextBlock Text="Idle memory settings" Style="{StaticResource SectionTitle}"/>
           <TextBlock Text="Unload the model after it has been idle to free memory." Margin="0,4,0,8"
@@ -103,7 +121,7 @@
           </Grid>
           <Button x:Name="SaveButton" Content="Sa_ve settings" Click="SaveSettings" HorizontalAlignment="Left"
                   Padding="11,5" Margin="0,12,0,0"/>
-          <TextBlock x:Name="SettingsNotice" Style="{StaticResource InlineNotice}" Margin="0,7,0,0"/>
+          <TextBlock x:Name="SettingsNotice" Style="{StaticResource ReservedNotice}" Margin="0,7,0,0"/>
         </StackPanel>
       </Border>
     </StackPanel>

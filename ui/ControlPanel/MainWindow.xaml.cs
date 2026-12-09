@@ -329,11 +329,50 @@ public partial class MainWindow : Window
         finally { Width = originalWidth; UpdateLayout(); }
     }
 
+    private void VerifyStableStatusLayout()
+    {
+        var controls = new FrameworkElement[] { ServicesCard, SettingsCard, StartButton, ReleaseButton, SaveButton };
+        Rect[] Bounds()
+        {
+            UpdateLayout();
+            return controls.Select(c => new Rect(c.TranslatePoint(new Point(), PanelScroll), c.RenderSize)).ToArray();
+        }
+        double width = Width;
+        var original = (ServiceText.Text, ModelText.Text, MemoryText.Text, ServicesNotice.Text, SettingsNotice.Text);
+        try
+        {
+            foreach (double testWidth in new[] { width, MinWidth })
+            {
+                Width = testWidth;
+                ServiceText.Text = "Checking local services.";
+                ModelText.Text = MemoryText.Text = ServicesNotice.Text = SettingsNotice.Text = "";
+                var initial = Bounds();
+                ServiceText.Text = "Services running; OpenCode: running";
+                ModelText.Text = "Bonsai: using the existing model; 2 active requests";
+                MemoryText.Text = "Available memory: 19.5 GiB; Idle: 124s / 300s";
+                ServicesNotice.Text = "The model belongs to another session and was not stopped.";
+                SettingsNotice.Text = "Could not verify the saved settings. Check the panel before retrying.";
+                if (!initial.SequenceEqual(Bounds()))
+                    throw new InvalidOperationException($"Status text moved a card or control at width {testWidth}.");
+                ServicesNotice.Text = SettingsNotice.Text = "";
+                if (!initial.SequenceEqual(Bounds()))
+                    throw new InvalidOperationException($"Clearing status moved a card or control at width {testWidth}.");
+            }
+        }
+        finally
+        {
+            Width = width;
+            (ServiceText.Text, ModelText.Text, MemoryText.Text, ServicesNotice.Text, SettingsNotice.Text) = original;
+            UpdateLayout();
+        }
+    }
+
     internal async Task<double[]> VerifyPreviewAsync(PreviewAdapter adapter)
     {
         // The same native selectors and application resources used in the preview.
         await RefreshAsync();
         VerifyServicesHeader();
+        VerifyStableStatusLayout();
         if (Icon is not BitmapFrame { Decoder: { } decoder } ||
             !new[] { 16, 20, 24, 32, 40, 48, 64, 96, 128, 256 }.All(
                 size => decoder.Frames.Any(f => f.PixelWidth == size && f.PixelHeight == size)))
