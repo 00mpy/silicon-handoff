@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _poll;
     private readonly SemaphoreSlim _serial = new(1, 1);
     private bool _requestActive, _closing, _modelBusy;
+    private TextBlock? _activeNotice;
     private int _ownerPid;
     private int _fieldsOwner;
     private ThemeChoice? _appliedTheme;
@@ -105,7 +106,7 @@ public partial class MainWindow : Window
         UpdateControls();
         Loaded += async (_, _) =>
         {
-            if (startServices) await ExecuteAsync(PanelCommand.Start);
+            if (startServices) await ExecuteAsync(PanelCommand.Start, announceSuccess: false);
             else await RefreshAsync();
             if (!_closing) _poll.Start();
         };
@@ -113,7 +114,8 @@ public partial class MainWindow : Window
         {
             if (!_requestActive) return;
             args.Cancel = true;
-            Notice.Text = "Wait for the current operation to finish before closing.";
+            if (_activeNotice is not null)
+                _activeNotice.Text = "Wait for the current operation to finish before closing.";
         };
         Closed += (_, _) =>
         {
@@ -130,6 +132,7 @@ public partial class MainWindow : Window
         var choice = (ThemeChoice)ThemePicker.SelectedIndex;
         if (_appliedTheme == choice) return;
         _appliedTheme = choice;
+        ThemeNotice.Text = "";
         // One first-party resource/theme switch. No widget recolouring loop,
         // process launch or debounce interval on the UI thread.
 #pragma warning disable WPF0001
@@ -166,7 +169,7 @@ public partial class MainWindow : Window
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            if (!_closing) Notice.Text = "Theme applied, but the preference could not be saved.";
+            if (!_closing) ThemeNotice.Text = "Theme applied, but the preference could not be saved.";
         }
         finally { _themeWrites.Release(); }
     }
@@ -208,18 +211,29 @@ public partial class MainWindow : Window
         var settings = IdleSettings.Parse(Adaptive.IsChecked == true, IdleSeconds.Text, MaximumMinutes.Text, _ownerPid);
         if (settings is null)
         {
-            Notice.Text = "Use whole numbers: 60–1800 seconds and 2–30 maximum minutes.";
+            SettingsNotice.Text = "Use whole numbers: 60–1800 seconds and 2–30 maximum minutes.";
             return;
         }
         await ExecuteAsync(PanelCommand.Save, settings);
     }
 
-    private async Task ExecuteAsync(PanelCommand command, IdleSettings? settings = null)
+    private async Task ExecuteAsync(PanelCommand command, IdleSettings? settings = null, bool announceSuccess = true)
     {
         if (_closing || _requestActive) return;
+        var notice = command == PanelCommand.Save ? SettingsNotice : ServicesNotice;
+        _activeNotice = notice;
         _requestActive = true;
         UpdateControls();
-        Notice.Text = command == PanelCommand.Save ? "Saving idle settings…" : "Working…";
+        notice.Text = command switch
+        {
+            PanelCommand.Start => "Starting services...",
+            PanelCommand.Stop => "Stopping services...",
+            PanelCommand.Restart => "Restarting services...",
+            PanelCommand.Open => "Opening OpenCode...",
+            PanelCommand.Release => "Releasing model memory...",
+            PanelCommand.Save => "Saving idle settings...",
+            _ => ""
+        };
         await _serial.WaitAsync();
         try
         {
@@ -230,17 +244,27 @@ public partial class MainWindow : Window
             if (!_closing)
             {
                 ApplyStatus(status, command == PanelCommand.Save);
-                Notice.Text = status.Message ?? "Done.";
+                notice.Text = status.Message ?? (announceSuccess ? command switch
+                {
+                    PanelCommand.Start => "Services started.",
+                    PanelCommand.Stop => "Services stopped.",
+                    PanelCommand.Restart => "Services restarted.",
+                    PanelCommand.Open => "OpenCode launched.",
+                    PanelCommand.Release => "Model memory released.",
+                    PanelCommand.Save => "Idle settings saved.",
+                    _ => ""
+                } : "");
             }
         }
         catch (Exception e)
         {
-            if (!_closing) Notice.Text = e is InvalidOperationException
+            if (!_closing) notice.Text = e is InvalidOperationException
                 ? e.Message : "The local operation did not complete. Check the service status and try again.";
         }
         finally
         {
             _serial.Release();
+            _activeNotice = null;
             _requestActive = false;
             if (!_closing) UpdateControls();
         }
@@ -356,12 +380,26 @@ public partial class MainWindow : Window
         await ExecuteAsync(PanelCommand.Save, settings);
         if (_ownerPid <= 0 || Adaptive.IsChecked != false || IdleSeconds.Text != "440" || MaximumMinutes.Text != "12")
             throw new InvalidOperationException("Simulated idle settings did not persist.");
+        if (ServicesNotice.Text != "OpenCode launched." || SettingsNotice.Text != "Idle settings saved.")
+            throw new InvalidOperationException("Service and settings feedback did not stay with their own controls.");
         await ExecuteAsync(PanelCommand.Restart);
         if (_ownerPid == settings.OwnerPid || _ownerPid <= 0)
             throw new InvalidOperationException("The simulated broker identity did not change after restart.");
         await ExecuteAsync(PanelCommand.Release);
         if (adapter.Actions != initialActions + 5)
             throw new InvalidOperationException("The preview control count was wrong.");
+        UpdateLayout();
+        if (ServicesNotice.Text != "Model memory released." || PanelScroll.ScrollableHeight > 0.5)
+            throw new InvalidOperationException($"Panel should fit with both notices visible; overflow {PanelScroll.ScrollableHeight:F1}.");
+        double height = Height;
+        Height = MinHeight;
+        UpdateLayout();
+        if (PanelScroll.ScrollableHeight <= 0)
+            throw new InvalidOperationException("The panel should still scroll when resized too short.");
+        Height = height;
+        await ExecuteAsync(PanelCommand.Start, announceSuccess: false);
+        if (ServicesNotice.Text != "")
+            throw new InvalidOperationException("Automatic successful startup should not leave a redundant notice.");
         return [..times];
     }
 }

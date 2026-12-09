@@ -72,7 +72,7 @@ internal sealed class PreviewAdapter : IPanelAdapter
                               CapMinutes = settings.CapMinutes, IdleSeconds = settings.Seconds },
             _ => throw new InvalidOperationException("The preview rejected this action.")
         };
-        return _state with { Message = "Preview only. Nothing on your PC was changed." };
+        return _state;
     }
 }
 
