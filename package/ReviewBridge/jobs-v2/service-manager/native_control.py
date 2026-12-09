@@ -1,6 +1,7 @@
 """Fixed commands for the optional WPF shell. The Python broker remains authoritative."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import http.client
 import json
 from pathlib import Path
@@ -18,6 +19,34 @@ _FIELDS = (
 _COMMANDS = ("status", "start", "stop", "restart", "open", "release", "save")
 
 
+_APEX_MARKER = "apex-local-ai"
+_expected_service = getattr(control.C, "MARKER", None)
+
+
+@contextmanager
+def idle_bridge():
+    """Don't interrupt a local review between model requests."""
+    if _expected_service != _APEX_MARKER:
+        yield
+        return
+    import msvcrt
+    try:
+        # This is the same byte locked by the installed bridge runner.
+        stream = (control.C.JOBS / "active.lock").open("r+b")
+    except OSError:
+        raise control.ServiceError("Could not verify that the local review bridge is idle.") from None
+    with stream:
+        try:
+            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            raise control.ServiceError("A local review is running. Wait for it before changing services.") from None
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 def read_status():
     # Do not create a token or start anything for a passive status request.
     if not control.C.listen(control.C.PORT):
@@ -31,7 +60,7 @@ def read_status():
         raise control.ServiceError("The existing local control key was invalid.")
     code, status = control.C.local_request(control.C.PORT, "/_local/status", key=key)
     if (code != 200 or not isinstance(status, dict) or
-            status.get("service") != control.C.MARKER or status.get("api") != 1 or
+            status.get("service") != _expected_service or status.get("api") != 1 or
             type(status.get("broker_pid")) is not int or status["broker_pid"] <= 0):
         raise control.ServiceError("Could not verify the local service identity.")
     return {k: status[k] for k in _FIELDS if k in status}
@@ -59,21 +88,40 @@ def execute(command, raw=b""):
         return read_status()
     if command == "start":
         control.start_all()
-    elif command == "stop":
-        control.stop_all()
-    elif command == "restart":
-        control.stop_all()
-        control.start_all()
+    elif command in ("stop", "restart", "release"):
+        with idle_bridge():
+            before = read_status()
+            if before.get("active", 0) or before.get("model_state") == "starting":
+                raise control.ServiceError("Bonsai is handling a live request. Wait for it to finish.")
+            if command == "release" and before:
+                control.require("/_local/model/unload")
+                if before.get("model_state") == "borrowed":
+                    return dict(read_status(), message="The model belongs to another session and was not stopped.")
+            elif command in ("stop", "restart"):
+                control.stop_all()
+                if command == "restart":
+                    control.start_all()
     elif command == "open":
         control.open_terminal()
-    elif command == "release":
-        if read_status():
-            control.require("/_local/model/unload")
     elif command == "save":
         settings = parse_settings(raw)
-        if read_status().get("broker_pid") != settings["expected_broker_pid"]:
+        owner = settings["expected_broker_pid"]
+        if read_status().get("broker_pid") != owner:
             raise control.ServiceError("The local service changed before saving. Review the settings and try again.")
-        # The broker checks expected_broker_pid again as part of the write.
+        if _expected_service == _APEX_MARKER:
+            # The installed Apex broker predates the atomic owner field. Keep
+            # its schema, then verify the authenticated acknowledgement and owner.
+            settings.pop("expected_broker_pid")
+            saved = control.require("/_local/settings", settings)
+            after = read_status()
+            if (not isinstance(saved, dict) or saved.get("broker_pid") != owner or
+                    after.get("broker_pid") != owner or
+                    (after.get("idle_mode"), after.get("requested_seconds"), after.get("cap_minutes")) !=
+                    (settings["mode"], settings["seconds"], settings["minutes_max"]) or
+                    saved.get("message") == "Could not save timing preferences."):
+                raise control.ServiceError("Could not verify the saved settings. Check the panel before retrying.")
+            return after
+        # Newer brokers check expected_broker_pid atomically as part of the write.
         control.require("/_local/settings", settings)
     else:
         raise control.ServiceError("Unknown control command.")
@@ -111,7 +159,13 @@ def serve(input_stream, output_stream):
 
 
 def main():
-    if sys.argv[1:] != ["--stdio"]:
+    global _expected_service
+    if sys.argv[1:] == ["--stdio-apex"]:
+        if (getattr(control.C, "MARKER", None) is not None or control.C.PORT != 18082 or
+                control.C.HOME.name != "ApexLocalAI"):
+            return 2
+        _expected_service = _APEX_MARKER
+    elif sys.argv[1:] != ["--stdio"] or _expected_service is None:
         return 2
     serve(sys.stdin.buffer, sys.stdout)
     return 0

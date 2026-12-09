@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private readonly string? _preference;
     private readonly DispatcherTimer _poll;
     private readonly SemaphoreSlim _serial = new(1, 1);
-    private bool _requestActive, _closing;
+    private bool _requestActive, _closing, _modelBusy;
     private int _ownerPid;
     private int _fieldsOwner;
     private ThemeChoice? _appliedTheme;
@@ -79,7 +79,8 @@ public partial class MainWindow : Window
         else merged[index] = resources;
     }
 
-    internal MainWindow(IPanelAdapter adapter, bool preview, string? preference, ThemeChoice initial)
+    internal MainWindow(IPanelAdapter adapter, bool preview, string? preference, ThemeChoice initial,
+                        bool startServices = false)
     {
         _adapter = adapter;
         _preference = preference;
@@ -104,7 +105,8 @@ public partial class MainWindow : Window
         UpdateControls();
         Loaded += async (_, _) =>
         {
-            await RefreshAsync();
+            if (startServices) await ExecuteAsync(PanelCommand.Start);
+            else await RefreshAsync();
             if (!_closing) _poll.Start();
         };
         Closing += (_, args) =>
@@ -138,7 +140,7 @@ public partial class MainWindow : Window
             _ => ThemeMode.System
         };
 #pragma warning restore WPF0001
-        if (_preference is not null)
+        if (IsLoaded && _preference is not null)
             _ = SaveThemeAsync(_preference, choice);
     }
 
@@ -247,6 +249,7 @@ public partial class MainWindow : Window
     private void ApplyStatus(PanelStatus status, bool refreshFields = false)
     {
         _ownerPid = status.BrokerPid;
+        _modelBusy = status.Active > 0 || status.Model == "starting";
         if (_ownerPid <= 0)
         {
             _fieldsOwner = 0;
@@ -256,7 +259,11 @@ public partial class MainWindow : Window
             return;
         }
         ServiceText.Text = $"Services running  ·  OpenCode: {status.OpenCode}";
-        var model = status.Model switch { "loaded" => "loaded", "starting" => "loading", _ => "unloaded" };
+        var model = status.Model switch
+        {
+            "loaded" => "loaded", "starting" => "loading", "borrowed" => "using the existing model",
+            _ => "unloaded"
+        };
         ModelText.Text = $"Bonsai: {model}  ·  {status.Active} active requests";
         MemoryText.Text = status.AvailableGiB is double available
             ? $"Available memory: {available:N1} GiB  ·  Idle: {status.IdleForSeconds}s / {status.IdleSeconds}s"
@@ -272,9 +279,8 @@ public partial class MainWindow : Window
     {
         var ready = !_requestActive;
         OpenButton.IsEnabled = StartButton.IsEnabled = ready;
-        StopButton.IsEnabled = RestartButton.IsEnabled = ReleaseButton.IsEnabled =
-            Adaptive.IsEnabled = IdleSeconds.IsEnabled = MaximumMinutes.IsEnabled = SaveButton.IsEnabled =
-                ready && _ownerPid > 0;
+        StopButton.IsEnabled = RestartButton.IsEnabled = ReleaseButton.IsEnabled = ready && _ownerPid > 0 && !_modelBusy;
+        Adaptive.IsEnabled = IdleSeconds.IsEnabled = MaximumMinutes.IsEnabled = SaveButton.IsEnabled = ready && _ownerPid > 0;
     }
 
     private void VerifyServicesHeader()

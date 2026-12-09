@@ -41,7 +41,18 @@ public partial class App : Application
                 MainWindow.Show();
                 return;
             }
-            throw new InvalidOperationException("Use --preview, --preview-light or --runtime-root <installed-folder>.");
+            if (args is ["--apex-root", _] or ["--apex-root", _, "--start-services"])
+            {
+                var adapter = new PythonAdapter(args[1], apex: true);
+                var home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ApexLocalAI");
+                var path = Path.Combine(home, "wpf-control-theme.txt");
+                var theme = File.Exists(path) ? ReadTheme(path) : ReadPreviousApexTheme(home);
+                MainWindow = new MainWindow(adapter, preview: false, path, theme, startServices: args.Length == 3)
+                    { Title = "Apex Local AI Control" };
+                MainWindow.Show();
+                return;
+            }
+            throw new InvalidOperationException("Use --preview, --runtime-root <installed-folder> or --apex-root <installed-folder>.");
         }
         catch (Exception e)
         {
@@ -50,6 +61,22 @@ public partial class App : Application
                                  "Silicon Handoff Control", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
+    }
+
+    private static ThemeChoice ReadPreviousApexTheme(string home)
+    {
+        var path = Path.Combine(home, "control-panel-theme.json");
+        try
+        {
+            if (new FileInfo(path).Length > 512) return ThemeChoice.System;
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                doc.RootElement.TryGetProperty("theme", out var theme) && theme.ValueKind == JsonValueKind.String)
+                return theme.GetString() switch
+                { "Dark" => ThemeChoice.Dark, "Light" => ThemeChoice.Light, _ => ThemeChoice.System };
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
+        return ThemeChoice.System;
     }
 
     private static ThemeChoice ReadTheme(string path)

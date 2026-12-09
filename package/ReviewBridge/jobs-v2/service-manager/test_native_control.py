@@ -83,6 +83,62 @@ class NativeControl(unittest.TestCase):
                 native.execute("save", json.dumps(stale).encode())
             write.assert_not_called()
 
+    def test_apex_save_translates_only_the_supported_field_set(self):
+        expected = dict(mode="fixed", seconds=480, minutes_max=15, expected_broker_pid=31)
+        after = dict(broker_pid=31, idle_mode="fixed", requested_seconds=480, cap_minutes=15)
+        with patch.object(native, "_expected_service", native._APEX_MARKER), \
+             patch.object(native, "read_status", side_effect=[{"broker_pid": 31}, after]), \
+             patch.object(native.control, "require", return_value=after) as write:
+            self.assertEqual(native.execute("save", json.dumps(expected).encode()), after)
+            write.assert_called_once_with("/_local/settings", dict(mode="fixed", seconds=480, minutes_max=15))
+
+    def test_apex_save_detects_owner_change_during_acknowledgement(self):
+        expected = dict(mode="fixed", seconds=480, minutes_max=15, expected_broker_pid=31)
+        with patch.object(native, "_expected_service", native._APEX_MARKER), \
+             patch.object(native, "read_status", side_effect=[{"broker_pid": 31}, {"broker_pid": 32}]), \
+             patch.object(native.control, "require", return_value={"broker_pid": 32}):
+            with self.assertRaises(native.control.ServiceError):
+                native.execute("save", json.dumps(expected).encode())
+
+    def test_live_inference_blocks_destructive_control_actions(self):
+        with patch.object(native, "read_status", return_value={"broker_pid": 31, "active": 1}), \
+             patch.object(native.control, "require") as mutate, \
+             patch.object(native.control, "stop_all") as stop:
+            for action in ("stop", "restart", "release"):
+                with self.assertRaises(native.control.ServiceError):
+                    native.execute(action)
+            mutate.assert_not_called()
+            stop.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "win32", "The local review bridge uses Windows byte locks.")
+    def test_apex_respects_bridge_byte_lock_between_inference_requests(self):
+        import msvcrt
+        with TemporaryDirectory() as d, patch.object(native, "_expected_service", native._APEX_MARKER), \
+             patch.object(native.control.C, "JOBS", Path(d)), \
+             patch.object(native.control, "stop_all") as stop:
+            path = Path(d) / "active.lock"
+            path.write_bytes(b".")
+            with path.open("r+b") as f:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                try:
+                    with self.assertRaises(native.control.ServiceError):
+                        native.execute("stop")
+                    stop.assert_not_called()
+                finally:
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            with native.idle_bridge():
+                self.assertTrue(path.is_file())
+
+    def test_borrowed_model_release_is_not_reported_as_stopped(self):
+        before = {"broker_pid": 31, "model_state": "borrowed"}
+        with patch.object(native, "read_status", return_value=before), \
+             patch.object(native.control, "require"):
+            result = native.execute("release")
+            self.assertEqual(result["model_state"], "borrowed")
+            self.assertIn("not stopped", result["message"])
+
+
     def test_reject_unexpected_settings_and_commands(self):
         base = dict(mode="fixed", seconds=480, minutes_max=15, expected_broker_pid=31)
         invalid = [b"", b"["*4097]

@@ -80,16 +80,22 @@ internal sealed class PythonAdapter : IPanelAdapter, IDisposable
 {
     private readonly string _python;
     private readonly string _helper;
+    private readonly bool _apex;
     private Process? _worker;
 
-    internal PythonAdapter(string runtime)
+    internal PythonAdapter(string runtime, bool apex = false)
     {
+        _apex = apex;
+        if (!Path.IsPathFullyQualified(runtime))
+            throw new InvalidOperationException("Use the full path to the installed local runtime.");
         var root = Path.GetFullPath(runtime);
-        var marker = Path.Combine(root, ".silicon-handoff-runtime");
+        var services = Path.Combine(root, "ReviewBridge", "jobs-v2", "service-manager");
+        var marker = apex ? Path.Combine(services, "enabled-for-jobs") : Path.Combine(root, ".silicon-handoff-runtime");
+        var markerText = apex ? "local managed broker; Python runner v2.1" : "silicon-handoff runtime v1";
         _python = Path.Combine(root, "NPU-Bench", "2026-12-08-portable", "venv", "Scripts", "python.exe");
-        _helper = Path.Combine(root, "ReviewBridge", "jobs-v2", "service-manager", "native_control.py");
+        _helper = Path.Combine(services, "native_control.py");
         if (!File.Exists(marker) || new FileInfo(marker).Length > 96 ||
-            File.ReadAllText(marker).Trim() != "silicon-handoff runtime v1" ||
+            File.ReadAllText(marker).Trim() != markerText ||
             !File.Exists(_python) || !File.Exists(_helper))
             throw new InvalidOperationException("This installation does not have the native control helper. Open the preview instead.");
     }
@@ -105,7 +111,7 @@ internal sealed class PythonAdapter : IPanelAdapter, IDisposable
         info.ArgumentList.Add("-I");
         info.ArgumentList.Add("-B");
         info.ArgumentList.Add(_helper);
-        info.ArgumentList.Add("--stdio");
+        info.ArgumentList.Add(_apex ? "--stdio-apex" : "--stdio");
         var worker = Process.Start(info) ?? throw new InvalidOperationException("Could not start the local control helper.");
         worker.ErrorDataReceived += (_, _) => { }; // Drain diagnostics; never display raw stderr.
         worker.BeginErrorReadLine();
