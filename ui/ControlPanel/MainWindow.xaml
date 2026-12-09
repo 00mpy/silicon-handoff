@@ -40,15 +40,22 @@
       <TextBlock x:Name="Subtitle" Style="{StaticResource SubtleText}" Margin="0,4,0,20"
                  Text="Manage OpenCode and the local Bonsai model on this PC."/>
       <Border Style="{StaticResource PanelCard}">
-        <StackPanel>
-          <TextBlock Text="Local services" Style="{StaticResource SectionTitle}"/>
+        <StackPanel x:Name="ServicesContent">
+          <Grid x:Name="ServicesHeader">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="ServicesTitle" Text="Local services" Style="{StaticResource SectionTitle}"
+                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"/>
+            <Button x:Name="OpenButton" Grid.Column="1" Content="Open _OpenCode" Tag="Open" Click="ServiceAction"
+                    Padding="11,5" VerticalAlignment="Center"/>
+          </Grid>
           <TextBlock x:Name="ServiceText" Text="Checking local services…" TextWrapping="Wrap" Margin="0,8,0,0"
                      AutomationProperties.LiveSetting="Polite"/>
           <TextBlock x:Name="ModelText" Style="{StaticResource SubtleText}" Margin="0,4,0,0"/>
           <TextBlock x:Name="MemoryText" Style="{StaticResource SubtleText}" Margin="0,4,0,0"/>
           <WrapPanel Margin="0,14,0,0">
-            <Button x:Name="OpenButton" Content="Open OpenCode" Tag="Open" Click="ServiceAction"
-                    Padding="11,5" Margin="0,0,8,6"/>
             <Button x:Name="StartButton" Content="_Start services" Tag="Start" Click="ServiceAction"
                     Padding="11,5" Margin="0,0,8,6"/>
             <Button x:Name="StopButton" Content="S_top services" Tag="Stop" Click="ServiceAction"

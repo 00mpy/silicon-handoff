@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace SiliconHandoff.Control;
@@ -83,8 +84,9 @@ public partial class MainWindow : Window
         _adapter = adapter;
         _preference = preference;
         InitializeComponent();
-        Icon = new System.Windows.Media.Imaging.BitmapImage(
-            new Uri("pack://application:,,,/SiliconHandoff.Control;component/silicon-handoff.ico"));
+        // Keep the ICO decoder attached so WPF can choose correctly sized
+        // window icons instead of rescaling the first (16 px) frame.
+        Icon = BitmapFrame.Create(new Uri("pack://application:,,,/SiliconHandoff.Control;component/silicon-handoff.ico"));
         if (preview)
         {
             Title += " | WPF preview";
@@ -275,10 +277,37 @@ public partial class MainWindow : Window
                 ready && _ownerPid > 0;
     }
 
+    private void VerifyServicesHeader()
+    {
+        double originalWidth = Width;
+        try
+        {
+            foreach (double width in new[] { originalWidth, MinWidth })
+            {
+                Width = width;
+                UpdateLayout();
+                var title = ServicesTitle.TranslatePoint(new Point(), ServicesContent);
+                var launcher = OpenButton.TranslatePoint(new Point(), ServicesContent);
+                var start = StartButton.TranslatePoint(new Point(), ServicesContent);
+                if (title.X + ServicesTitle.ActualWidth + 12 > launcher.X ||
+                    launcher.X + OpenButton.ActualWidth > ServicesContent.ActualWidth + 1 ||
+                    launcher.Y + OpenButton.ActualHeight >= start.Y ||
+                    ServicesHeader.ActualWidth <= OpenButton.ActualWidth)
+                    throw new InvalidOperationException("The OpenCode launcher must fit separately at the top right.");
+            }
+        }
+        finally { Width = originalWidth; UpdateLayout(); }
+    }
+
     internal async Task<double[]> VerifyPreviewAsync(PreviewAdapter adapter)
     {
         // The same native selectors and application resources used in the preview.
         await RefreshAsync();
+        VerifyServicesHeader();
+        if (Icon is not BitmapFrame { Decoder: { } decoder } ||
+            !new[] { 16, 20, 24, 32, 40, 48, 64, 96, 128, 256 }.All(
+                size => decoder.Frames.Any(f => f.PixelWidth == size && f.PixelHeight == size)))
+            throw new InvalidOperationException("The window icon did not retain its Windows size variants.");
         var times = new List<double>();
         ThemePicker.SelectedIndex = (int)ThemeChoice.Dark;
         await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
