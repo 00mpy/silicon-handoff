@@ -33,11 +33,17 @@ def scan_path(name):
     parts=PurePosixPath(name).parts
     if not parts or name.startswith("/") or any(p in (".","..") for p in parts):
         return "invalid-path"
-    if (len(parts)==1 and name not in ALLOW_ROOT) or (len(parts)>1 and parts[0] not in ALLOW_TREE):
+    # The optional native front end is source only. Keep every admitted file
+    # under the same size, mode, name and content checks as the rest of the repo.
+    native_panel = len(parts)==3 and parts[:2]==("ui","ControlPanel")
+    if (len(parts)==1 and name not in ALLOW_ROOT) or (
+            len(parts)>1 and parts[0] not in ALLOW_TREE and not native_panel):
         return "outside-public-layout"
     if any(p.lower() in BLOCK_DIRS for p in parts) or BLOCK_NAMES.search(parts[-1]):
         return "runtime-or-private-name"
-    if PurePosixPath(name).suffix.lower() not in ALLOW_SUFFIX:
+    suffix = PurePosixPath(name).suffix.lower()
+    native_markup = native_panel and (suffix==".xaml" or parts[-1]=="app.manifest")
+    if suffix not in ALLOW_SUFFIX and not native_markup:
         return "unexpected-file-type"
     return None
 

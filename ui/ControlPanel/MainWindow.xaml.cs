@@ -1,0 +1,259 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace SiliconHandoff.Control;
+
+internal enum ThemeChoice { System, Light, Dark }
+
+public partial class MainWindow : Window
+{
+    private readonly IPanelAdapter _adapter;
+    private readonly string? _preference;
+    private readonly DispatcherTimer _poll;
+    private readonly SemaphoreSlim _serial = new(1, 1);
+    private bool _requestActive, _closing;
+    private int _ownerPid;
+    private int _fieldsOwner;
+    private ThemeChoice? _appliedTheme;
+
+    internal MainWindow(IPanelAdapter adapter, bool preview, string? preference, ThemeChoice initial)
+    {
+        _adapter = adapter;
+        _preference = preference;
+        InitializeComponent();
+        Icon = new System.Windows.Media.Imaging.BitmapImage(
+            new Uri("pack://application:,,,/silicon-handoff.ico"));
+        if (preview)
+        {
+            Title += " | WPF preview";
+            Subtitle.Text = "Preview only. Services, memory and settings below are simulated.";
+        }
+        _poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background,
+            async (_, _) => await RefreshAsync(), Dispatcher);
+        _poll.Stop();
+        ThemePicker.SelectedIndex = (int)initial;
+        UpdateControls();
+        Loaded += async (_, _) =>
+        {
+            await RefreshAsync();
+            if (!_closing) _poll.Start();
+        };
+        Closing += (_, args) =>
+        {
+            if (!_requestActive) return;
+            args.Cancel = true;
+            Notice.Text = "Wait for the current operation to finish before closing.";
+        };
+        Closed += (_, _) =>
+        {
+            _closing = true;
+            _poll.Stop();
+            if (_adapter is IDisposable disposable) disposable.Dispose();
+        };
+    }
+
+    private void ThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ThemePicker.SelectedIndex is < 0 or > 2) return;
+        var choice = (ThemeChoice)ThemePicker.SelectedIndex;
+        if (_appliedTheme == choice) return;
+        _appliedTheme = choice;
+        // One first-party resource/theme switch. No widget recolouring loop,
+        // process launch or debounce interval on the UI thread.
+#pragma warning disable WPF0001
+        Application.Current.ThemeMode = choice switch
+        {
+            ThemeChoice.Light => ThemeMode.Light,
+            ThemeChoice.Dark => ThemeMode.Dark,
+            _ => ThemeMode.System
+        };
+#pragma warning restore WPF0001
+        if (_preference is not null)
+            _ = SaveThemeAsync(_preference, choice);
+    }
+
+    private readonly SemaphoreSlim _themeWrites = new(1, 1);
+
+    private async Task SaveThemeAsync(string path, ThemeChoice choice)
+    {
+        await _themeWrites.WaitAsync();
+        try
+        {
+            await Task.Run(() =>
+            {
+                var dir = Path.GetDirectoryName(path)!;
+                Directory.CreateDirectory(dir);
+                var temp = Path.Combine(dir, Path.GetRandomFileName());
+                try
+                {
+                    File.WriteAllText(temp, choice.ToString());
+                    File.Move(temp, path, overwrite: true);
+                }
+                finally { File.Delete(temp); }
+            });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (!_closing) Notice.Text = "Theme applied, but the preference could not be saved.";
+        }
+        finally { _themeWrites.Release(); }
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (_closing || _requestActive || !_serial.Wait(0)) return;
+        try
+        {
+            var status = await _adapter.RunAsync(PanelCommand.Status);
+            if (!_closing) ApplyStatus(status);
+        }
+        catch
+        {
+            if (!_closing)
+            {
+                _ownerPid = 0;
+                ServiceText.Text = "Could not verify local service status.";
+                ModelText.Text = "";
+                MemoryText.Text = "";
+            }
+        }
+        finally
+        {
+            _serial.Release();
+            if (!_closing) UpdateControls();
+        }
+    }
+
+    private async void ServiceAction(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string name } && Enum.TryParse<PanelCommand>(name, out var action))
+            await ExecuteAsync(action);
+    }
+
+    private async void SaveSettings(object sender, RoutedEventArgs e)
+    {
+        if (_ownerPid <= 0) return;
+        var settings = IdleSettings.Parse(Adaptive.IsChecked == true, IdleSeconds.Text, MaximumMinutes.Text, _ownerPid);
+        if (settings is null)
+        {
+            Notice.Text = "Use whole numbers: 60–1800 seconds and 2–30 maximum minutes.";
+            return;
+        }
+        await ExecuteAsync(PanelCommand.Save, settings);
+    }
+
+    private async Task ExecuteAsync(PanelCommand command, IdleSettings? settings = null)
+    {
+        if (_closing || _requestActive) return;
+        _requestActive = true;
+        UpdateControls();
+        Notice.Text = command == PanelCommand.Save ? "Saving idle settings…" : "Working…";
+        await _serial.WaitAsync();
+        try
+        {
+            if (_closing) return;
+            if (settings is not null && _ownerPid != settings.OwnerPid)
+                throw new InvalidOperationException("The local service changed before saving. Check the settings and try again.");
+            var status = await _adapter.RunAsync(command, settings);
+            if (!_closing)
+            {
+                ApplyStatus(status, command == PanelCommand.Save);
+                Notice.Text = status.Message ?? "Done.";
+            }
+        }
+        catch (Exception e)
+        {
+            if (!_closing) Notice.Text = e is InvalidOperationException
+                ? e.Message : "The local operation did not complete. Check the service status and try again.";
+        }
+        finally
+        {
+            _serial.Release();
+            _requestActive = false;
+            if (!_closing) UpdateControls();
+        }
+    }
+
+    private void ApplyStatus(PanelStatus status, bool refreshFields = false)
+    {
+        _ownerPid = status.BrokerPid;
+        if (_ownerPid <= 0)
+        {
+            _fieldsOwner = 0;
+            ServiceText.Text = "Services stopped";
+            ModelText.Text = "Bonsai loads only when requested.";
+            MemoryText.Text = "";
+            return;
+        }
+        ServiceText.Text = $"Services running  ·  OpenCode: {status.OpenCode}";
+        var model = status.Model switch { "loaded" => "loaded", "starting" => "loading", _ => "unloaded" };
+        ModelText.Text = $"Bonsai: {model}  ·  {status.Active} active requests";
+        MemoryText.Text = status.AvailableGiB is double available
+            ? $"Available memory: {available:N1} GiB  ·  Idle: {status.IdleForSeconds}s / {status.IdleSeconds}s"
+            : $"Idle: {status.IdleForSeconds}s / {status.IdleSeconds}s";
+        if (_ownerPid == _fieldsOwner && !refreshFields) return;
+        _fieldsOwner = _ownerPid;
+        Adaptive.IsChecked = status.IdleMode == "adaptive";
+        IdleSeconds.Text = status.RequestedSeconds.ToString(CultureInfo.InvariantCulture);
+        MaximumMinutes.Text = status.CapMinutes.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private void UpdateControls()
+    {
+        var ready = !_requestActive;
+        OpenButton.IsEnabled = StartButton.IsEnabled = ready;
+        StopButton.IsEnabled = RestartButton.IsEnabled = ReleaseButton.IsEnabled =
+            Adaptive.IsEnabled = IdleSeconds.IsEnabled = MaximumMinutes.IsEnabled = SaveButton.IsEnabled =
+                ready && _ownerPid > 0;
+    }
+
+    internal async Task<double[]> VerifyPreviewAsync(PreviewAdapter adapter)
+    {
+        // The same native selectors and application resources used in the preview.
+        await RefreshAsync();
+        var times = new List<double>();
+        ThemePicker.SelectedIndex = (int)ThemeChoice.Dark;
+        await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        var initialActions = adapter.Actions;
+        foreach (var choice in new[] { ThemeChoice.Light, ThemeChoice.Dark, ThemeChoice.System })
+        {
+            var start = Stopwatch.GetTimestamp();
+            ThemePicker.SelectedIndex = (int)choice;
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            if (TryFindResource("SolidBackgroundFillColorBaseBrush") is not SolidColorBrush brush)
+                throw new InvalidOperationException("The Fluent background resource was not loaded.");
+            if (!SystemParameters.HighContrast &&
+                (choice == ThemeChoice.Dark && brush.Color.R >= 100 ||
+                 choice == ThemeChoice.Light && brush.Color.R <= 155))
+                throw new InvalidOperationException("The Fluent resource did not follow the selected theme.");
+            if (TryFindResource("AccentButtonStyle") is not Style style || OpenButton.Style != style)
+                throw new InvalidOperationException("The Open button did not receive the first-party Fluent accent template.");
+        }
+        if (adapter.Actions != initialActions) throw new InvalidOperationException("Theme switching called a service action.");
+        if (IdleSettings.Parse(true, "59", "15", _ownerPid) is not null ||
+            IdleSettings.Parse(false, "300", "31", _ownerPid) is not null)
+            throw new InvalidOperationException("Out-of-range idle settings were not rejected.");
+        await ExecuteAsync(PanelCommand.Stop);
+        if (_ownerPid != 0 || SaveButton.IsEnabled || !OpenButton.IsEnabled)
+            throw new InvalidOperationException("Stopped controls were not updated.");
+        await ExecuteAsync(PanelCommand.Open);
+        var settings = IdleSettings.Parse(false, "440", "12", _ownerPid)
+            ?? throw new InvalidOperationException("Valid idle settings were rejected.");
+        await ExecuteAsync(PanelCommand.Save, settings);
+        if (_ownerPid <= 0 || Adaptive.IsChecked != false || IdleSeconds.Text != "440" || MaximumMinutes.Text != "12")
+            throw new InvalidOperationException("Simulated idle settings did not persist.");
+        await ExecuteAsync(PanelCommand.Restart);
+        if (_ownerPid == settings.OwnerPid || _ownerPid <= 0)
+            throw new InvalidOperationException("The simulated broker identity did not change after restart.");
+        await ExecuteAsync(PanelCommand.Release);
+        if (adapter.Actions != initialActions + 5)
+            throw new InvalidOperationException("The preview control count was wrong.");
+        return [..times];
+    }
+}

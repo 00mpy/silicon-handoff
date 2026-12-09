@@ -69,6 +69,10 @@ with tempfile.TemporaryDirectory(prefix="silicon-handoff-unit-") as local:
 '@
     Invoke-SHNative $python @('-I', '-B', '-c', $brokerTests, $service) 'Broker tests using a synthetic loopback backend'
     Invoke-SHNative $python @('-I', '-B', (Join-Path $service 'test_panel_theme.py')) 'Panel theme preferences and contrast tests'
+    $nativeTest = Join-Path $service 'test_native_control.py'
+    if (Test-Path -LiteralPath $nativeTest -PathType Leaf) {
+        Invoke-SHNative $python @('-I', '-B', $nativeTest) 'Native control command tests'
+    }
 }
 
 function Test-SHLoopback([int]$Port) {
