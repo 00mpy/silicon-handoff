@@ -6,24 +6,24 @@
 <link rel="icon" type="image/svg+xml" href="../assets/open-grove.svg">
 <meta name="color-scheme" content="dark">
 <title>Windows service controller | Silicon Handoff</title>
-<meta name="description" content="Start, stop and tune the private Windows services. Learn when Silicon Handoff loads Bonsai and how it gives memory back.">
+<meta name="description" content="Manage private services and idle model memory from the classic Windows controller or the optional native WPF control panel.">
 <link rel="canonical" href="https://00mpy.github.io/silicon-handoff/components/controller.html">
 <link rel="stylesheet" href="../assets/docs.css">
 <link rel="stylesheet" href="../assets/component-map.css">
 <meta property="og:site_name" content="Silicon Handoff">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Windows service controller | Silicon Handoff">
-<meta property="og:description" content="Start, stop and tune the private Windows services. Learn when Silicon Handoff loads Bonsai and how it gives memory back.">
+<meta property="og:description" content="Manage private services and idle model memory from the classic Windows controller or the optional native WPF control panel.">
 <meta property="og:url" content="https://00mpy.github.io/silicon-handoff/components/controller.html">
 <meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
 <meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Windows service controller","item":"https://00mpy.github.io/silicon-handoff/components/controller.html"}]},{"@type":"TechArticle","headline":"Windows service controller","description":"Start, stop and tune the private Windows services. Learn when Silicon Handoff loads Bonsai and how it gives memory back.","url":"https://00mpy.github.io/silicon-handoff/components/controller.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Windows service controller","item":"https://00mpy.github.io/silicon-handoff/components/controller.html"}]},{"@type":"TechArticle","headline":"Windows service controller","description":"Manage private services and idle model memory from the classic Windows controller or the optional native WPF control panel.","url":"https://00mpy.github.io/silicon-handoff/components/controller.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="../index.html">Home</a></li><li><a href="../learn.html">Documentation</a></li><li aria-current="page">Windows service controller</li></ol></nav>
-<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Local control</p><h1>Windows service controller</h1><p class="lead">Start, stop and tune the private Windows services. Learn when Silicon Handoff loads Bonsai and how it gives memory back.</p></div></section>
+<main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Local control</p><h1>Windows service controller</h1><p class="lead">Manage private services and idle model memory from the classic Windows controller or the optional native WPF control panel.</p></div></section>
 <div class="container band component-with-map">
 <!-- BEGIN GENERATED COMPONENT MAP -->
 <figure class="mini-map" aria-labelledby="mini-map-caption">
@@ -82,8 +82,12 @@
 <p>The broker keeps its model warm through active requests and streams. The default idle window is five minutes. A fixed timeout is available, or the broker can adjust within the configured cap after it has enough recent evidence about when successful requests return and how long startup takes. This adjusts model residency; it is separate from <a href="routing.html">how jobs are routed</a>.</p>
 <h2>What stays visible</h2>
 <p>Managed background processes run without terminal windows. The control panel stays visible. The <a href="opencode.html">interactive OpenCode terminal</a> appears only when you open it deliberately. Stopping the managed services is a controller action, not a reason to close an unrelated console or kill an unknown listener.</p>
+<h2 id="native-panel">Optional native Windows panel</h2>
+<p>The standard installer still creates the classic Tk shortcut. If you prefer the native Fluent look, build the optional WPF panel from the project source. It uses the same local broker and does not replace the existing shortcut, install a new engine, or change the OpenCode profile.</p>
+<p>The <strong>Theme</strong> menu follows Windows or lets you choose Light or Dark. <strong>Open OpenCode</strong> sits at the top right, separate from the service buttons. Service and idle-setting feedback stays in its own card, with space reserved so the controls do not jump. Opening the panel in preview mode does not contact the runtime.</p>
+<p>Use the .NET 10 Windows Desktop runtime to run it and an SDK that can target it to build. See the <a href="https://github.com/00mpy/silicon-handoff/blob/main/ui/ControlPanel/README.md">build, preview and runtime instructions</a> before attaching the panel to an existing installation.</p>
 <h2>Implementation and upstream</h2>
-<p>The control panel and loopback broker are Silicon Handoff code, built with <a href="https://docs.python.org/3/library/tkinter.html">Python's Tk interface</a> and Windows process controls. The broker authenticates its local requests and verifies its model child. Windows <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects">Job Objects</a> help tie the lifetime of owned inference processes to the controller. None of this provides a remote gateway or an operating-system sandbox for untrusted code.</p><nav class="related" aria-label="Related guides"><a href="../workflow.html">Back to the workflow map</a> · <a href="../learn.html">All components</a></nav></article></div>
+<p>The loopback broker is Python. The classic panel uses <a href="https://docs.python.org/3/library/tkinter.html">Tk</a>; the optional native panel uses <a href="https://github.com/dotnet/wpf">Windows Presentation Foundation</a> and a windowless Python helper. The broker authenticates its local requests and verifies its model child. Windows <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects">Job Objects</a> help tie the lifetime of owned inference processes to the controller. None of this provides a remote gateway or an operating-system sandbox for untrusted code.</p><nav class="related" aria-label="Related guides"><a href="../workflow.html">Back to the workflow map</a> · <a href="../learn.html">All components</a></nav></article></div>
 </main>
 <footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="../learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>
 </body></html>

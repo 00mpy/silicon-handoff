@@ -120,6 +120,30 @@ $next = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\runtime-next'
 
 A separate runtime is not an automatic migration. Review the plan before applying it; the existing files stay where they are. To leave Start menu entries unchanged, include `-NoShortcut`. Where a new shortcut is created beside an existing one, use the one reported for your chosen runtime. Separate folders preserve each runtime's binaries and artifacts, but they share loopback ports and default per-user state. Run only one runtime's services at a time; this is not full isolation.
 
+## Optional native control panel
+
+The standard installer still creates a **Silicon Handoff Control** shortcut for the classic Tk panel. The WPF panel is a separate, source-built option for Windows 11, not a component that the setup wizard installs automatically. Building it does not change the runtime, model or shortcut.
+
+1. Use the [.NET 10 SDK for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), or a newer SDK with the .NET 10 Windows Desktop targeting pack. Running the resulting app requires the **.NET 10 Desktop Runtime x64**; check for `Microsoft.WindowsDesktop.App 10.0.x` in `dotnet --list-runtimes`. This is separate from the optional .NET 11/Roslyn mapping feature.
+2. From this checkout, build and try the simulated panel first. It cannot start local services or modify their settings.
+
+   ~~~powershell
+   dotnet build .\ui\ControlPanel\ControlPanel.csproj -c Release
+   $panel = '.\ui\ControlPanel\bin\Release\net10.0-windows\SiliconHandoff.Control.exe'
+   & $panel --preview-dark
+   ~~~
+
+3. To control an installed Silicon Handoff runtime, use a runtime installed or updated from the corresponding source, with the marked runtime and native control helper intact. Substitute the actual location if you used a custom root.
+
+   ~~~powershell
+   $runtime = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\runtime'
+   & $panel --runtime-root $runtime
+   ~~~
+
+The installed-runtime mode checks status on open. **Start services** starts the background broker and OpenCode without loading Bonsai. **Open OpenCode** in the top right launches an interactive terminal. **Idle memory settings** controls how the running broker unloads an idle model. The **Theme** menu offers **System**, **Light** and **Dark**. Status space is reserved in each card, so feedback does not move the controls. Closing the panel does not stop the background services.
+
+Keep the existing Start shortcut as the fallback and do not point the public panel at an older, separate Apex profile. See the [control panel source notes](../ui/ControlPanel/README.md) and the [native panel test steps](testing.md#verify-the-native-control-panel).
+
 ## Review your own code
 
 Register only a trusted local Git worktree that already has an initial commit. Use a short non-sensitive ID; a Codex client can see job metadata such as this ID and the chosen route.

@@ -34,6 +34,17 @@ Changing theme does not use the adapter. Only an explicit Open action
 can launch the native OpenCode terminal. The default installer shortcut remains
 Tk for the public installer.
 
+## Connect to a public Silicon Handoff runtime
+
+Run the built executable with `--runtime-root <absolute installed folder>` to connect to a Silicon Handoff runtime installed or updated from the matching checkout. It must have the installer marker and the bundled native control helper. From the checkout root, for the default installation:
+
+~~~powershell
+$runtime = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\runtime'
+& .\ui\ControlPanel\bin\Release\net10.0-windows\SiliconHandoff.Control.exe --runtime-root $runtime
+~~~
+
+The panel starts with a status check; choose **Start services** when needed. The standalone **Open OpenCode** button opens the interactive terminal on request. The idle settings and service actions report status in their own cards without resizing them. The public installer does not build the WPF app, install its Desktop Runtime, or replace the classic Start shortcut. See the [Windows guide](../../guides/windows.md#optional-native-control-panel).
+
 ## Existing Apex Windows installations
 
 The separately packaged Apex prototype uses its existing broker and OpenCode
