@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SiliconHandoff.Control</AssemblyName>
+    <ApplicationIcon>$(MSBuildProjectDirectory)\obj\branding\silicon-handoff.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <IconScript>$(MSBuildProjectDirectory)\..\..\scripts\Build-ShortcutIcon.ps1</IconScript>
+    <IconSource>$(MSBuildProjectDirectory)\..\..\docs\assets\open-grove.svg</IconSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="$(ApplicationIcon)" Link="silicon-handoff.ico" />
+  </ItemGroup>
+  <Target Name="BuildControlIcon" BeforeTargets="PrepareForBuild" Inputs="$(IconScript);$(IconSource)" Outputs="$(ApplicationIcon)">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\obj\branding" />
+    <Exec Command="&quot;$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -NonInteractive -STA -File &quot;$(IconScript)&quot; -OutputPath &quot;$(ApplicationIcon)&quot;" />
+  </Target>
+</Project>

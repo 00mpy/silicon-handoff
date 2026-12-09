@@ -11,6 +11,19 @@ Keep three kinds of evidence separate: deterministic script/unit checks, on-devi
 5. **Optional NPU.** Run `.\scripts\Test-Install.ps1 -Npu` separately, with GPU inference off. Confirm OpenVINO reports the NPU as the execution device. Then try an eligible automatic review and inspect `rank_attempted`, `rank_device` and any `rank_fallback` in the receipt. Test fallback in a disposable setup without NPU support: an automatic job should fall back visibly to CPU lexical lookup, while an explicit NPU job should fail. CPU lexical lookup and semantic ranking use different algorithms; their timings alone cannot isolate a hardware effect.
 6. **Review safety.** Check staged and working scope in a disposable repository, and confirm `git status --short` and `git diff --stat` are unchanged after a review. Treat any generated patch as a proposal; inspect and test it independently before applying it.
 
+## Verify the native control panel
+
+Run the layout and in-window control checks from the repository root on Windows:
+
+~~~powershell
+dotnet build .\ui\ControlPanel\ControlPanel.csproj -c Release
+dotnet .\ui\ControlPanel\bin\Release\net10.0-windows\SiliconHandoff.Control.dll --verify-preview
+~~~
+
+The self-check uses simulated services; it does not start a broker, load Bonsai or change runtime settings. It checks theme switching, icon frames, button behavior, feedback in the correct card, and stable card and button bounds as messages appear and clear at normal and narrow widths. The normal window must fit without scrolling; a deliberately shortened window must still scroll.
+
+Use `Test-Install.ps1 -Unit` for the installed Python helper tests. A passing preview is not live inference evidence. When testing the panel against a real, marked runtime, start with the stack idle. Check **Start services**, **Open OpenCode**, **Release model memory** (against a loaded model), **Restart**, **Stop**, and saving and reading back the idle settings. Verify that starting services alone does not load the model. Keep the classic shortcut until the equivalent actions work on the target runtime.
+
 ## Verify an installer upgrade
 
 Use a disposable Silicon Handoff runtime for installer tests, not a working private setup. Record the target runtime and release pins before comparing results.

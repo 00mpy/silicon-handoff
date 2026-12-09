@@ -107,6 +107,7 @@ $runtimeFiles = @(
     'ReviewBridge\jobs-v2\service-manager\common.py', 'ReviewBridge\jobs-v2\service-manager\control.py',
     'ReviewBridge\jobs-v2\service-manager\service.py', 'ReviewBridge\jobs-v2\service-manager\test_service.py',
     'ReviewBridge\jobs-v2\service-manager\panel_theme.py', 'ReviewBridge\jobs-v2\service-manager\test_panel_theme.py',
+    'ReviewBridge\jobs-v2\service-manager\native_control.py', 'ReviewBridge\jobs-v2\service-manager\test_native_control.py',
     'ReviewBridge\jobs-v2\service-manager\enabled-for-jobs'
 )
 $jobs = Join-Path $RuntimeRoot 'ReviewBridge\jobs-v2'
