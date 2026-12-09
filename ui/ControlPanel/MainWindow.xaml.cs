@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -20,6 +21,62 @@ public partial class MainWindow : Window
     private int _ownerPid;
     private int _fieldsOwner;
     private ThemeChoice? _appliedTheme;
+    private static readonly DependencyProperty HoverFill = AccentSource(nameof(HoverFill));
+    private static readonly DependencyProperty HoverText = AccentSource(nameof(HoverText));
+    private static readonly DependencyProperty HoverBorder = AccentSource(nameof(HoverBorder));
+    private ResourceDictionary _hoverOverrides = new();
+    private (Brush? Fill, Brush? Text, Brush? Border) _appliedHover;
+    private bool _hoverPending;
+
+    private static DependencyProperty AccentSource(string name) =>
+        DependencyProperty.Register(name, typeof(Brush), typeof(MainWindow),
+            new PropertyMetadata(null, (element, _) => ((MainWindow)element).QueueHoverResources()));
+
+    private void ContrastChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.HighContrast))
+            QueueHoverResources();
+    }
+
+    private void QueueHoverResources()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.InvokeAsync(QueueHoverResources);
+            return;
+        }
+        if (_hoverPending || _closing) return;
+        _hoverPending = true;
+        _ = Dispatcher.InvokeAsync(() =>
+        {
+            _hoverPending = false;
+            if (!_closing) UpdateHoverResources(SystemParameters.HighContrast);
+        }, DispatcherPriority.DataBind);
+    }
+
+    private void UpdateHoverResources(bool contrastTheme)
+    {
+        // The Fluent template still owns normal, pressed, disabled and focus
+        // states. Only the pointer-over brushes of this window are remapped.
+        var next = contrastTheme ? default : (
+            GetValue(HoverFill) as Brush,
+            GetValue(HoverText) as Brush,
+            GetValue(HoverBorder) as Brush);
+        if (_appliedHover == next) return;
+        _appliedHover = next;
+        var resources = new ResourceDictionary();
+        if (next.Item1 is not null && next.Item2 is not null && next.Item3 is not null)
+        {
+            resources["ButtonBackgroundPointerOver"] = next.Item1;
+            resources["ButtonForegroundPointerOver"] = next.Item2;
+            resources["ButtonBorderBrushPointerOver"] = next.Item3;
+        }
+        var merged = Resources.MergedDictionaries;
+        int index = merged.IndexOf(_hoverOverrides);
+        _hoverOverrides = resources;
+        if (index < 0) merged.Add(resources);
+        else merged[index] = resources;
+    }
 
     internal MainWindow(IPanelAdapter adapter, bool preview, string? preference, ThemeChoice initial)
     {
@@ -27,7 +84,7 @@ public partial class MainWindow : Window
         _preference = preference;
         InitializeComponent();
         Icon = new System.Windows.Media.Imaging.BitmapImage(
-            new Uri("pack://application:,,,/silicon-handoff.ico"));
+            new Uri("pack://application:,,,/SiliconHandoff.Control;component/silicon-handoff.ico"));
         if (preview)
         {
             Title += " | WPF preview";
@@ -36,7 +93,12 @@ public partial class MainWindow : Window
         _poll = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background,
             async (_, _) => await RefreshAsync(), Dispatcher);
         _poll.Stop();
+        SetResourceReference(HoverFill, "AccentButtonBackgroundPointerOver");
+        SetResourceReference(HoverText, "AccentButtonForegroundPointerOver");
+        SetResourceReference(HoverBorder, "AccentButtonBorderBrushPointerOver");
+        SystemParameters.StaticPropertyChanged += ContrastChanged;
         ThemePicker.SelectedIndex = (int)initial;
+        QueueHoverResources();
         UpdateControls();
         Loaded += async (_, _) =>
         {
@@ -52,6 +114,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _closing = true;
+            SystemParameters.StaticPropertyChanged -= ContrastChanged;
             _poll.Stop();
             if (_adapter is IDisposable disposable) disposable.Dispose();
         };
@@ -232,8 +295,18 @@ public partial class MainWindow : Window
                 (choice == ThemeChoice.Dark && brush.Color.R >= 100 ||
                  choice == ThemeChoice.Light && brush.Color.R <= 155))
                 throw new InvalidOperationException("The Fluent resource did not follow the selected theme.");
-            if (TryFindResource("AccentButtonStyle") is not Style style || OpenButton.Style != style)
-                throw new InvalidOperationException("The Open button did not receive the first-party Fluent accent template.");
+            if (TryFindResource("AccentButtonStyle") is not Style accentStyle || OpenButton.Style == accentStyle ||
+                OpenButton.Template != StartButton.Template)
+                throw new InvalidOperationException("All action buttons must use the standard Fluent template.");
+            if (!SystemParameters.HighContrast &&
+                (!ReferenceEquals(TryFindResource("ButtonBackgroundPointerOver"), TryFindResource("AccentButtonBackgroundPointerOver")) ||
+                 !ReferenceEquals(TryFindResource("ButtonForegroundPointerOver"), TryFindResource("AccentButtonForegroundPointerOver")) ||
+                 _hoverOverrides.Count != 3))
+                throw new InvalidOperationException("Hover colours did not follow the current Fluent accent.");
+            UpdateHoverResources(contrastTheme: true);
+            if (_hoverOverrides.Count != 0)
+                throw new InvalidOperationException("Custom hover must not override Windows contrast themes.");
+            UpdateHoverResources(SystemParameters.HighContrast);
         }
         if (adapter.Actions != initialActions) throw new InvalidOperationException("Theme switching called a service action.");
         if (IdleSettings.Parse(true, "59", "15", _ownerPid) is not null ||

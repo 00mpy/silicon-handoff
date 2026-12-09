@@ -19,7 +19,10 @@ dotnet .\ui\ControlPanel\bin\Release\net10.0-windows\SiliconHandoff.Control.dll 
 ```
 
 WPF supplies the Windows Fluent button templates, accent, focus, caption and
-theme resources. The panel switches the application theme once, never recolours
+theme resources. Action buttons are neutral at rest and use the live Windows
+accent under the pointer. Pressed, disabled, and keyboard-focus states remain
+under the Fluent template, and Windows contrast themes use their own colours.
+The panel switches the application theme once, never recolours
 each control individually. Contrast theme behavior remains under WPF and Windows
 control. The `ThemeMode` API is still marked experimental, so it is limited
 to one small handler.
