@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<title>Warm local model benchmarks | Silicon Handoff</title>
+<meta name="description" content="Compare the Silicon Handoff Windows benchmark plan and verified results for Bonsai and Qwen on Intel Arc B390, with an independently reported Linux reference.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/benchmarks.html">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/benchmarks.css">
+<meta property="og:site_name" content="Silicon Handoff">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Warm local model benchmarks | Silicon Handoff">
+<meta property="og:description" content="Compare Bonsai and Qwen benchmark configurations, review workflow timings, and a separately reported Linux reference.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/benchmarks.html">
+<meta property="og:image" content="https://00mpy.github.io/silicon-handoff/assets/silicon-handoff-share.svg">
+<meta property="og:image:alt" content="Silicon Handoff, local AI code review on Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://00mpy.github.io/silicon-handoff/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://00mpy.github.io/silicon-handoff/learn.html"},{"@type":"ListItem","position":3,"name":"Warm local model benchmarks","item":"https://00mpy.github.io/silicon-handoff/benchmarks.html"}]},{"@type":"TechArticle","headline":"Warm local model benchmarks","description":"Compare the Silicon Handoff Windows benchmark plan and verified results for Bonsai and Qwen on Intel Arc B390, with an independently reported Linux reference.","url":"https://00mpy.github.io/silicon-handoff/benchmarks.html","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}]}</script>
+<script src="assets/benchmarks.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="learn.html">Documentation</a></li><li aria-current="page">Warm local model benchmarks</li></ol></nav>
+<main id="main">
+  <section class="hero-doc"><div class="container">
+    <p class="eyebrow">Local performance notes</p>
+    <h1>Warm local model benchmarks</h1>
+    <p class="lead">Measured Windows results for seven local model files. Raw token throughput and end-to-end synthetic code reviews are recorded separately.</p>
+    <nav class="bench-jumps" aria-label="Benchmark report sections"><a href="#local">Windows results</a><a href="#models">Model lineup</a><a href="#reference">Independent reference</a><a href="#method">Method and limits</a></nav>
+  </div></section>
+
+  <section class="band" id="local" aria-labelledby="local-title"><div class="container">
+    <div class="intro"><p class="eyebrow">Local snapshot / Windows SYCL</p><h2 id="local-title">Silicon Handoff measurements</h2><p>The <a href="hardware.html">reference Windows laptop</a> uses an Intel Core Ultra X9 388H, an integrated Arc B390 and shared system memory. This dated snapshot contains 182 of 810 planned trials: 84 raw-generation trials and 98 review trials. All recorded trials so far use the CPU/Arc split; the review trials used NPU ranking. Arc-only generation and MTP drafting-on trials have no records in this snapshot.</p></div>
+    <div class="bench-panel">
+      <p id="bench-source" class="bench-state" role="status">Snapshot: 10 December 2026, 00:42 UTC. This is a partial release, not a live view.</p>
+      <p class="actions"><a href="benchmark-comparison.html">Open the interactive throughput charts</a><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/warm-benchmark-results.md">Read the full results table on GitHub</a></p>
+      <p id="bench-snapshot-date" class="bench-muted" hidden></p>
+      <p id="bench-coverage" class="bench-muted" hidden></p>
+      <div class="bench-filters" id="bench-filters" hidden>
+        <label for="bench-model">Model<select id="bench-model"><option value="">All models</option></select></label>
+        <label for="bench-engine">Configuration<select id="bench-engine"><option value="">All configurations</option></select></label>
+        <label for="bench-scenario">Scenario<select id="bench-scenario"><option value="">All scenarios</option></select></label>
+        <label for="bench-state">Status<select id="bench-state"><option value="">All statuses</option></select></label>
+      </div>
+      <p id="bench-count" class="bench-muted" role="status" hidden></p>
+      <div id="bench-runs" class="bench-results"></div>
+      <p><a href="assets/benchmark-results.json" download>Download the public snapshot JSON</a></p>
+      <noscript><p class="bench-muted">Enable JavaScript for filters. The model lineup, independent reference and method below are still readable.</p></noscript>
+    </div>
+  </div></section>
+
+  <section class="band" id="models" aria-labelledby="models-title"><div class="container">
+    <div class="intro"><p class="eyebrow">Scope / scheduled</p><h2 id="models-title">Seven test files, two extra MTP comparisons</h2><p>These are scheduled candidates, not results or a guarantee that every backend can run every file. MTP means multi-token prediction: a draft mechanism that the main model verifies.</p></div>
+    <div class="route">
+      <article><h3>Bonsai 2.5 27B PTQ1_0</h3><ul><li>Plain file</li><li>Official MTP file</li></ul><p>The official MTP file is tested with the draft path both enabled and disabled, where supported.</p></article>
+      <article><h3>Bonsai 2.5 27B Q2_0</h3><ul><li>Plain file</li><li>Official MTP file</li></ul><p>The same two draft settings separate the effect of enabling MTP from changing files.</p></article>
+      <article><h3>Qwen3.8 27B UD-IQ2</h3><ul><li>UD-IQ2_S</li><li>UD-IQ2_XS</li><li>UD-IQ2_XXS</li></ul><p>These low-bit variants are not the Q4_K_M model in the independent reference.</p></article>
+    </div>
+    <p class="bench-after">The fixed 4K-context, eight-thread raw matrix schedules up to <strong>324 requests</strong>: nine model/file/speculation arms × two generation routes × six prompts × three repeats. Unsupported combinations are recorded, not counted as measured.</p>
+  </div></section>
+
+  <section class="band evidence" id="reference" aria-labelledby="reference-title"><div class="container">
+    <div class="intro"><p class="eyebrow">Independent reference / not local results</p><h2 id="reference-title">What Grigio measured</h2><p><a href="https://grigio.org/openset-llm-bonsai-2-27b-benchmark-on-intel-arc-b390/">Luigi’s openset-llm benchmark</a> used Linux on a Core Ultra X7 358H system with an Arc B390. The author used six short prompts, greedy generation, a 128-token generation target and 4K context. The cited figures are medians across the author's workload, not three matched repeats.</p></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Independent Grigio results, horizontally scrollable if needed">
+      <table class="bench-reference"><caption>Selected source results, not Windows measurements (tokens per second)</caption>
+        <thead><tr><th scope="col">Model and source configuration</th><th scope="col">Prompt</th><th scope="col">Decode</th><th scope="col">Drafts accepted</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Bonsai 2 PTQ1_0, Linux CPU, plain, 16 threads</th><td>34.9</td><td>11.56</td><td>Not applicable</td></tr>
+          <tr><th scope="row">Bonsai 2 PTQ1_0, Linux CPU, grafted MTP, 16 threads</th><td>31.7</td><td>17.35</td><td>76%</td></tr>
+          <tr><th scope="row">Qwen3.8 27B Q4_K_M, Linux Vulkan, speculation off</th><td>40.2</td><td>6.35</td><td>Not applicable</td></tr>
+          <tr><th scope="row">Qwen3.8 27B Q4_K_M, Linux Vulkan, speculation on</th><td>41.9</td><td>14.31</td><td>82%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-after">Both machines have an Arc B390. These are independently recorded results, not matched test runs. The Windows suite uses Bonsai <strong>2.5</strong> with official MTP variants, Qwen <strong>UD-IQ2</strong>, and a Windows SYCL stack. CPU, model files, operating system, runtime and offload differ. The reference figures are listed separately from the Windows measurements.</p>
+  </div></section>
+
+  <section class="band" id="method" aria-labelledby="method-title"><div class="container doc-body">
+    <p class="eyebrow">How to read this report</p><h2 id="method-title">Same question, fresh context</h2>
+    <dl>
+      <dt>Raw model run</dt><dd>Warm the specific model and engine, then start each counted prompt with a fresh KV cache. Hold the prompt, context cap, generation cap and sampling controls fixed. Verify the selected Arc GPU or explicit CPU/Arc split rather than assuming a flag proves where inference ran. Raw requests do not use NPU retrieval or the knowledge graph.</dd>
+      <dt>Review cases</dt><dd>The runner creates a small synthetic Git repository with a known logic error. It tests committed source, working-tree changes and stale graph references. Review scoring checks the described behaviour and source and test citations. Raw-generation answer scores are shown for the three reference cases with automated checks.</dd>
+      <dt>Review handoff</dt><dd>Run CPU + Arc GPU + NPU first, then Arc GPU + NPU, then Arc GPU alone. Test graph off and on within each stage on the same source snapshot. CPU-only generation is outside the active plan. Report the requested and actual generation and ranking devices separately. Record fallbacks and graph resolution, and check citations and answers against source and tests. A fallback is not a verified NPU result.</dd>
+      <dt>Metrics</dt><dd>Whole-job time, time to first generated token, prompt evaluation rate, output rate and quality answer different questions. Use medians only over valid timing samples, report coverage and keep whole-job time distinct from generation speed. A blank metric is not zero.</dd>
+      <dt>Statuses</dt><dd><strong>Scheduled</strong> means planned, not measured. <strong>Unsupported</strong> means the specified route could not be verified or is not provided by that stack. <strong>Partial</strong> means some repeats were usable. <strong>Measured</strong> means a reviewed aggregate is available, not that every answer passed. Failed or invalid inputs are not substituted with zeroes.</dd>
+    </dl>
+    <p>Larger context and thread sweeps are separate from the fixed matrix. Cold start, concurrent models, fresh-versus-cached embedding experiments and the reference author’s other quantizations are not folded into these aggregates.</p>
+    <h3>Run a batch and export a report</h3><p>From a Windows checkout, run <code>.\scripts\Start-WarmBenchmarks.ps1</code>. Select one model or All models, preview the plan, then choose Run. The default batch records up to ten trials total and resumes from the same checkpoint on the next run.</p><p><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/warm-benchmarks.md">Full reproduction commands, prerequisites and reporting rules</a>.</p>
+  </div></section>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>
+</body>
+</html>

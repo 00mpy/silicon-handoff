@@ -1,0 +1,23 @@
+.bench-jumps{display:flex;flex-wrap:wrap;gap:.65rem 1.15rem;margin-top:1.25rem}
+.bench-panel{background:var(--panel);border:1px solid var(--line);border-radius:.68rem;padding:clamp(1rem,3vw,1.55rem)}
+.bench-panel>p+p,.bench-panel>noscript{margin-top:.55rem}
+.bench-muted,.bench-after,.run-card .bench-run-detail{color:var(--muted)}
+.bench-after{margin-top:1.1rem}
+.bench-filters[hidden],.bench-panel [hidden]{display:none}
+.bench-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.85rem;margin:1.2rem 0 .65rem}
+.bench-filters label{display:grid;gap:.22rem;font-weight:650;min-width:0}
+.bench-filters select{min-height:2.75rem;max-width:100%;width:100%;color:var(--paper);background:var(--bg);border:1px solid var(--line);border-radius:.35rem;font:inherit;padding:.34rem .45rem}
+.bench-filters select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.bench-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.8rem;margin:.65rem 0 1.05rem}
+.bench-results:empty{margin:0}
+.run-card{min-width:0;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:.45rem;padding:.95rem}
+.run-card h3,.run-card p{margin-bottom:.35rem}
+.run-card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.35rem .85rem;margin:.7rem 0 .25rem}
+.run-card dd{margin:0;color:var(--accent);font-weight:650}
+.run-card dt,.run-card .bench-run-detail{font-size:.89rem}
+.run-card dt{font-weight:650}
+.run-state{display:inline-block;padding:.1rem .48rem;border:1px solid var(--line);border-radius:.4rem;font-size:.85rem;color:var(--muted)}
+.run-state[data-state="measured"]{color:var(--map-selected)}
+.run-state[data-state="unsupported"]{color:var(--gold)}
+.bench-reference{min-width:36rem;text-align:left}
+.bench-reference th[scope="row"]{color:var(--paper);font-weight:630}

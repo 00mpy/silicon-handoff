@@ -1,5 +1,6 @@
 https://00mpy.github.io/silicon-handoff/
 https://00mpy.github.io/silicon-handoff/activity.html
+https://00mpy.github.io/silicon-handoff/benchmarks.html
 https://00mpy.github.io/silicon-handoff/code-graph.html
 https://00mpy.github.io/silicon-handoff/hardware.html
 https://00mpy.github.io/silicon-handoff/learn.html

@@ -62,3 +62,9 @@ On the reference setup the same BGE export built a warm 128-snippet index in **4
 - [Project site source](docs/) and [hosting notes](guides/site-maintenance.md).
 
 The MIT license here covers this project's original setup and bridge code. It does not relicense the independently downloaded tools, drivers or weights.
+
+## Warm-model benchmarks
+
+- [Published results and interactive charts](https://00mpy.github.io/silicon-handoff/benchmarks.html)
+- [Test methodology and reproduction commands](guides/warm-benchmarks.md)
+- [Dated results table](guides/warm-benchmark-results.md)
