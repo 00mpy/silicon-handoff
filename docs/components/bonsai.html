@@ -21,7 +21,7 @@
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
+<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../benchmarks.html">Benchmarks</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="../index.html">Home</a></li><li><a href="../learn.html">Documentation</a></li><li aria-current="page">Bonsai 2.5 on Intel Arc</li></ol></nav>
 <main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Local generation</p><h1>Bonsai 2.5 on Intel Arc</h1><p class="lead">Understand how the Arc/SYCL llama.cpp engine runs Prism ML's Ternary Bonsai model on native Windows.</p></div></section>
 <div class="container band component-with-map">
@@ -84,6 +84,7 @@
 <h2>What the reference setup does and does not establish</h2>
 <p>The <a href="../hardware.html">Windows reference setup</a> targets Intel Arc B390 with shared system memory. Room is needed for weights, context and runtime buffers as well as Windows and other applications. A CPU-only path exists for explicit tests or use, with a smaller context and its own memory check; it is not the default accelerated path. The design keeps one large model active at a time.</p>
 <p>The <a href="npu.html">Intel NPU</a> can help a review by ranking candidate snippets with a different, small model. It does not run Bonsai. This recipe does not claim portability to WSL2, other accelerators, or shared CPU/GPU/NPU generation. Treat a completed review as evidence to inspect, not proof that the model found every issue.</p><nav class="related" aria-label="Related guides"><a href="../workflow.html">Back to the workflow map</a> · <a href="../learn.html">All components</a></nav></article></div>
+<section class="container band" aria-label="Benchmark reference"><p>See which Bonsai files and drafting settings have been measured so far. <a href="../benchmarks.html">Warm-model benchmarks</a>.</p></section>
 </main>
 <footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="../learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>
 </body></html>

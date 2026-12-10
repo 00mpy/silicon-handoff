@@ -22,13 +22,14 @@
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="benchmarks.html" aria-current="page">Benchmarks</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="learn.html">Documentation</a></li><li aria-current="page">Warm local model benchmarks</li></ol></nav>
 <main id="main">
   <section class="hero-doc"><div class="container">
     <p class="eyebrow">Local performance notes</p>
     <h1>Warm local model benchmarks</h1>
     <p class="lead">Measured Windows results for seven local model files. Raw token throughput and end-to-end synthetic code reviews are recorded separately.</p>
+    <nav class="bench-jumps bench-primary" aria-label="Benchmark pages"><a href="benchmark-comparison.html">Interactive charts</a><a href="benchmark-results.html">Full results table</a><a href="benchmark-method.html">Test method</a><a href="benchmark-scripts.html">Source scripts</a></nav>
     <nav class="bench-jumps" aria-label="Benchmark report sections"><a href="#local">Windows results</a><a href="#models">Model lineup</a><a href="#reference">Independent reference</a><a href="#method">Method and limits</a></nav>
   </div></section>
 
@@ -36,7 +37,6 @@
     <div class="intro"><p class="eyebrow">Local snapshot / Windows SYCL</p><h2 id="local-title">Silicon Handoff measurements</h2><p>The <a href="hardware.html">reference Windows laptop</a> uses an Intel Core Ultra X9 388H, an integrated Arc B390 and shared system memory. This dated snapshot contains 182 of 810 planned trials: 84 raw-generation trials and 98 review trials. All recorded trials so far use the CPU/Arc split; the review trials used NPU ranking. Arc-only generation and MTP drafting-on trials have no records in this snapshot.</p></div>
     <div class="bench-panel">
       <p id="bench-source" class="bench-state" role="status">Snapshot: 10 December 2026, 00:42 UTC. This is a partial release, not a live view.</p>
-      <p class="actions"><a href="benchmark-comparison.html">Open the interactive throughput charts</a><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/warm-benchmark-results.md">Read the full results table on GitHub</a></p>
       <p id="bench-snapshot-date" class="bench-muted" hidden></p>
       <p id="bench-coverage" class="bench-muted" hidden></p>
       <div class="bench-filters" id="bench-filters" hidden>
@@ -48,7 +48,7 @@
       <p id="bench-count" class="bench-muted" role="status" hidden></p>
       <div id="bench-runs" class="bench-results"></div>
       <p><a href="assets/benchmark-results.json" download>Download the public snapshot JSON</a></p>
-      <noscript><p class="bench-muted">Enable JavaScript for filters. The model lineup, independent reference and method below are still readable.</p></noscript>
+      <noscript><p class="bench-muted">The filters need JavaScript. <a href="benchmark-results.html">Open the full results table without JavaScript</a>.</p></noscript>
     </div>
   </div></section>
 
@@ -88,7 +88,7 @@
       <dt>Statuses</dt><dd><strong>Scheduled</strong> means planned, not measured. <strong>Unsupported</strong> means the specified route could not be verified or is not provided by that stack. <strong>Partial</strong> means some repeats were usable. <strong>Measured</strong> means a reviewed aggregate is available, not that every answer passed. Failed or invalid inputs are not substituted with zeroes.</dd>
     </dl>
     <p>Larger context and thread sweeps are separate from the fixed matrix. Cold start, concurrent models, fresh-versus-cached embedding experiments and the reference author’s other quantizations are not folded into these aggregates.</p>
-    <h3>Run a batch and export a report</h3><p>From a Windows checkout, run <code>.\scripts\Start-WarmBenchmarks.ps1</code>. Select one model or All models, preview the plan, then choose Run. The default batch records up to ten trials total and resumes from the same checkpoint on the next run.</p><p><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/warm-benchmarks.md">Full reproduction commands, prerequisites and reporting rules</a>.</p>
+    <h3>Run a batch and export a report</h3><p>From a Windows checkout, run <code>.\scripts\Start-WarmBenchmarks.ps1</code>. Select one model or All models, preview the plan, then choose Run. The default batch records up to ten trials total and resumes from the same checkpoint on the next run.</p><p><a href="benchmark-method.html">Full reproduction commands, prerequisites and reporting rules</a>.</p>
   </div></section>
 </main>
 <footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>

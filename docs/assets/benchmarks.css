@@ -21,3 +21,10 @@
 .run-state[data-state="unsupported"]{color:var(--gold)}
 .bench-reference{min-width:36rem;text-align:left}
 .bench-reference th[scope="row"]{color:var(--paper);font-weight:630}
+
+.bench-primary a{font-weight:700;border-color:var(--accent)}
+.bench-document pre{max-width:100%;overflow:auto;white-space:pre;padding:.85rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:.45rem}
+.bench-document code,.bench-source-list small{overflow-wrap:anywhere}
+.bench-source-list small{display:block}
+.bench-document .table-wrap{max-width:100%;border:1px solid var(--line);border-radius:.4rem}
+.bench-document .table-wrap th{min-width:6rem}

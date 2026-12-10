@@ -1,0 +1,1576 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<title>Warm benchmark results table | Silicon Handoff</title>
+<meta name="description" content="The full dated snapshot: case timings, observed settings and sample counts. No JavaScript is required.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/benchmark-results.html">
+<meta property="og:title" content="Warm benchmark results table | Silicon Handoff">
+<meta property="og:description" content="The full dated snapshot: case timings, observed settings and sample counts. No JavaScript is required.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/benchmark-results.html">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/benchmarks.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="benchmarks.html" aria-current="true">Benchmarks</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li aria-current="page">Warm benchmark results table</li></ol></nav>
+<main id="main">
+<section class="hero-doc"><div class="container"><p class="eyebrow">Silicon Handoff benchmarks</p><h1>Warm benchmark results table</h1><p class="lead">The full dated snapshot: case timings, observed settings and sample counts. No JavaScript is required.</p><nav class="bench-jumps" aria-label="Benchmark pages"><a href="benchmarks.html">Overview</a><a href="benchmark-comparison.html">Charts</a><a href="benchmark-results.html">Results table</a><a href="benchmark-method.html">Test method</a><a href="benchmark-scripts.html">Source scripts</a></nav></div></section>
+<section class="band"><div class="container bench-document"><p>Snapshot generated: 2026-12-10T00:42:42Z (not the trial date).
+Verified warmed samples: <strong>182</strong>. Failed: <strong>0</strong>. Unsupported: <strong>0</strong>. Invalid: <strong>0</strong>.
+Excluded: 0 malformed/non-result records, 0 outside the selected cohort, 0 copy duplicates, 0 simulated records.
+Conflicting trials: 0 (included in invalid, never in timings).
+Review results use an owned synthetic repository; 98 review samples are real warm measurements of that fixture, not client-work results.
+A blank timing means no valid evidence. Cohorts and scenarios are shown separately and not pooled.</p>
+<p>Plan: <strong>182 / 810</strong> have records, <strong>628</strong> are missing, and <strong>0</strong> were not planned. Recorded does not mean measured.</p>
+<p><a href="benchmark-comparison.html">Interactive chart</a> · <a href="benchmark-method.html">Test method and commands</a> · <a href="assets/benchmark-results.json">Aggregate JSON</a></p>
+<h2 id="coverage-by-model">Coverage by model</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Benchmark data table 1 (scroll horizontally if needed)"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">Recorded</th>
+<th style="text-align: right;">Measured</th>
+<th style="text-align: right;">Failed</th>
+<th style="text-align: right;">Unsupported</th>
+<th style="text-align: right;">Invalid</th>
+<th style="text-align: right;">Planned</th>
+<th style="text-align: right;">Missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bonsai-ptq1</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>bonsai-ptq1-mtp</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">154</td>
+</tr>
+<tr>
+<td>bonsai-q2</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>bonsai-q2-mtp</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">154</td>
+</tr>
+<tr>
+<td>qwen-iq2-s</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>qwen-iq2-xs</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td>qwen-iq2-xxs</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">64</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="cases">Cases</h2>
+<p>Requested route: generation / ranking / graph / MTP. Actual route reports observations, not guesses. Median times show min–max and valid sample size.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Benchmark data table 2 (scroll horizontally if needed)"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Cohort</th>
+<th>Model</th>
+<th>Suite / case</th>
+<th>Context / threads</th>
+<th>Requested route</th>
+<th>Observed route</th>
+<th>Warm</th>
+<th>Result</th>
+<th style="text-align: right;">Valid / target</th>
+<th style="text-align: right;">Total seconds</th>
+<th style="text-align: right;">First token seconds</th>
+<th style="text-align: right;">Prefill tok/s</th>
+<th style="text-align: right;">Decode tok/s</th>
+<th style="text-align: right;">Quality %</th>
+<th style="text-align: right;">Draft acceptance %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>reference/code-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">26.2 (n=2, 25.5–26.8)</td>
+<td style="text-align: right;">3.76 (n=2, 3.66–3.87)</td>
+<td style="text-align: right;">7.71 (n=2, 7.46–7.96)</td>
+<td style="text-align: right;">3.35 (n=2, 3.26–3.44)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>reference/code-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.87 (n=2, 5.7–6.04)</td>
+<td style="text-align: right;">3.18 (n=2, 3.09–3.28)</td>
+<td style="text-align: right;">7.54 (n=2, 7.32–7.75)</td>
+<td style="text-align: right;">3.36 (n=2, 3.27–3.45)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>reference/math-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">43.1 (n=2, 40.6–45.6)</td>
+<td style="text-align: right;">3.89 (n=2, 3.44–4.33)</td>
+<td style="text-align: right;">7 (n=2, 6.18–7.82)</td>
+<td style="text-align: right;">3.25 (n=2, 3.08–3.42)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>reference/short-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.42 (n=2, 5.33–5.5)</td>
+<td style="text-align: right;">3.33 (n=2, 3.29–3.37)</td>
+<td style="text-align: right;">7.62 (n=2, 7.46–7.77)</td>
+<td style="text-align: right;">3.36 (n=2, 3.28–3.43)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>reference/short-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">19.8 (n=2, 19.3–20.3)</td>
+<td style="text-align: right;">3.2 (n=2, 3.13–3.28)</td>
+<td style="text-align: right;">7.46 (n=2, 7.28–7.65)</td>
+<td style="text-align: right;">3.31 (n=2, 3.22–3.4)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>reference/short-3</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.31 (n=2, 4.97–5.64)</td>
+<td style="text-align: right;">3.49 (n=2, 3.23–3.75)</td>
+<td style="text-align: right;">7.16 (n=2, 6.59–7.73)</td>
+<td style="text-align: right;">3.31 (n=2, 3.18–3.44)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">48.7 (n=3, 46.9–53.1)</td>
+<td style="text-align: right;">12.4 (n=3, 12.3–17)</td>
+<td style="text-align: right;">50.4 (n=3, 37.2–51.6)</td>
+<td style="text-align: right;">3.26 (n=3, 3.26–3.41)</td>
+<td style="text-align: right;">0 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">42 (n=2, 40.4–43.5)</td>
+<td style="text-align: right;">17.9 (n=2, 16–19.9)</td>
+<td style="text-align: right;">39.6 (n=2, 35.2–44)</td>
+<td style="text-align: right;">3.21 (n=2, 3.16–3.26)</td>
+<td style="text-align: right;">66.7 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">48.7 (n=2, 44.5–52.8)</td>
+<td style="text-align: right;">14.4 (n=2, 12.4–16.5)</td>
+<td style="text-align: right;">45 (n=2, 38.5–51.5)</td>
+<td style="text-align: right;">3.32 (n=2, 3.24–3.39)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/stale/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">52.4 (n=2, 52–52.8)</td>
+<td style="text-align: right;">14.9 (n=2, 13.3–16.5)</td>
+<td style="text-align: right;">43.2 (n=2, 38.5–47.9)</td>
+<td style="text-align: right;">3.15 (n=2, 3.04–3.25)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">44.7 (n=3, 43.8–49.8)</td>
+<td style="text-align: right;">15.6 (n=3, 14.4–19.5)</td>
+<td style="text-align: right;">43.9 (n=3, 35.1–47.8)</td>
+<td style="text-align: right;">3.36 (n=3, 3.27–3.4)</td>
+<td style="text-align: right;">33.3 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>bonsai-q2</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">45.6 (n=2, 44.6–46.6)</td>
+<td style="text-align: right;">16.7 (n=2, 15.4–18)</td>
+<td style="text-align: right;">45.7 (n=2, 42.1–49.2)</td>
+<td style="text-align: right;">3.2 (n=2, 3.16–3.24)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>reference/code-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">27.5 (n=2, 26.4–28.6)</td>
+<td style="text-align: right;">4.35 (n=2, 4.14–4.56)</td>
+<td style="text-align: right;">6.65 (n=2, 6.33–6.96)</td>
+<td style="text-align: right;">3.12 (n=2, 2.99–3.24)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>reference/code-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.54 (n=2, 5.26–5.83)</td>
+<td style="text-align: right;">3.94 (n=2, 3.7–4.18)</td>
+<td style="text-align: right;">6.04 (n=2, 5.67–6.42)</td>
+<td style="text-align: right;">3.12 (n=2, 3.03–3.21)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>reference/math-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">45 (n=2, 43.1–46.9)</td>
+<td style="text-align: right;">4.34 (n=2, 3.95–4.73)</td>
+<td style="text-align: right;">6.27 (n=2, 5.76–6.78)</td>
+<td style="text-align: right;">3.13 (n=2, 3.01–3.24)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>reference/short-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">6.42 (n=2, 6.22–6.63)</td>
+<td style="text-align: right;">4.17 (n=2, 4.04–4.31)</td>
+<td style="text-align: right;">6 (n=2, 5.78–6.22)</td>
+<td style="text-align: right;">3.12 (n=2, 3.02–3.21)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>reference/short-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">21.6 (n=2, 20.8–22.4)</td>
+<td style="text-align: right;">3.88 (n=2, 3.73–4.03)</td>
+<td style="text-align: right;">6.1 (n=2, 5.86–6.35)</td>
+<td style="text-align: right;">3.11 (n=2, 3–3.23)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>reference/short-3</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.98 (n=2, 5.72–6.25)</td>
+<td style="text-align: right;">4.04 (n=2, 3.84–4.23)</td>
+<td style="text-align: right;">6.16 (n=2, 5.86–6.46)</td>
+<td style="text-align: right;">3.09 (n=2, 2.97–3.2)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">43.1 (n=3, 41.7–48.1)</td>
+<td style="text-align: right;">13.6 (n=3, 12.9–16.9)</td>
+<td style="text-align: right;">46.7 (n=3, 37.4–48.9)</td>
+<td style="text-align: right;">3.22 (n=3, 3.07–3.25)</td>
+<td style="text-align: right;">0 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">45.3 (n=2, 43.7–47)</td>
+<td style="text-align: right;">17.7 (n=2, 15.5–19.9)</td>
+<td style="text-align: right;">40.4 (n=2, 35.4–45.3)</td>
+<td style="text-align: right;">2.94 (n=2, 2.94–2.94)</td>
+<td style="text-align: right;">66.7 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">39.6 (n=2, 36.2–43)</td>
+<td style="text-align: right;">14.7 (n=2, 13–16.3)</td>
+<td style="text-align: right;">44 (n=2, 39–48.9)</td>
+<td style="text-align: right;">3.14 (n=2, 3.05–3.23)</td>
+<td style="text-align: right;">16.7 (n=2, 0–33.3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/stale/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">42.7 (n=2, 37.3–48.1)</td>
+<td style="text-align: right;">14.7 (n=2, 12.5–16.8)</td>
+<td style="text-align: right;">44.4 (n=2, 37.7–51)</td>
+<td style="text-align: right;">3.03 (n=2, 3.02–3.03)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">45.5 (n=3, 43.3–47)</td>
+<td style="text-align: right;">16.8 (n=3, 16.7–19.2)</td>
+<td style="text-align: right;">40.8 (n=3, 35.7–41.1)</td>
+<td style="text-align: right;">3.08 (n=3, 2.95–3.19)</td>
+<td style="text-align: right;">66.7 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>qwen-iq2-xxs</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">41.2 (n=2, 38.3–44)</td>
+<td style="text-align: right;">16.3 (n=2, 13.9–18.7)</td>
+<td style="text-align: right;">47.8 (n=2, 40.6–54.9)</td>
+<td style="text-align: right;">3 (n=2, 2.94–3.05)</td>
+<td style="text-align: right;">66.7 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>reference/code-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">23.3 (n=2, 23–23.5)</td>
+<td style="text-align: right;">4.65 (n=2, 4.6–4.7)</td>
+<td style="text-align: right;">6.18 (n=2, 6.09–6.27)</td>
+<td style="text-align: right;">4.03 (n=2, 3.99–4.07)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>reference/code-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">6.08 (n=2, 6.02–6.15)</td>
+<td style="text-align: right;">3.85 (n=2, 3.81–3.89)</td>
+<td style="text-align: right;">6.15 (n=2, 6.07–6.24)</td>
+<td style="text-align: right;">4.03 (n=2, 3.99–4.07)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>reference/math-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">37.7 (n=2, 37.5–38)</td>
+<td style="text-align: right;">4.53 (n=2, 4.26–4.8)</td>
+<td style="text-align: right;">5.94 (n=2, 5.56–6.31)</td>
+<td style="text-align: right;">3.83 (n=2, 3.83–3.83)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>reference/short-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.81 (n=2, 5.75–5.86)</td>
+<td style="text-align: right;">4.07 (n=2, 4.04–4.1)</td>
+<td style="text-align: right;">6.16 (n=2, 6.08–6.24)</td>
+<td style="text-align: right;">4.03 (n=2, 3.97–4.09)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>reference/short-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">18.5 (n=2, 18.3–18.7)</td>
+<td style="text-align: right;">3.86 (n=2, 3.79–3.92)</td>
+<td style="text-align: right;">6.14 (n=2, 6.01–6.27)</td>
+<td style="text-align: right;">4.03 (n=2, 3.98–4.07)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>reference/short-3</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.64 (n=2, 5.45–5.83)</td>
+<td style="text-align: right;">4.11 (n=2, 3.97–4.25)</td>
+<td style="text-align: right;">6.04 (n=2, 5.81–6.27)</td>
+<td style="text-align: right;">3.93 (n=2, 3.8–4.05)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">36.1 (n=3, 33.3–38.2)</td>
+<td style="text-align: right;">5.36 (n=3, 4.9–5.49)</td>
+<td style="text-align: right;">118 (n=3, 117–131)</td>
+<td style="text-align: right;">3.86 (n=3, 3.63–4.22)</td>
+<td style="text-align: right;">0 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">26.4 (n=2, 26–26.7)</td>
+<td style="text-align: right;">5.72 (n=2, 5.43–6.02)</td>
+<td style="text-align: right;">125 (n=2, 118–132)</td>
+<td style="text-align: right;">3.76 (n=2, 3.75–3.77)</td>
+<td style="text-align: right;">66.7 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">35.2 (n=2, 34.8–35.5)</td>
+<td style="text-align: right;">5.36 (n=2, 5.33–5.39)</td>
+<td style="text-align: right;">122 (n=2, 121–122)</td>
+<td style="text-align: right;">3.99 (n=2, 3.97–4.02)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/stale/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">37 (n=2, 35.4–38.6)</td>
+<td style="text-align: right;">5.48 (n=2, 5.18–5.79)</td>
+<td style="text-align: right;">119 (n=2, 112–125)</td>
+<td style="text-align: right;">3.78 (n=2, 3.63–3.93)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">30.9 (n=3, 30–32.3)</td>
+<td style="text-align: right;">5.6 (n=3, 5.3–5.8)</td>
+<td style="text-align: right;">126 (n=3, 120–132)</td>
+<td style="text-align: right;">3.99 (n=3, 3.75–4.05)</td>
+<td style="text-align: right;">33.3 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>bonsai-ptq1</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">31.3 (n=2, 30.4–32.3)</td>
+<td style="text-align: right;">5.99 (n=2, 5.68–6.31)</td>
+<td style="text-align: right;">129 (n=2, 121–137)</td>
+<td style="text-align: right;">3.72 (n=2, 3.71–3.72)</td>
+<td style="text-align: right;">33.3 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>reference/code-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">23.9 (n=2, 23.5–24.4)</td>
+<td style="text-align: right;">4.8 (n=2, 4.66–4.95)</td>
+<td style="text-align: right;">5.99 (n=2, 5.8–6.18)</td>
+<td style="text-align: right;">3.92 (n=2, 3.85–3.98)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>reference/code-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">6.27 (n=2, 6.14–6.4)</td>
+<td style="text-align: right;">3.99 (n=2, 3.89–4.08)</td>
+<td style="text-align: right;">5.95 (n=2, 5.8–6.1)</td>
+<td style="text-align: right;">3.94 (n=2, 3.89–4)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>reference/math-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">37.6 (n=2, 36.4–38.8)</td>
+<td style="text-align: right;">4.71 (n=2, 4.37–5.05)</td>
+<td style="text-align: right;">5.72 (n=2, 5.32–6.12)</td>
+<td style="text-align: right;">3.86 (n=2, 3.77–3.96)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>reference/short-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.97 (n=2, 5.93–6)</td>
+<td style="text-align: right;">4.17 (n=2, 4.15–4.2)</td>
+<td style="text-align: right;">5.98 (n=2, 5.9–6.07)</td>
+<td style="text-align: right;">3.91 (n=2, 3.89–3.92)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>reference/short-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">18 (n=2, 17.6–18.3)</td>
+<td style="text-align: right;">3.97 (n=2, 3.85–4.08)</td>
+<td style="text-align: right;">5.95 (n=2, 5.76–6.15)</td>
+<td style="text-align: right;">3.93 (n=2, 3.87–3.99)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>reference/short-3</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.8 (n=2, 5.64–5.95)</td>
+<td style="text-align: right;">4.23 (n=2, 4.14–4.33)</td>
+<td style="text-align: right;">5.86 (n=2, 5.72–5.99)</td>
+<td style="text-align: right;">3.84 (n=2, 3.69–4)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">36.3 (n=3, 35.1–38.4)</td>
+<td style="text-align: right;">6.61 (n=3, 5.65–6.76)</td>
+<td style="text-align: right;">96.6 (n=3, 92.8–114)</td>
+<td style="text-align: right;">3.84 (n=3, 3.77–3.91)</td>
+<td style="text-align: right;">0 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">29.1 (n=2, 26.1–32.1)</td>
+<td style="text-align: right;">6.29 (n=2, 5.94–6.65)</td>
+<td style="text-align: right;">114 (n=2, 107–120)</td>
+<td style="text-align: right;">3.68 (n=2, 3.51–3.85)</td>
+<td style="text-align: right;">66.7 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">36.5 (n=2, 35.9–37.1)</td>
+<td style="text-align: right;">6.06 (n=2, 5.72–6.41)</td>
+<td style="text-align: right;">107 (n=2, 101–113)</td>
+<td style="text-align: right;">3.9 (n=2, 3.86–3.95)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/stale/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">38 (n=2, 37.4–38.7)</td>
+<td style="text-align: right;">6.72 (n=2, 6.23–7.2)</td>
+<td style="text-align: right;">96.9 (n=2, 90–104)</td>
+<td style="text-align: right;">3.81 (n=2, 3.78–3.85)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">31.7 (n=3, 31.1–31.8)</td>
+<td style="text-align: right;">5.92 (n=3, 5.55–6)</td>
+<td style="text-align: right;">118 (n=3, 116–127)</td>
+<td style="text-align: right;">3.91 (n=3, 3.86–3.92)</td>
+<td style="text-align: right;">33.3 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>bonsai-ptq1-mtp</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">31.4 (n=2, 30.3–32.6)</td>
+<td style="text-align: right;">6.95 (n=2, 6.56–7.35)</td>
+<td style="text-align: right;">111 (n=2, 104–118)</td>
+<td style="text-align: right;">3.78 (n=2, 3.74–3.83)</td>
+<td style="text-align: right;">33.3 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>reference/code-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">26.3 (n=2, 25.6–27)</td>
+<td style="text-align: right;">3.83 (n=2, 3.73–3.93)</td>
+<td style="text-align: right;">7.55 (n=2, 7.35–7.76)</td>
+<td style="text-align: right;">3.34 (n=2, 3.25–3.43)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>reference/code-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.94 (n=2, 5.78–6.1)</td>
+<td style="text-align: right;">3.25 (n=2, 3.17–3.33)</td>
+<td style="text-align: right;">7.36 (n=2, 7.18–7.54)</td>
+<td style="text-align: right;">3.35 (n=2, 3.25–3.44)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>reference/math-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">42.2 (n=2, 40.6–43.8)</td>
+<td style="text-align: right;">3.75 (n=2, 3.5–3.99)</td>
+<td style="text-align: right;">7.2 (n=2, 6.72–7.67)</td>
+<td style="text-align: right;">3.31 (n=2, 3.19–3.42)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>reference/short-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.5 (n=2, 5.39–5.6)</td>
+<td style="text-align: right;">3.39 (n=2, 3.34–3.45)</td>
+<td style="text-align: right;">7.49 (n=2, 7.29–7.7)</td>
+<td style="text-align: right;">3.33 (n=2, 3.25–3.42)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>reference/short-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">19.7 (n=2, 19.2–20.3)</td>
+<td style="text-align: right;">3.23 (n=2, 3.13–3.33)</td>
+<td style="text-align: right;">7.38 (n=2, 7.15–7.6)</td>
+<td style="text-align: right;">3.33 (n=2, 3.24–3.43)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>reference/short-3</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.21 (n=2, 5.01–5.42)</td>
+<td style="text-align: right;">3.41 (n=2, 3.28–3.54)</td>
+<td style="text-align: right;">7.3 (n=2, 7.03–7.57)</td>
+<td style="text-align: right;">3.32 (n=2, 3.19–3.46)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">50.3 (n=3, 47.6–50.7)</td>
+<td style="text-align: right;">13.2 (n=3, 12.8–13.8)</td>
+<td style="text-align: right;">47.4 (n=3, 45.8–49.6)</td>
+<td style="text-align: right;">3.23 (n=3, 3.14–3.39)</td>
+<td style="text-align: right;">0 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">41.1 (n=2, 39.4–42.7)</td>
+<td style="text-align: right;">16.2 (n=2, 15.4–17)</td>
+<td style="text-align: right;">43.5 (n=2, 41.3–45.7)</td>
+<td style="text-align: right;">3.09 (n=2, 2.98–3.2)</td>
+<td style="text-align: right;">66.7 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">48.5 (n=2, 47.1–49.8)</td>
+<td style="text-align: right;">12.9 (n=2, 12.5–13.3)</td>
+<td style="text-align: right;">49.3 (n=2, 47.8–50.8)</td>
+<td style="text-align: right;">3.32 (n=2, 3.23–3.41)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/stale/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">50.3 (n=2, 49.8–50.9)</td>
+<td style="text-align: right;">13.3 (n=2, 13.2–13.4)</td>
+<td style="text-align: right;">47.7 (n=2, 47.3–48.2)</td>
+<td style="text-align: right;">3.19 (n=2, 3.15–3.22)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">44.3 (n=3, 43.9–46.5)</td>
+<td style="text-align: right;">15.2 (n=3, 14.5–15.8)</td>
+<td style="text-align: right;">44.9 (n=3, 43.4–47.4)</td>
+<td style="text-align: right;">3.37 (n=3, 3.23–3.41)</td>
+<td style="text-align: right;">33.3 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>bonsai-q2-mtp</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">44.2 (n=2, 43.4–44.9)</td>
+<td style="text-align: right;">15.2 (n=2, 14.8–15.6)</td>
+<td style="text-align: right;">50 (n=2, 48.5–51.6)</td>
+<td style="text-align: right;">3.19 (n=2, 3.15–3.22)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>reference/code-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">27.3 (n=2, 26.5–28.1)</td>
+<td style="text-align: right;">3.88 (n=2, 3.75–4.01)</td>
+<td style="text-align: right;">7.44 (n=2, 7.18–7.7)</td>
+<td style="text-align: right;">3.21 (n=2, 3.12–3.29)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>reference/code-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">6.39 (n=2, 6.17–6.6)</td>
+<td style="text-align: right;">3.56 (n=2, 3.43–3.69)</td>
+<td style="text-align: right;">6.71 (n=2, 6.44–6.99)</td>
+<td style="text-align: right;">3.19 (n=2, 3.09–3.28)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>reference/math-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">45.3 (n=2, 42.2–48.4)</td>
+<td style="text-align: right;">4.39 (n=2, 3.58–5.2)</td>
+<td style="text-align: right;">6.37 (n=2, 5.23–7.52)</td>
+<td style="text-align: right;">3.11 (n=2, 2.94–3.29)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>reference/short-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.84 (n=2, 5.62–6.07)</td>
+<td style="text-align: right;">3.64 (n=2, 3.48–3.8)</td>
+<td style="text-align: right;">6.94 (n=2, 6.59–7.29)</td>
+<td style="text-align: right;">3.18 (n=2, 3.09–3.27)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>reference/short-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">20.9 (n=2, 20.2–21.6)</td>
+<td style="text-align: right;">3.69 (n=2, 3.43–3.96)</td>
+<td style="text-align: right;">6.46 (n=2, 5.97–6.94)</td>
+<td style="text-align: right;">3.2 (n=2, 3.12–3.27)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>reference/short-3</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.86 (n=2, 5.43–6.29)</td>
+<td style="text-align: right;">3.94 (n=2, 3.57–4.3)</td>
+<td style="text-align: right;">6.39 (n=2, 5.8–6.97)</td>
+<td style="text-align: right;">3.12 (n=2, 3.01–3.23)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">52.7 (n=3, 47.9–57.2)</td>
+<td style="text-align: right;">13.9 (n=3, 12.8–19)</td>
+<td style="text-align: right;">45 (n=3, 33.4–49.6)</td>
+<td style="text-align: right;">3.11 (n=3, 3.05–3.24)</td>
+<td style="text-align: right;">0 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">56.4 (n=2, 53.8–59)</td>
+<td style="text-align: right;">18.9 (n=2, 15.9–21.9)</td>
+<td style="text-align: right;">38.1 (n=2, 32–44.2)</td>
+<td style="text-align: right;">3.06 (n=2, 3.03–3.1)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">51.9 (n=2, 48.8–55)</td>
+<td style="text-align: right;">15.4 (n=2, 12.6–18.3)</td>
+<td style="text-align: right;">42.6 (n=2, 34.8–50.4)</td>
+<td style="text-align: right;">3.19 (n=2, 3.1–3.28)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/stale/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">54.8 (n=2, 52.8–56.7)</td>
+<td style="text-align: right;">16.1 (n=2, 14.1–18.2)</td>
+<td style="text-align: right;">39.9 (n=2, 34.8–45)</td>
+<td style="text-align: right;">3.08 (n=2, 3.07–3.09)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">61.3 (n=3, 61.1–69.9)</td>
+<td style="text-align: right;">16.1 (n=3, 15.7–22.2)</td>
+<td style="text-align: right;">42.5 (n=3, 30.7–43.7)</td>
+<td style="text-align: right;">3.24 (n=3, 3.09–3.26)</td>
+<td style="text-align: right;">33.3 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>qwen-iq2-s</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">53.2 (n=2, 51.1–55.3)</td>
+<td style="text-align: right;">17.9 (n=2, 15.7–20.2)</td>
+<td style="text-align: right;">43 (n=2, 37.5–48.5)</td>
+<td style="text-align: right;">3.08 (n=2, 3.07–3.08)</td>
+<td style="text-align: right;">66.7 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>reference/code-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">29.1 (n=2, 28.4–29.8)</td>
+<td style="text-align: right;">4.21 (n=2, 4.15–4.26)</td>
+<td style="text-align: right;">6.86 (n=2, 6.75–6.96)</td>
+<td style="text-align: right;">3.02 (n=2, 2.93–3.11)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>reference/code-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">6.69 (n=2, 6.61–6.76)</td>
+<td style="text-align: right;">3.8 (n=2, 3.76–3.83)</td>
+<td style="text-align: right;">6.24 (n=2, 6.18–6.3)</td>
+<td style="text-align: right;">3.12 (n=2, 3.08–3.16)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>reference/math-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">45.7 (n=2, 44.6–46.7)</td>
+<td style="text-align: right;">4.36 (n=2, 4.01–4.72)</td>
+<td style="text-align: right;">6.22 (n=2, 5.76–6.67)</td>
+<td style="text-align: right;">3.08 (n=2, 3.02–3.13)</td>
+<td style="text-align: right;">0 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>reference/short-1</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">6.12 (n=2, 6.06–6.18)</td>
+<td style="text-align: right;">3.89 (n=2, 3.87–3.92)</td>
+<td style="text-align: right;">6.42 (n=2, 6.37–6.48)</td>
+<td style="text-align: right;">3.14 (n=2, 3.09–3.19)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>reference/short-2</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">18.8 (n=2, 18.5–19)</td>
+<td style="text-align: right;">3.81 (n=2, 3.77–3.84)</td>
+<td style="text-align: right;">6.21 (n=2, 6.16–6.26)</td>
+<td style="text-align: right;">3.14 (n=2, 3.1–3.19)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>reference/short-3</td>
+<td>4096/8</td>
+<td>mixed/—/—/off</td>
+<td>mixed/—/—/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">5.92 (n=2, 5.72–6.11)</td>
+<td style="text-align: right;">3.98 (n=2, 3.84–4.11)</td>
+<td style="text-align: right;">6.24 (n=2, 6.03–6.44)</td>
+<td style="text-align: right;">3.1 (n=2, 2.99–3.2)</td>
+<td style="text-align: right;">100 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">39.5 (n=3, 39–40.5)</td>
+<td style="text-align: right;">12.9 (n=3, 12.4–13.3)</td>
+<td style="text-align: right;">49.2 (n=3, 47.7–51.2)</td>
+<td style="text-align: right;">3.09 (n=3, 3.09–3.22)</td>
+<td style="text-align: right;">33.3 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>review/head</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">43.3 (n=2, 41.9–44.6)</td>
+<td style="text-align: right;">15.2 (n=2, 15.2–15.3)</td>
+<td style="text-align: right;">46.2 (n=2, 46–46.4)</td>
+<td style="text-align: right;">3.04 (n=2, 2.99–3.1)</td>
+<td style="text-align: right;">83.3 (n=2, 66.7–100)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">39.3 (n=2, 38.7–39.9)</td>
+<td style="text-align: right;">12.6 (n=2, 12.4–12.8)</td>
+<td style="text-align: right;">50.7 (n=2, 49.8–51.6)</td>
+<td style="text-align: right;">3.13 (n=2, 3.1–3.17)</td>
+<td style="text-align: right;">33.3 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>review/stale</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/stale/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">40.3 (n=2, 39.8–40.8)</td>
+<td style="text-align: right;">12.9 (n=2, 12.7–13.1)</td>
+<td style="text-align: right;">49.4 (n=2, 48.5–50.2)</td>
+<td style="text-align: right;">3.06 (n=2, 3.02–3.09)</td>
+<td style="text-align: right;">33.3 (n=2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/off/off</td>
+<td>mixed/npu/off/off</td>
+<td>yes</td>
+<td>measured</td>
+<td style="text-align: right;">3/3</td>
+<td style="text-align: right;">41.6 (n=3, 41–43)</td>
+<td style="text-align: right;">15.5 (n=3, 15.1–15.8)</td>
+<td style="text-align: right;">44.2 (n=3, 43.3–45.4)</td>
+<td style="text-align: right;">3.24 (n=3, 3.08–3.24)</td>
+<td style="text-align: right;">33.3 (n=3)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>qwen-iq2-xs</td>
+<td>review/working</td>
+<td>4096/8</td>
+<td>mixed/npu/on/off</td>
+<td>mixed/npu/used/off</td>
+<td>yes</td>
+<td>partial (incomplete-repetitions)</td>
+<td style="text-align: right;">2/3</td>
+<td style="text-align: right;">39.8 (n=2, 39–40.7)</td>
+<td style="text-align: right;">14.4 (n=2, 14–14.9)</td>
+<td style="text-align: right;">52.8 (n=2, 51.3–54.3)</td>
+<td style="text-align: right;">3.04 (n=2, 3.01–3.08)</td>
+<td style="text-align: right;">83.3 (n=2, 66.7–100)</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Counts and settings only; raw prompts, answers, machine paths, IDs and logs are omitted.</p></div></section>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff</span><span><a href="benchmarks.html">Benchmark overview</a> · <a href="#top">Back to top</a></span></div></footer>
+</body>
+</html>

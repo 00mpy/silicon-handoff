@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<title>Benchmark test method | Silicon Handoff</title>
+<meta name="description" content="The tests, hardware routes, warm-up rules and Windows commands used to reproduce this benchmark.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/benchmark-method.html">
+<meta property="og:title" content="Benchmark test method | Silicon Handoff">
+<meta property="og:description" content="The tests, hardware routes, warm-up rules and Windows commands used to reproduce this benchmark.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/benchmark-method.html">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/benchmarks.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="benchmarks.html" aria-current="true">Benchmarks</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li aria-current="page">Benchmark test method</li></ol></nav>
+<main id="main">
+<section class="hero-doc"><div class="container"><p class="eyebrow">Silicon Handoff benchmarks</p><h1>Benchmark test method</h1><p class="lead">The tests, hardware routes, warm-up rules and Windows commands used to reproduce this benchmark.</p><nav class="bench-jumps" aria-label="Benchmark pages"><a href="benchmarks.html">Overview</a><a href="benchmark-comparison.html">Charts</a><a href="benchmark-results.html">Results table</a><a href="benchmark-method.html">Test method</a><a href="benchmark-scripts.html">Source scripts</a></nav></div></section>
+<section class="band"><div class="container doc-body bench-document"><p>The <a href="benchmarks.html">published benchmark page</a> and <a href="benchmark-results.html">GitHub snapshot</a> show the current release. The benchmark page separates Silicon Handoff measurements from the independent <a href="https://grigio.org/openset-llm-bonsai-2-27b-benchmark-on-intel-arc-b390/">Grigio openset-llm report</a>. Do not combine them into a ranking. Grigio used Linux, an Intel Core Ultra X7 358H and Arc B390; its Bonsai 2 PTQ1_0 measurements are CPU runs with an optional grafted MTP head. The Qwen Q4_K_M results labelled Vulkan are a different model file, backend and offload path. Our reference laptop is an X9 388H with Arc B390 on Windows and the pinned SYCL engine. Our files are Bonsai 2.5 with the official MTP releases and Qwen3.8 UD-IQ2 quantizations. The shared GPU name does not control the other differences.</p>
+<h2 id="what-the-two-suites-measure">What the two suites measure</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Benchmark data table 1 (scroll horizontally if needed)"><table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Workloads</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference prompts</td>
+<td>Six published short QA, code and maths prompts; case IDs <code>short-1</code>, <code>short-2</code>, <code>short-3</code>, <code>code-1</code>, <code>code-2</code> and <code>math-1</code></td>
+<td>Prompt and decode tokens/s, time to first token, wall time and MTP acceptance where verified</td>
+</tr>
+<tr>
+<td>Review fixture</td>
+<td>A local synthetic Git repository with a planted logic error, measured on committed source, uncommitted changes and stale decision links</td>
+<td>End-to-end time, retrieval and model phases, observed hardware and graph use, and scoring against source/test citations and the expected behaviour</td>
+</tr>
+</tbody>
+</table></div>
+<p>The runner verifies the model and engine state, warms the loaded model before timing, and clears prompt state for counted requests. It enables MTP only on its selected file/setting and verifies actual draft counters. The NPU is used for review retrieval, not model generation. Timing evidence and answer scoring are separate. The snapshot scores the capital-city, arithmetic and list-of-planets cases. It records timing only for the other three reference cases.</p>
+<h2 id="model-lineup-and-routes">Model lineup and routes</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Benchmark data table 2 (scroll horizontally if needed)"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Files to compare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ternary Bonsai 2.5 27B PTQ1_0</td>
+<td>Plain and official MTP</td>
+</tr>
+<tr>
+<td>Ternary Bonsai 2.5 27B Q2_0</td>
+<td>Plain and official MTP</td>
+</tr>
+<tr>
+<td>Qwen3.8 27B UD-IQ2</td>
+<td>S, XS and XXS</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run each official MTP file with speculation on and off where supported. This gives nine model/file/speculation arms from seven files; speculation off on an MTP file is not a claim that it is binary-identical to the plain file. Use Arc GPU-only generation and an explicit CPU/Arc split. There is no CPU-only stage. Define an exact split, verify actual layer placement and record it; do not infer a valid split from a successful CLI exit or model availability. Mark an unavailable backend, incompatible format or not-verifiable placement as unsupported for that route. Do not silently retry on another device and count it as the requested arm.</p>
+<p>The fixed raw matrix targets 4,096 context tokens, eight threads, six short cases and three repeats per configuration/case, up to <strong>324 requests</strong> if all 18 generation configurations are supported. Match the reference’s published six-case JSONL input, greedy sampling and 128-token cap. Load exact prompt text locally from the published input and confirm each case against its expected digest; only identifiers and aggregate measurements belong in the public report. Never substitute a paraphrase in a measured reference run.</p>
+<h2 id="run-the-windows-benchmark-menu">Run the Windows benchmark menu</h2>
+<p>The menu asks which model to use, whether to preview or run, batch size (default ten), generation devices, test suites, and applicable NPU, knowledge graph and MTP options. <strong>Plan</strong> is the default and never loads a model. <strong>Run</strong> uses the terminal you launched it from, displays each durable checkpoint, and stops after the selected number of unfinished trials.</p>
+<pre><code class="language-powershell">.\scripts\Start-WarmBenchmarks.ps1
+</code></pre>
+<p>Choose <strong>8. All models</strong> to share one batch limit across the seven files. For example, a batch of ten saves at most ten new records in total. The scheduler starts with the least-complete eligible models at the earliest unfinished hardware stage, groups each model's work to reduce reloads, and advances to the next hardware stage only after the earlier one is covered by the selected batch or already complete. It runs one model at a time and reuses each model's existing checkpoint for the same settings. Missing or incompatible files are listed and skipped. Use <strong>Plan</strong> first (or pass <code>-Model all -Stage Plan</code>) to see the next slots without loading any models. Use the printed whole-batch pause marker to stop after the current trial.</p>
+<p>The seven direct entry points are under <a href="benchmark-scripts.html#per-model">scripts/bench-models</a>. Each runs just its own model through the same measurement engine. For example, this previews the Bonsai MTP file with both MTP settings, and then shows how to run a separate Arc-only reference batch:</p>
+<pre><code class="language-powershell">.\scripts\bench-models\Run-bonsai-ptq1-mtp.ps1 -ModelsRoot $models
+.\scripts\bench-models\Run-bonsai-ptq1.ps1 -Stage Run -BatchSize 10 -Devices arc -Suites reference -ModelsRoot $models -Engine $engine -ReferencePrompts $cases
+</code></pre>
+<p>Set <code>$models</code> to the folder containing the model files, <code>$engine</code> to the compatible Windows SYCL <code>llama-server.exe</code> and <code>$cases</code> to the verified JSONL input described below. Use PowerShell 7.2+ and CPython x64. Review runs with NPU selected also need a compatible Intel NPU driver, the optional OpenVINO embedding runtime and its BGE model directory. A raw reference run does not require OpenVINO. For repeated setups define the <code>SILICON_HANDOFF_BENCH_</code> environment variables for any of <code>PYTHON</code>, <code>MODELS_ROOT</code>, <code>ENGINE</code>, <code>ONEAPI_BIN</code>, <code>REFERENCE_PROMPTS</code>, <code>NPU_MODEL_DIR</code>, or <code>CHECKPOINT_ROOT</code>. Use a local, non-synced directory for checkpoints. The default stores them in the local application-data folder. Plan output prints the exact checkpoint and adjacent pause marker paths.</p>
+<p>Rerun the same model and measurement options to resume. You can change the batch size without changing the checkpoint. Create the printed <code>.pause</code> file to let the current trial finish and stop before another starts; remove it before resuming. A failed or unsupported attempt is recorded as such, not retried silently. Engine, file or fixture changes can invalidate a checkpoint; use a new path for genuinely different inputs. The older CPU-first combined checkpoint and report are historical. Do not point the revised runner at that checkpoint. Use separate checkpoint files and the GPU-first plan for the new comparison.</p>
+<h2 id="reproduce-a-local-subset">Reproduce a local subset</h2>
+<p>Run from the project checkout. Start with the plan, which does not load weights or start the model:</p>
+<pre><code class="language-powershell">$models = Read-Host 'Folder containing the downloaded GGUFs'
+python .\scripts\run_warm_benchmarks.py --stage plan --models-root $models --suites reference
+</code></pre>
+<p>Get the exact public cases once before timing. Use <code>--fetch</code> to write a new, private local JSONL file, or <code>--verify</code> to check a file already saved locally without networking:</p>
+<pre><code class="language-powershell">$cases = Read-Host 'Path for the local reference JSONL'
+python .\scripts\benchmark_reference.py --fetch $cases
+python .\scripts\benchmark_reference.py --verify $cases
+</code></pre>
+<p>For a bounded test, close other inference workloads normally and point the runner at the trusted Windows <code>llama-server.exe</code> and a private JSONL result path outside the checkout:</p>
+<pre><code class="language-powershell">$engine = Read-Host 'Full path to the installed compatible llama-server.exe'
+$results = Read-Host 'Private local path for benchmark results JSONL'
+python .\scripts\run_warm_benchmarks.py --stage run --models-root $models --engine $engine --reference-prompts $cases --suites reference --models bonsai-ptq1 --devices arc --max-new-configurations 1 --output $results
+</code></pre>
+<p>The example bounds the test to one model/backend configuration. Read the plan before widening the matrix. The raw MTP trial needs a server and model that actually support the draft path; tool help or a filename is not evidence that speculation ran. Keep results local until the allowlisted report aggregator and a privacy review have run.</p>
+<h2 id="raw-model-measurement">Raw model measurement</h2>
+<ol>
+<li>Verify the exact model file, quantization, engine revision, backend and device selection outside the timed request. Keep power mode, context size, thread settings, sampling controls, output cap, speculation setting and CPU/Arc split fixed within each comparison. Record the model and engine warm-up separately.</li>
+<li>Warm the loaded model and engine with a disposable request. For counted requests use fresh KV/prefix state so the repeated prompt is not a cache hit. Do not unload the model to clear the cache; if the runtime cannot demonstrate model warm and fresh KV together, report that combination as unverified rather than labelling a cold or cached result “warm”.</li>
+<li>Use each case and direction three times, alternate the order where practical, and avoid concurrent model jobs. Record actual emitted tokens, input token counts, and early stops. Keep longer context sweeps and alternate thread counts separate from the 4K/eight-thread fixed arm.</li>
+<li>Where a checked answer score is available, keep it separate from timing and retain the number of scored answers. A timing record does not prove an answer is correct. A missing raw-answer score is not a failed answer.</li>
+</ol>
+<p>Record time to first generated token (TTFT), prompt evaluation rate, output/decode rate and complete client wall time separately. Mark whether a runtime's first reported token includes reasoning rather than visible answer text. Evaluate quality separately. Medians and ranges use valid timing samples only; record their denominators, and do not convert missing timings to zero.</p>
+<h2 id="whole-review-handoff">Whole review handoff</h2>
+<p>Use the same approved, frozen, non-sensitive source snapshot, review task and quality checks. Run the hardware stages in order:</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Benchmark data table 3 (scroll horizontally if needed)"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Model generation</th>
+<th>Review retrieval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. CPU + Arc GPU + NPU</td>
+<td>Verified CPU/Arc layer split</td>
+<td>NPU ranking</td>
+</tr>
+<tr>
+<td>2. Arc GPU + NPU</td>
+<td>All model layers offloaded to Arc</td>
+<td>NPU ranking</td>
+</tr>
+<tr>
+<td>3. Arc GPU only</td>
+<td>All model layers offloaded to Arc</td>
+<td>Ordinary CPU-side search; no NPU ranking</td>
+</tr>
+</tbody>
+</table></div>
+<p>“GPU only” refers to model generation and no NPU use; Windows and the runner still need CPU time. Direct raw prompts have no ranking step. There is one mixed raw set and one Arc raw set; do not repeat Arc raw prompts just to label them NPU-on. The full default plan contains <strong>324 raw trials + 486 review trials = 810</strong>, before any extra context or thread sweeps. If a requested hardware route does not verify, it remains unsupported rather than silently falling back.</p>
+<p>The NPU ranks source evidence; it does not generate the answer. “Graph on” means the bridge checks the project's decision links and can use verified source/test excerpts. Record whether references actually resolved and informed retrieval. Record requested and observed ranking device, generation device, graph state and any fallback separately. An NPU attempt that falls back to CPU or a graph request that finds no usable references is not evidence for the treatment that was requested. The two toggles do not apply to direct raw inference.</p>
+<p>Measure from starting the handoff through receipt of the result, including snapshot and context work; keep model-only TTFT and token rates distinct. Review the response against concrete source and test locations, score correct and grounded findings, and count unsupported claims. If the ranking cache is deliberately warmed, use comparable cache states or record cold retrieval separately. Proof that ranking or the model ran does not prove review quality.</p>
+<h2 id="publish-aggregate-evidence-only">Publish aggregate evidence only</h2>
+<p>Build a candidate aggregate outside the checkout, then inspect it before updating the website's empty or older snapshot:</p>
+<pre><code class="language-powershell">$candidate = Read-Host 'New private path for the candidate aggregate JSON'
+$summary = Read-Host 'New private path for the readable Markdown summary'
+python .\scripts\build_warm_benchmark_report.py --input $results --output $candidate --markdown $summary --html (Join-Path (Split-Path -Parent $candidate) &quot;benchmark-comparison.html&quot;) --expected-repetitions 3
+</code></pre>
+<p>Open the generated benchmark-comparison.html in a browser to compare one test case at a time across models and settings. It runs offline and separates prompt processing from output generation, both in tokens/s. Select a row to see the actual route, sample counts and spread, end-to-end time, and any available quality or draft acceptance. The comparison does not pool different cases or configurations and does not update the website.</p>
+<p>Repeat <code>--input</code> to include separate ledgers for the same comparison. Keep the historical CPU-first ledger out of a current GPU-first report. Supply one or more exported plans with <code>--plan</code> to show how many intended trials have no results yet. Each row groups repeats for one suite, model, case and configuration. The exporter keeps incompatible measurement cohorts separate, does not double-count copied results, and flags conflicting evidence. Optional minimum/maximum values and valid sample counts describe only validated measurements; missing or failed cases do not become zeroes.</p>
+<ul>
+<li><strong>Scheduled</strong> means in scope but not yet measured. <strong>Unsupported</strong> means the requested path is unavailable or cannot be verified. A failure is not a measured speed or quality result. <strong>Measured</strong> means an audited aggregate with valid samples, not necessarily passing answers or complete coverage.</li>
+<li>The website reads a small, versioned JSON snapshot. Publish the same checked snapshot as JSON, the Markdown results table and the interactive HTML report. Keep them to public model/configuration labels, fixed reason codes, sample counts, and checked timing or quality aggregates. Preserve the paired scenario, requested and observed settings, and whether the run was comparable. Keep unsupported and unverified measurements separate, not zero-valued.</li>
+<li>Do not publish the full reference prompt set, model output, review packets, logs, local paths, repository data, local machine identifiers or credentials. Independently review the approved aggregate before replacing the <a href="assets/benchmark-results.json">public snapshot</a>. An empty local snapshot is a valid report state.</li>
+</ul>
+<p>After a publication audit approves a new snapshot, update the public JSON, chart, and Markdown results together. Run <code>.\scripts\Build-BenchmarkWebsite.ps1</code> from the checkout to regenerate the on-site method, results table and source catalog. Check the displayed snapshot date and coverage on the overview against the exported JSON before publishing the site.</p>
+<p>Cold startup, other model versions or quantizations, simultaneous large models, unverified devices, and private or different review inputs are outside the fixed comparison. No direct Windows-versus-Linux winner follows from the external reference.</p></div></section>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff</span><span><a href="benchmarks.html">Benchmark overview</a> · <a href="#top">Back to top</a></span></div></footer>
+</body>
+</html>

@@ -21,7 +21,7 @@
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
+<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../benchmarks.html">Benchmarks</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="../index.html">Home</a></li><li><a href="../learn.html">Documentation</a></li><li aria-current="page">Intel NPU semantic search</li></ol></nav>
 <main id="main"><section class="hero-doc"><div class="container"><p class="eyebrow">Optional local preparation</p><h1>Intel NPU semantic search</h1><p class="lead">Learn what the optional OpenVINO BGE embedder does on Intel NPU and when CPU search can finish sooner.</p></div></section>
 <div class="container band component-with-map">
@@ -83,6 +83,7 @@
 <p>On the <a href="../hardware.html">reference Windows workstation</a>, with GPU generation off, the same BGE export took 0.43 seconds on CPU and 3.52 on NPU for a cold compile and first embedding. A warm 128-snippet index build took 4.29 seconds on CPU and 0.60 on NPU. These are one-machine means from three repeats, not review speed or a guarantee that the NPU is always faster. Compare cold start, warm indexing and end-to-end job time separately.</p>
 <h2>Implementation and upstream</h2>
 <p>Silicon Handoff supplies the ranking wrapper. It uses <a href="https://github.com/openvinotoolkit/openvino">OpenVINO</a>, the <a href="https://huggingface.co/OpenVINO/bge-base-en-v1.5-int8-ov">OpenVINO INT8 export of BAAI's BGE-base-en-v1.5</a>, and the <a href="https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html">Intel Windows NPU driver</a>. The comparison script runs separately from production routing so a synthetic benchmark does not update decisions on real reviews.</p><nav class="related" aria-label="Related guides"><a href="../workflow.html">Back to the workflow map</a> · <a href="../learn.html">All components</a></nav></article></div>
+<section class="container band" aria-label="Benchmark reference"><p>The synthetic review tests report the observed ranking device separately from model generation. <a href="../benchmark-method.html">Benchmark test method</a>.</p></section>
 </main>
 <footer class="site-footer"><div class="container"><span>Silicon Handoff · Independent Windows setup project</span><span><a href="../learn.html">Project documentation</a> · <a href="#top">Back to top</a></span></div></footer>
 </body></html>

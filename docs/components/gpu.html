@@ -21,7 +21,7 @@
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
+<header class="site-header"><div class="container mast"><a class="brand" href="../index.html"><img src="../assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="../index.html">Home</a><a href="../learn.html" aria-current="location">Documentation</a><a href="../workflow.html">Workflow map</a><a href="../hardware.html">Windows setup</a><a href="../benchmarks.html">Benchmarks</a><a href="../activity.html">Activity</a><a href="../why.html">About the project</a></nav></div></header>
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="../index.html">Home</a></li><li><a href="../learn.html">Documentation</a></li><li aria-current="page">Intel Arc B390 GPU</li></ol></nav>
 <main id="main">
 <section class="hero-doc"><div class="container"><p class="eyebrow">Local generation hardware</p><h1>Intel Arc B390 GPU</h1><p class="lead">Automatic reviews run the language model on the Arc GPU. The CPU and NPU do different jobs. Here is when the bridge uses each one and how to verify GPU offload.</p></div></section>
@@ -98,6 +98,7 @@
 <p>Start with the packaged 16,384-token context and one inference slot. The broker's 9 GiB available-RAM check before a cold load is a guard, not a guarantee. Avoid running a second large model while diagnosing a load failure. If the memory limit is actually the bottleneck, use the <a href="../hardware.html#shared-memory">Windows shared-memory walkthrough</a> and <a href="https://www.intel.com/content/www/us/en/support/articles/000101789/graphics.html">Intel's control guide</a> instead of copying the reference cap blindly. Other GPUs and WSL are not validated by this Windows recipe.</p></section>
 <nav class="related" aria-label="Related guides"><a href="../workflow.html">Back to the workflow map</a> &middot; <a href="bonsai.html">Bonsai and its server</a> &middot; <a href="../hardware.html">Tested Windows setup</a></nav>
 </article></div>
+<section class="container band" aria-label="Benchmark reference"><p>See the measured token throughput and actual layer placement. <a href="../benchmark-comparison.html">Interactive benchmark charts</a>.</p></section>
 </main>
 <footer class="site-footer"><div class="container"><span>Silicon Handoff &middot; Independent Windows setup project</span><span><a href="../learn.html">Project documentation</a> &middot; <a href="#top">Back to top</a></span></div></footer>
 </body></html>

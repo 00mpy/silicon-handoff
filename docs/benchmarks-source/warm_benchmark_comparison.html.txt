@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Warm benchmark comparison | Silicon Handoff</title>
+<style>
+:root{color-scheme:light dark;--bg:#0b162a;--panel:#132442;--line:#304866;--ink:#f1f6ff;--muted:#b4c7df;--decode:#4bbcff;--prefill:#70dab1;--focus:#ffd586;--rail:#1a3153;--texton:#071c2c}
+@media(prefers-color-scheme:light){:root{--bg:#eff5fb;--panel:#fff;--line:#bbcee0;--ink:#14283f;--muted:#455e76;--decode:#126da7;--prefill:#107254;--focus:#8a4800;--rail:#eaf0f8;--texton:white}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:80rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.1;letter-spacing:-.036em}h2{font-size:1.22rem}h3{font-size:1rem}
+.eyebrow{color:var(--decode);text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-size:.74rem;margin-bottom:.5rem}.muted,.note,.row .sub{color:var(--muted)}.note,.row .sub{font-size:.85rem}
+header .muted{margin-top:.6rem}.stamp{margin-top:.5rem;font-size:.85rem}.stats,.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.7rem}
+.stats{margin:1.3rem 0}.tile,.box{border:1px solid var(--line);background:var(--panel);border-radius:.8rem}.tile{padding:.55rem .8rem;color:var(--muted);font-size:.86rem}.tile strong{display:block;color:var(--ink);font-size:1.3rem;font-variant-numeric:tabular-nums}.box{padding:clamp(.75rem,2vw,1.3rem);margin-bottom:1rem}.filters{margin:.75rem 0}.filters label{font-size:.79rem;font-weight:650;color:var(--muted)}
+select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.38rem}select{display:block;width:100%;padding:.4rem;margin-top:.15rem;font-size:.9rem}button{padding:.35rem .65rem;cursor:pointer}select:disabled{opacity:.68}select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+a{color:var(--decode);text-underline-offset:.15em}a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.titleline{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem 1rem}.legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.65rem 0;color:var(--muted);font-size:.84rem}.swatch{display:inline-block;width:.75em;height:.75em;border-radius:.16rem;margin-right:.3em;background:var(--decode)}.swatch.input{background:var(--prefill)}
+.row{border-top:1px solid var(--line);padding:.7rem .15rem}.row summary{cursor:pointer;font-weight:700}.row summary:hover{color:var(--decode)}.row .sub{display:block;margin-top:.15rem;overflow-wrap:anywhere}.row .charts,.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem 1rem}.row .charts{margin:.6rem 0 .4rem}.track{background:var(--rail);display:flex;align-items:center;border-radius:.23rem;height:.65rem;overflow:hidden}.bar{height:100%;background:var(--decode)}.prefill .bar{background:var(--prefill)}.reading{display:flex;justify-content:space-between;gap:.35rem;align-items:baseline;font-size:.81rem;color:var(--muted);flex-wrap:wrap}.reading b{color:var(--ink);font-variant-numeric:tabular-nums}.details{margin:.75rem 0 .15rem;padding:.65rem;background:var(--bg);border-radius:.4rem;font-size:.82rem}.details p{overflow-wrap:anywhere}.warn{font-weight:650;color:var(--focus)}.empty{padding:1rem 0;color:var(--muted)}
+.tablewrap{overflow:auto;margin-top:.6rem}table{border-collapse:collapse;width:100%;font-size:.84rem}caption{text-align:left;color:var(--muted)}th,td{text-align:left;border-bottom:1px solid var(--line);padding:.4rem;white-space:nowrap}th{color:var(--muted)}.coverage{margin-top:1rem}progress{width:100%;height:.6rem;accent-color:var(--decode)}
+@media(max-width:420px){.row .charts,.details{grid-template-columns:1fr}.row .charts{gap:.65rem}}
+</style>
+</head>
+<body><main>
+<header>
+  <p class="eyebrow">Silicon Handoff · local results</p>
+  <h1>Warm benchmark comparison</h1>
+  <p class="muted">Compare the same task across models and settings. Prompt processing and output generation have separate scales.</p>
+  <p class="muted stamp" id="stamp"></p>
+  <nav aria-label="Benchmark pages"><a href="https://00mpy.github.io/silicon-handoff/benchmarks.html">Benchmark overview</a> · <a href="https://00mpy.github.io/silicon-handoff/benchmark-results.html">Full results table</a> · <a href="https://00mpy.github.io/silicon-handoff/benchmark-method.html">Test method</a> · <a href="https://00mpy.github.io/silicon-handoff/benchmark-scripts.html">Source scripts</a></nav>
+</header>
+<div class="stats" id="stats" aria-label="Overall progress"></div>
+<section class="box" aria-labelledby="filters-title">
+  <div class="titleline"><h2 id="filters-title">Choose a comparison</h2><button id="reset" type="button">Reset filters</button></div>
+  <div class="filters">
+    <label>Workload<select id="suite"><option value="reference">Reference prompts</option><option value="review">Bridge review fixture</option></select></label>
+    <label>Test case<select id="workload"></select></label>
+    <label>Model<select id="model"></select></label>
+    <label>Hardware route<select id="route"></select></label>
+    <label>MTP drafting<select id="spec"></select></label>
+    <label>Knowledge graph<select id="graph"></select></label>
+    <label>Context<select id="context"></select></label>
+    <label>Sort bars<select id="sort"><option value="decode">Generation speed</option><option value="prefill">Prompt speed</option><option value="wall">Total time (low first)</option><option value="model">Model</option></select></label>
+  </div>
+  <p class="note">The charts show verified warm results. Review uses a test repository; NPU handles ranking, not token generation. Incomplete repetition counts are marked.</p>
+</section>
+<section class="box" aria-labelledby="chart-title">
+  <div class="titleline"><h2 id="chart-title">Token throughput</h2><p class="note" id="shown" aria-live="polite"></p></div>
+  <div class="legend"><span><i aria-hidden="true" class="swatch input"></i>Prompt processing</span><span><i aria-hidden="true" class="swatch"></i>Output generation</span></div>
+  <p class="note" id="scales"></p>
+  <p class="note">Select a row to inspect actual hardware, protocol, timings, sample range and quality. Model names ending in MTP describe the file; drafting is only active if shown as verified on.</p>
+  <div id="rows"></div>
+  <details id="exclusions"><summary id="exclusions-label">Runs not charted</summary><div id="excluded" class="tablewrap"></div></details>
+</section>
+<section class="box" aria-labelledby="coverage-title">
+  <h2 id="coverage-title">Model coverage</h2><p class="note">Recorded includes failures and unsupported runs. Pending means no run record in this snapshot.</p>
+  <div class="tablewrap"><table aria-label="Benchmark model coverage"><thead><tr><th scope="col">Model</th><th scope="col">Verified</th><th scope="col">Recorded / planned</th><th scope="col">Pending</th><th scope="col">Failed / unsupported / invalid</th></tr></thead><tbody id="coverage"></tbody></table></div>
+</section>
+<noscript><p>JavaScript is needed to filter this report. Open the <a href="https://00mpy.github.io/silicon-handoff/benchmark-results.html">full results table</a> instead.</p></noscript>
+</main>
+<script type="application/json" id="snapshot">__BENCHMARK_SNAPSHOT__</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("snapshot").textContent);
+const all = data.rows;
+const label = {
+  "bonsai-ptq1":"Bonsai PTQ1_0","bonsai-ptq1-mtp":"Bonsai PTQ1_0 · MTP file",
+  "bonsai-q2":"Bonsai Q2_0","bonsai-q2-mtp":"Bonsai Q2_0 · MTP file",
+  "qwen-iq2-s":"Qwen IQ2_S","qwen-iq2-xs":"Qwen IQ2_XS","qwen-iq2-xxs":"Qwen IQ2_XXS",
+  "short-1":"Short prompt 1","short-2":"Short prompt 2","short-3":"Short prompt 3",
+  "code-1":"Code prompt 1","code-2":"Code prompt 2","math-1":"Math prompt 1",
+  head:"Committed source",working:"Working tree",stale:"Stale graph"
+};
+const routes = { mixed:"CPU + Arc GPU", mixed_npu:"CPU + Arc GPU + NPU", arc:"Arc GPU", arc_npu:"Arc GPU + NPU", cpu:"CPU (historical)" };
+const graphState = {used:"references used",stale:"stale",unavailable:"unavailable","available-not-used":"no excerpts used",off:"off"};
+const f = new Intl.NumberFormat("en-AU", {maximumFractionDigits:2});
+const num = n => Number.isFinite(n) ? f.format(n) : "—";
+const name = id => label[id] || id;
+const el = (tag, text, cls) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (cls) node.className = cls; return node;};
+const route = cfg => cfg.device + (cfg.npu ? "_npu" : "");
+const timing = (row, key) => row.timings[key];
+const prefill = "prompt_tokens_per_second", decode = "decode_tokens_per_second";
+const sortKey = (row, choice) => {
+  const t = timing(row, choice === "wall" ? (row.suite === "review" ? "total_ms" : "wall_seconds") : choice === "prefill" ? prefill : decode);
+  return t ? t.median * (choice === "wall" && row.suite === "review" ? .001 : 1) : (choice === "wall" ? Infinity : -Infinity);
+};
+const fmt = (s, unit, scale=1) => s ? num(s.median*scale)+" "+unit+" (n="+s.n+(s.min!==s.max?", range "+num(s.min*scale)+"–"+num(s.max*scale):"")+")" : "Not recorded";
+const match = (id, value) => byId(id).value === "" || byId(id).value === String(value);
+const options = (id, values, blank, preferred) => {
+  const select = byId(id), old = select.value;
+  select.replaceChildren();
+  if (blank) select.append(new Option(blank,""));
+  for(const [key,title] of values) select.append(new Option(title,key));
+  if ([...select.options].some(o=>o.value===preferred)) select.value=preferred;
+  else if ([...select.options].some(o=>o.value===old)) select.value=old;
+};
+const startOptions = () => {
+  const have = new Set(all.filter(r=>r.repetitions.measured).map(r=>r.model_id));
+  options("model",data.models.map(m=>[m.model_id,name(m.model_id)+(have.has(m.model_id)?"":" (no verified runs)")]),"All models","");
+};
+const configure = (reset=false) => {
+  const review = byId("suite").value === "review";
+  const keys = review ? ["head","working","stale"] : ["short-1","short-2","short-3","code-1","code-2","math-1"];
+  const rows = all.filter(r=>r.suite===byId("suite").value);
+  const seen = new Set(rows.filter(r=>r.repetitions.measured).map(r=>r.case_id));
+  options("workload",keys.map(k=>[k,name(k)+(seen.has(k)?"":" (no verified runs)")]),null,keys.find(k=>seen.has(k)) || keys[0]);
+  options("route",(review ? ["mixed_npu","arc_npu","arc"] : ["mixed","arc"]).map(k=>[k,routes[k]]),"All routes",reset?"":undefined);
+  options("spec",[["off","Off"],["mtp","Verified on"]],"Off + on",reset?"":undefined);
+  options("graph",review?[["true","Requested on"],["false","Off"]]:[] ,review?"Off + on":"Not used for raw prompts",reset?"":undefined);
+  byId("graph").disabled = !review;
+  const contexts = [...new Set(rows.map(r=>r.config.context))].sort((a,b)=>a-b);
+  options("context",contexts.map(n=>[String(n),num(n)+" tokens"]),"All contexts (not pooled)",reset? (contexts.includes(4096)?"4096":""):undefined);
+};
+function actualText(row) {
+  const a=row.actual;
+  if(!a) return "Not verified";
+  const device=routes[a.device + (a.ranking_device==="npu"?"_npu":"")] || a.device;
+  const parts=[device];
+  if(a.gpu_layers_total) parts.push(a.gpu_layers_offloaded+"/"+a.gpu_layers_total+" GPU layers");
+  if(a.gpu_backend) parts.push(a.gpu_backend);
+  if(row.suite==="review") parts.push("Rank: "+(a.ranking_device||"not recorded").toUpperCase(),"Graph: "+(graphState[a.knowledge]||"not recorded"));
+  return parts.join(" · ");
+}
+function bar(trackClass, title, t, max) {
+  const item=el("div",undefined,trackClass), reading=el("div",undefined,"reading");
+  reading.append(el("span",title),el("b",t?num(t.median)+" tok/s":"Not recorded"));
+  const track=el("div",undefined,"track"); track.setAttribute("aria-hidden","true");
+  if(t){const fill=el("span",undefined,"bar"); fill.style.width=Math.min(100,100*t.median/max)+"%"; track.append(fill);}
+  item.append(reading,track);
+  return item;
+}
+function chartRow(row, before, after){
+  const node=el("article",undefined,"row");
+  const n=row.repetitions;
+  const p=row.protocol || {};
+  const settings=[actualText(row),num(row.config.context)+" context",row.config.threads+" threads",
+    row.actual?.mtp?"MTP drafting: on":"MTP drafting: off",n.measured+"/"+n.expected+" samples"];
+  if (row.state==="partial") settings.push("partial");
+  const read=el("details"); const summary=el("summary",name(row.model_id));
+  summary.append(el("span",settings.join(" · "),"sub"));
+  const details=el("div",undefined,"details");
+  const entry=(term,value)=>{const line=el("p");line.append(el("strong",term+": "),document.createTextNode(value)); details.append(line);};
+  entry("Measured route",actualText(row));
+  entry("Requested route", (routes[route(row.config)] || route(row.config))+(row.suite==="review"?" · graph "+(row.config.knowledge?"on":"off"):"")+" · MTP "+row.config.spec);
+  entry("Prompt processing",fmt(timing(row,prefill),"tok/s"));
+  entry("Output generation",fmt(timing(row,decode),"tok/s"));
+  entry("Prompt / output length",fmt(timing(row,"prompt_tokens"),"tokens")+" / "+fmt(timing(row,"decode_tokens"),"tokens"));
+  entry("Time to first model token",fmt(timing(row,"ttft_seconds"),"s"));
+  entry("Total time",row.suite==="review"?fmt(timing(row,"total_ms"),"s",.001):fmt(timing(row,"wall_seconds"),"s"));
+  entry("Quality score (separate from speed)",fmt(row.quality.score,"%",100));
+  entry("Runtime settings",num(row.config.context)+" context · "+row.config.threads+" threads · "+num(p.threads_batch)+" batch threads · max "+num(p.max_tokens)+" output · temperature "+num(p.temperature)+" · seed "+num(p.seed));
+  entry("Warm state",row.actual?.warm_model && row.actual?.fresh_prompt?"Model loaded and warmed; fresh prompt":"Not recorded");
+  entry("Prompt / reasoning", (p.prompt_mode||"not recorded").replaceAll("_"," ")+" · "+(p.reasoning_mode||"not recorded").replaceAll("_"," "));
+  if(row.actual?.mtp) entry("MTP acceptance",fmt(timing(row,"draft_acceptance_pct"),"%"));
+  entry("Sample counts","Cohort "+row.cohort+" · "+n.measured+" verified / "+n.expected+" planned · "+n.failed+" failed / "+n.unsupported+" unsupported / "+n.invalid+" invalid");
+  if(row.reasons.length) entry("Notes",row.reasons.join(", "));
+  read.append(summary,details);
+  const charts=el("div",undefined,"charts");
+  charts.append(bar("prefill","Prompt processing",timing(row,prefill),before),bar("decode","Output generation",timing(row,decode),after));
+  node.append(read,charts);
+  return node;
+}
+function response(){
+  const include = all.filter(r=>r.suite===byId("suite").value && match("workload",r.case_id) &&
+    match("model",r.model_id) && match("route",route(r.config)) &&
+    match("spec",r.config.spec) && match("graph",r.config.knowledge) && match("context",r.config.context));
+  const rows=include.filter(r=>r.repetitions.measured>0 && r.actual && (timing(r,prefill)||timing(r,decode)));
+  const choice=byId("sort").value;
+  const compare=(a,b)=>a.model_id.localeCompare(b.model_id) || a.cohort-b.cohort;
+  rows.sort((a,b)=>choice==="model"?compare(a,b):(
+    (choice==="wall"?sortKey(a,choice)-sortKey(b,choice):sortKey(b,choice)-sortKey(a,choice))||compare(a,b)));
+  const before=Math.max(0,...rows.map(r=>timing(r,prefill)?.median || 0));
+  const after=Math.max(0,...rows.map(r=>timing(r,decode)?.median || 0));
+  const parent=byId("rows"); parent.replaceChildren();
+  if(rows.length) parent.append(...rows.map(r=>chartRow(r,before || 1,after || 1)));
+  else parent.append(el("p","No verified timing results match these filters. Check model coverage below or select another test.","empty"));
+  const sampleCount=rows.reduce((total,r)=>total+r.repetitions.measured,0);
+  byId("shown").textContent=rows.length+" comparison rows · "+sampleCount+" verified samples";
+  byId("scales").textContent=rows.length?"Each column starts at zero. Full bar: prompt "+num(before)+" tok/s; generation "+num(after)+" tok/s. Bars show medians for each case and configuration.":"";
+  const other=include.filter(r=>!rows.includes(r));
+  byId("exclusions").hidden=!other.length;
+  byId("exclusions-label").textContent="Runs not charted ("+other.length+")";
+  byId("excluded").replaceChildren(...other.map(r=>el("p",[name(r.model_id),routes[route(r.config)]||route(r.config),"MTP "+r.config.spec,num(r.config.context)+" context",r.state,...r.reasons].join(" · "),"note")));
+}
+const counts=data.coverage, plan=counts.planned_trials;
+const stat=(n,text)=>{const box=el("div",undefined,"tile");box.append(el("strong",num(n)),document.createTextNode(text));return box;};
+byId("stats").append(stat(counts.measured,"Verified warm trials"),stat(data.models.filter(m=>m.measured>0).length,"Models with verified results"),
+  stat(plan?.planned_without_record,"Pending trials"),stat(counts.failed+counts.unsupported+counts.invalid,"Failed, unsupported or invalid"));
+byId("stamp").textContent="Snapshot: "+(data.updated_utc || "unknown")+(plan?" · "+num(plan.plan_records_observed)+" of "+num(plan.planned)+" planned trials recorded":"");
+for(const m of data.models){
+  const tr=el("tr"), th=el("th",name(m.model_id)); th.scope="row";
+  tr.append(th,el("td",num(m.measured)),el("td",num(m.plan_records_observed ?? m.unique_trials)+" / "+num(m.planned)),el("td",num(m.planned_without_record)),el("td",[m.failed,m.unsupported,m.invalid].map(num).join(" / ")));
+  byId("coverage").append(tr);
+}
+function reset() {
+  byId("suite").value=all.some(r=>r.suite==="reference"&&r.repetitions.measured) || !all.some(r=>r.suite==="review"&&r.repetitions.measured)?"reference":"review";
+  byId("model").value=""; byId("sort").value="decode"; configure(true); response();
+}
+startOptions();
+byId("reset").addEventListener("click",reset);
+for(const id of ["workload","model","route","spec","graph","context","sort"]) byId(id).addEventListener("change",response);
+byId("suite").addEventListener("change",()=>{configure(true);response();});
+reset();
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<title>Benchmark scripts and tests | Silicon Handoff</title>
+<meta name="description" content="Browse the Windows batch launchers, per-model commands, measurement code and verification tests directly on the site.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/benchmark-scripts.html">
+<meta property="og:title" content="Benchmark scripts and tests | Silicon Handoff">
+<meta property="og:description" content="Browse the Windows batch launchers, per-model commands, measurement code and verification tests directly on the site.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/benchmark-scripts.html">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/benchmarks.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="benchmarks.html" aria-current="true">Benchmarks</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li aria-current="page">Benchmark scripts and tests</li></ol></nav>
+<main id="main">
+<section class="hero-doc"><div class="container"><p class="eyebrow">Silicon Handoff benchmarks</p><h1>Benchmark scripts and tests</h1><p class="lead">Browse the Windows batch launchers, per-model commands, measurement code and verification tests directly on the site.</p><nav class="bench-jumps" aria-label="Benchmark pages"><a href="benchmarks.html">Overview</a><a href="benchmark-comparison.html">Charts</a><a href="benchmark-results.html">Results table</a><a href="benchmark-method.html">Test method</a><a href="benchmark-scripts.html">Source scripts</a></nav></div></section>
+<section class="band"><div class="container doc-body bench-document"><p>These are browser-readable, plain-text copies of the benchmark scripts and tests. Use the full <a href="https://github.com/00mpy/silicon-handoff">GitHub checkout</a> when running the suite: it includes the companion bridge code and preserves the required folder structure. Read the <a href="benchmark-method.html">test method</a> before choosing Run.</p><p><a href="benchmarks-source/SHA256SUMS.txt">Checksums for every source copy</a> · <a href="benchmarks-source/LICENSE.txt">Project licence</a></p>
+<h2 id="launchers">Batch launchers</h2><ul class="bench-source-list">
+<li><a href="benchmarks-source/Start-WarmBenchmarks.ps1.txt"><code>Start-WarmBenchmarks.ps1</code></a> <small class="bench-muted">scripts/Start-WarmBenchmarks.ps1</small></li>
+<li><a href="benchmarks-source/Invoke-AllModelBatch.ps1.txt"><code>Invoke-AllModelBatch.ps1</code></a> <small class="bench-muted">scripts/bench-models/Invoke-AllModelBatch.ps1</small></li>
+<li><a href="benchmarks-source/Invoke-WarmBenchmark.ps1.txt"><code>Invoke-WarmBenchmark.ps1</code></a> <small class="bench-muted">scripts/bench-models/Invoke-WarmBenchmark.ps1</small></li>
+</ul>
+<h2 id="per-model">Individual model scripts</h2><ul class="bench-source-list">
+<li><a href="benchmarks-source/Run-bonsai-ptq1.ps1.txt"><code>Run-bonsai-ptq1.ps1</code></a> <small class="bench-muted">scripts/bench-models/Run-bonsai-ptq1.ps1</small></li>
+<li><a href="benchmarks-source/Run-bonsai-ptq1-mtp.ps1.txt"><code>Run-bonsai-ptq1-mtp.ps1</code></a> <small class="bench-muted">scripts/bench-models/Run-bonsai-ptq1-mtp.ps1</small></li>
+<li><a href="benchmarks-source/Run-bonsai-q2.ps1.txt"><code>Run-bonsai-q2.ps1</code></a> <small class="bench-muted">scripts/bench-models/Run-bonsai-q2.ps1</small></li>
+<li><a href="benchmarks-source/Run-bonsai-q2-mtp.ps1.txt"><code>Run-bonsai-q2-mtp.ps1</code></a> <small class="bench-muted">scripts/bench-models/Run-bonsai-q2-mtp.ps1</small></li>
+<li><a href="benchmarks-source/Run-qwen-iq2-s.ps1.txt"><code>Run-qwen-iq2-s.ps1</code></a> <small class="bench-muted">scripts/bench-models/Run-qwen-iq2-s.ps1</small></li>
+<li><a href="benchmarks-source/Run-qwen-iq2-xs.ps1.txt"><code>Run-qwen-iq2-xs.ps1</code></a> <small class="bench-muted">scripts/bench-models/Run-qwen-iq2-xs.ps1</small></li>
+<li><a href="benchmarks-source/Run-qwen-iq2-xxs.ps1.txt"><code>Run-qwen-iq2-xxs.ps1</code></a> <small class="bench-muted">scripts/bench-models/Run-qwen-iq2-xxs.ps1</small></li>
+</ul>
+<h2 id="engines">Measurement and report source</h2><ul class="bench-source-list">
+<li><a href="benchmarks-source/run_warm_benchmarks.py.txt"><code>run_warm_benchmarks.py</code></a> <small class="bench-muted">scripts/run_warm_benchmarks.py</small></li>
+<li><a href="benchmarks-source/benchmark_reference.py.txt"><code>benchmark_reference.py</code></a> <small class="bench-muted">scripts/benchmark_reference.py</small></li>
+<li><a href="benchmarks-source/benchmark_warm_engine.py.txt"><code>benchmark_warm_engine.py</code></a> <small class="bench-muted">scripts/benchmark_warm_engine.py</small></li>
+<li><a href="benchmarks-source/benchmark_warm_bridge.py.txt"><code>benchmark_warm_bridge.py</code></a> <small class="bench-muted">scripts/benchmark_warm_bridge.py</small></li>
+<li><a href="benchmarks-source/warm_batch_compat.py.txt"><code>warm_batch_compat.py</code></a> <small class="bench-muted">scripts/warm_batch_compat.py</small></li>
+<li><a href="benchmarks-source/build_warm_benchmark_report.py.txt"><code>build_warm_benchmark_report.py</code></a> <small class="bench-muted">scripts/build_warm_benchmark_report.py</small></li>
+<li><a href="benchmarks-source/warm_benchmark_comparison.html.txt"><code>warm_benchmark_comparison.html</code></a> <small class="bench-muted">scripts/warm_benchmark_comparison.html</small></li>
+</ul>
+<h2 id="verification">Verification tests</h2><ul class="bench-source-list">
+<li><a href="benchmarks-source/test_benchmark_reference.py.txt"><code>test_benchmark_reference.py</code></a> <small class="bench-muted">tests/test_benchmark_reference.py</small></li>
+<li><a href="benchmarks-source/test_benchmark_warm_bridge.py.txt"><code>test_benchmark_warm_bridge.py</code></a> <small class="bench-muted">tests/test_benchmark_warm_bridge.py</small></li>
+<li><a href="benchmarks-source/test_benchmark_warm_engine.py.txt"><code>test_benchmark_warm_engine.py</code></a> <small class="bench-muted">tests/test_benchmark_warm_engine.py</small></li>
+<li><a href="benchmarks-source/test_run_warm_benchmarks.py.txt"><code>test_run_warm_benchmarks.py</code></a> <small class="bench-muted">tests/test_run_warm_benchmarks.py</small></li>
+<li><a href="benchmarks-source/test_warm_benchmark_report.py.txt"><code>test_warm_benchmark_report.py</code></a> <small class="bench-muted">tests/test_warm_benchmark_report.py</small></li>
+<li><a href="benchmarks-source/test_warm_benchmark_launcher.ps1.txt"><code>test_warm_benchmark_launcher.ps1</code></a> <small class="bench-muted">tests/test_warm_benchmark_launcher.ps1</small></li>
+</ul></div></section>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff</span><span><a href="benchmarks.html">Benchmark overview</a> · <a href="#top">Back to top</a></span></div></footer>
+</body>
+</html>

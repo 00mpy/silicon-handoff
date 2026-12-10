@@ -27,7 +27,7 @@ a{color:var(--decode);text-underline-offset:.15em}a:focus-visible{outline:2px so
   <h1>Warm benchmark comparison</h1>
   <p class="muted">Compare the same task across models and settings. Prompt processing and output generation have separate scales.</p>
   <p class="muted stamp" id="stamp"></p>
-  <p><a href="https://00mpy.github.io/silicon-handoff/benchmarks.html">Benchmark method and downloads</a></p>
+  <nav aria-label="Benchmark pages"><a href="https://00mpy.github.io/silicon-handoff/benchmarks.html">Benchmark overview</a> · <a href="https://00mpy.github.io/silicon-handoff/benchmark-results.html">Full results table</a> · <a href="https://00mpy.github.io/silicon-handoff/benchmark-method.html">Test method</a> · <a href="https://00mpy.github.io/silicon-handoff/benchmark-scripts.html">Source scripts</a></nav>
 </header>
 <div class="stats" id="stats" aria-label="Overall progress"></div>
 <section class="box" aria-labelledby="filters-title">
@@ -56,7 +56,7 @@ a{color:var(--decode);text-underline-offset:.15em}a:focus-visible{outline:2px so
   <h2 id="coverage-title">Model coverage</h2><p class="note">Recorded includes failures and unsupported runs. Pending means no run record in this snapshot.</p>
   <div class="tablewrap"><table aria-label="Benchmark model coverage"><thead><tr><th scope="col">Model</th><th scope="col">Verified</th><th scope="col">Recorded / planned</th><th scope="col">Pending</th><th scope="col">Failed / unsupported / invalid</th></tr></thead><tbody id="coverage"></tbody></table></div>
 </section>
-<noscript><p>JavaScript is needed to filter this report. Open the companion Markdown report instead.</p></noscript>
+<noscript><p>JavaScript is needed to filter this report. Open the <a href="https://00mpy.github.io/silicon-handoff/benchmark-results.html">full results table</a> instead.</p></noscript>
 </main>
 <script type="application/json" id="snapshot">__BENCHMARK_SNAPSHOT__</script>
 <script>
