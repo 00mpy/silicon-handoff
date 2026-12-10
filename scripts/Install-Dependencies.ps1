@@ -126,27 +126,6 @@ function Assert-SHCmdPath {
     }
 }
 
-function Show-SHHardware {
-    try {
-        $display = @(Get-CimInstance Win32_VideoController -ErrorAction Stop)
-        if ($display.Count) {
-            Write-Host 'Detected display adapters:'
-            $display | ForEach-Object { Write-Host "  $($_.Name) (driver $($_.DriverVersion))" }
-        } else { Write-Warning 'Display adapters could not be identified.' }
-        $driver = @(Get-CimInstance Win32_PnPSignedDriver -ErrorAction Stop | Where-Object {
-            $_.DeviceName -match 'Intel.*(NPU|AI Boost|Neural)' -and $_.DriverVersion
-        })
-        if ($driver.Count) {
-            foreach ($npu in $driver) {
-                Write-Host "NPU: $($npu.DeviceName) (driver $($npu.DriverVersion))"
-                if ([version]$npu.DriverVersion -lt [version]'32.0.100.5540') {
-                    Write-Warning 'On Core Ultra Series 3, OpenVINO recommends Intel NPU driver 32.0.100.5540+ for releases affected by the Windows stability issue. See guides/troubleshooting.md.'
-                }
-            }
-        } else { Write-Host 'NPU driver not reported here. It is optional; verify OpenVINO separately.' }
-    } catch { Write-Warning 'Could not enumerate driver versions in this session. Check Device Manager if needed.' }
-}
-
 function Receive-SHArtifact {
     param([Parameter(Mandatory)]$Item, [string]$Directory, [string]$ArtifactDirectory, [switch]$Offline)
     $out = Join-Path $Directory $Item.file

@@ -1,5 +1,9 @@
 # Native Windows setup
 
+## Hardware preflight
+
+Start with the [read-only Windows hardware profile](hardware-profile.md) to see every Windows-visible GPU and NPU, RAM and GPU memory, candidate backends, and manual tasks. `.\scripts\Install.ps1 -ProfileOnly` exits immediately after the same scan. For the dependency plan and reuse decisions, use `.\scripts\Install.ps1 -PlanOnly -Components full`.
+
 ## Prerequisites and storage
 
 Use Windows x64, a normal Windows account and PowerShell 7.2 or later. The installer supports 64-bit CPython 3.12, 3.13 and 3.14 with pip, venv and Tk. CPython 3.12 is the reference-tested version. An engine built from source needs Microsoft's x64 C++ tools and a complete Windows SDK. The [native build section](#native-engine-build-prerequisites) explains when those are needed and how to install them. Install the graphics driver and optional NPU driver from Intel/OEM sources rather than changing drivers from an unattended script. Use [Intel's NPU driver notes](https://www.intel.com/content/www/us/en/download/794734/intel-npu-driver-windows.html) and [OpenVINO's compatibility notes](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino.html) for this specific generation before enabling the optional NPU path.
