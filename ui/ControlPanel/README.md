@@ -34,6 +34,16 @@ Changing theme does not use the adapter. Only an explicit Open action
 can launch the native OpenCode terminal. The default installer shortcut remains
 Tk for the public installer.
 
+## Workload and memory display
+
+The first status line reports observed workloads in this Windows session, independently of the OpenCode timer. Isolated benchmark llama.cpp servers are recognised by their known model alias and benchmark launch options. A listed benchmark server may be warming up or executing a trial; the panel does not query inference endpoints or guess based on memory. Other observed llama.cpp servers are reported as external, with activity unknown. Unknown AI applications are not tracked.
+
+The **Live** line reports observed CPU time and Windows GPU-engine activity for llama.cpp processes in this session, and NPU ranking when OpenVINO has selected and verified the NPU device. CPU process activity may be host-side work, not evidence of CPU model offload. Lack of a counter sample is not proof a device was idle. The broker displays only throughput supplied by the local engine, not an estimate before ingest completes. The **Last** line is a separate, timestamped receipt. Benchmark launches outside the panel are observed passively: existing batches are unchanged, and their timing is shown after the engine logs a completed evaluation. Warm-ups may appear there too; the benchmark ledger remains the authoritative report. Unknown or uninstrumented engines may not expose live throughput. No CPU/GPU percentage is used to route or stop work.
+
+The local broker and NPU ranker write only bounded status, a model alias, timings and timestamps to per-user local telemetry files; no prompt, response, repository name, model path or credentials are written. The benchmark reader opens only the identified engine log in the expected temporary directory, takes a bounded tail, and extracts two numeric counters. Nothing is transmitted.
+
+The memory line shows available Windows system RAM, even with the managed broker stopped. The OpenCode idle countdown only appears for a loaded, idle managed model. Release, Start, Stop, and Restart still apply only to the managed services. Monitoring does not open model/key files or start, stop, or send prompts to benchmark engines.
+
 ## Connect to a public Silicon Handoff runtime
 
 Run the built executable with `--runtime-root <absolute installed folder>` to connect to a Silicon Handoff runtime installed or updated from the matching checkout. It must have the installer marker and the bundled native control helper. From the checkout root, for the default installation:

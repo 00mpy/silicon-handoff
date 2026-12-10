@@ -15,6 +15,9 @@ internal enum ThemeChoice { System, Light, Dark }
 public partial class MainWindow : Window
 {
     private readonly IPanelAdapter _adapter;
+    private readonly MachineActivityMonitor? _monitor;
+    private Task<MachineActivity>? _machinePoll;
+    private MachineActivity _machine = new(0, [], null);
     private readonly string? _preference;
     private readonly DispatcherTimer _poll;
     private readonly SemaphoreSlim _serial = new(1, 1);
@@ -84,6 +87,8 @@ public partial class MainWindow : Window
                         bool startServices = false)
     {
         _adapter = adapter;
+        _monitor = preview ? null : new();
+        if (preview) _machine = new(0, [], 16);
         _preference = preference;
         InitializeComponent();
         // Keep the ICO decoder attached so WPF can choose correctly sized
@@ -179,6 +184,7 @@ public partial class MainWindow : Window
         if (_closing || _requestActive || !_serial.Wait(0)) return;
         try
         {
+            await RefreshMachineAsync();
             var status = await _adapter.RunAsync(PanelCommand.Status);
             if (!_closing) ApplyStatus(status);
         }
@@ -188,8 +194,8 @@ public partial class MainWindow : Window
             {
                 _ownerPid = 0;
                 ServiceText.Text = "Could not verify local service status.";
-                ModelText.Text = "";
-                MemoryText.Text = "";
+                _modelBusy = false;
+                RenderMachine(null);
             }
         }
         finally
@@ -270,28 +276,48 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task RefreshMachineAsync()
+    {
+        if (_monitor is null) return;
+        // Never stall the panel or queue more queries if Windows WMI is slow.
+        var poll = _machinePoll ??= Task.Run(_monitor.Read);
+        try
+        {
+            _machine = await poll.WaitAsync(TimeSpan.FromMilliseconds(300));
+            _machinePoll = null;
+        }
+        catch (TimeoutException) { }
+        catch (Exception e) when (e is InvalidOperationException or Win32Exception or UnauthorizedAccessException)
+        {
+            _machine = new(0, [], null);
+            _machinePoll = null;
+        }
+    }
+
+    private void RenderMachine(PanelStatus? managed)
+    {
+        WorkloadText.Text = _machine.Describe(managed);
+        LiveTelemetryText.Text = _machine.LiveTelemetry;
+        LastTelemetryText.Text = _machine.LastTelemetry;
+        ModelText.Text = MachineActivity.ManagedModel(managed);
+        var available = _machine.AvailableGiB ?? managed?.AvailableGiB;
+        MemoryText.Text = available is double free
+            ? $"Available system memory: {free:N1} GiB"
+            : "Available system memory: unavailable";
+    }
+
     private void ApplyStatus(PanelStatus status, bool refreshFields = false)
     {
         _ownerPid = status.BrokerPid;
         _modelBusy = status.Active > 0 || status.Model == "starting";
+        RenderMachine(status);
         if (_ownerPid <= 0)
         {
             _fieldsOwner = 0;
             ServiceText.Text = "Services stopped";
-            ModelText.Text = "Bonsai loads only when requested.";
-            MemoryText.Text = "";
             return;
         }
         ServiceText.Text = $"Services running  ·  OpenCode: {status.OpenCode}";
-        var model = status.Model switch
-        {
-            "loaded" => "loaded", "starting" => "loading", "borrowed" => "using the existing model",
-            _ => "unloaded"
-        };
-        ModelText.Text = $"Bonsai: {model}  ·  {status.Active} active requests";
-        MemoryText.Text = status.AvailableGiB is double available
-            ? $"Available memory: {available:N1} GiB  ·  Idle: {status.IdleForSeconds}s / {status.IdleSeconds}s"
-            : $"Idle: {status.IdleForSeconds}s / {status.IdleSeconds}s";
         if (_ownerPid == _fieldsOwner && !refreshFields) return;
         _fieldsOwner = _ownerPid;
         Adaptive.IsChecked = status.IdleMode == "adaptive";
@@ -338,18 +364,21 @@ public partial class MainWindow : Window
             return controls.Select(c => new Rect(c.TranslatePoint(new Point(), PanelScroll), c.RenderSize)).ToArray();
         }
         double width = Width;
-        var original = (ServiceText.Text, ModelText.Text, MemoryText.Text, ServicesNotice.Text, SettingsNotice.Text);
+        var original = (ServiceText.Text, WorkloadText.Text, LiveTelemetryText.Text, LastTelemetryText.Text, ModelText.Text, MemoryText.Text, ServicesNotice.Text, SettingsNotice.Text);
         try
         {
             foreach (double testWidth in new[] { width, MinWidth })
             {
                 Width = testWidth;
                 ServiceText.Text = "Checking local services.";
-                ModelText.Text = MemoryText.Text = ServicesNotice.Text = SettingsNotice.Text = "";
+                WorkloadText.Text = LiveTelemetryText.Text = LastTelemetryText.Text = ModelText.Text = MemoryText.Text = ServicesNotice.Text = SettingsNotice.Text = "";
                 var initial = Bounds();
                 ServiceText.Text = "Services running; OpenCode: running";
-                ModelText.Text = "Bonsai: using the existing model; 2 active requests";
-                MemoryText.Text = "Available memory: 19.5 GiB; Idle: 124s / 300s";
+                WorkloadText.Text = "Benchmark server: qwen-iq2-s";
+                LiveTelemetryText.Text = "Live: GPU observed + CPU process active · Ingest 500.0 tok/s · Generation 40.0 tok/s";
+                LastTelemetryText.Text = "Last: Benchmark qwen-iq2-s · Ingest 500.0 tok/s · Generation 40.0 tok/s";
+                ModelText.Text = "OpenCode model: unloaded";
+                MemoryText.Text = "Available system memory: 19.5 GiB";
                 ServicesNotice.Text = "The model belongs to another session and was not stopped.";
                 SettingsNotice.Text = "Could not verify the saved settings. Check the panel before retrying.";
                 if (!initial.SequenceEqual(Bounds()))
@@ -362,8 +391,82 @@ public partial class MainWindow : Window
         finally
         {
             Width = width;
-            (ServiceText.Text, ModelText.Text, MemoryText.Text, ServicesNotice.Text, SettingsNotice.Text) = original;
+            (ServiceText.Text, WorkloadText.Text, LiveTelemetryText.Text, LastTelemetryText.Text, ModelText.Text, MemoryText.Text, ServicesNotice.Text, SettingsNotice.Text) = original;
             UpdateLayout();
+        }
+    }
+
+    private void VerifyWorkloadSummary()
+    {
+        var sample = new MachineActivity(1, ["qwen-iq2-s"], 19.5);
+        var saved = _machine;
+        try
+        {
+            _machine = sample;
+            RenderMachine(new PanelStatus { BrokerPid = 1, Model = "unloaded", IdleForSeconds = 123 });
+            if (WorkloadText.Text != "Benchmark server: qwen-iq2-s" || ModelText.Text.Contains("idle:", StringComparison.OrdinalIgnoreCase) ||
+                !MemoryText.Text.StartsWith("Available system memory:"))
+                throw new InvalidOperationException("A running benchmark was hidden by OpenCode idle status.");
+            RenderMachine(new PanelStatus());
+            if (WorkloadText.Text != "Benchmark server: qwen-iq2-s" || !MemoryText.Text.Contains("GiB"))
+                throw new InvalidOperationException("Monitoring depended on OpenCode being started.");
+            _machine = new(1, [], 19.5);
+            RenderMachine(new PanelStatus { BrokerPid = 1, Model = "loaded", IdleForSeconds = 48 });
+            if (!ModelText.Text.Contains("OpenCode idle: 48s"))
+                throw new InvalidOperationException("The OpenCode idle timer lost its own label.");
+            RenderMachine(new PanelStatus { BrokerPid = 1, Model = "loaded", Active = 2, IdleForSeconds = 48 });
+            if (ModelText.Text.Contains("idle:") || !WorkloadText.Text.Contains("processing"))
+                throw new InvalidOperationException("Active OpenCode showed an idle timer.");
+            var command = "llama-server.exe --alias qwen-iq2-s --host 127.0.0.1 " +
+                "--api-key-file \"C:\\Temporary Files\\silicon-handoff-warm-engine-abc123\\local.key\" --no-cache-prompt --offline";
+            if (MachineActivityMonitor.ParseBenchmarkAlias(command) != "qwen-iq2-s" ||
+                MachineActivityMonitor.ParseBenchmarkAlias(command + " --alias bonsai-q2") is not null ||
+                MachineActivityMonitor.ParseBenchmarkAlias(command.Replace("local.key", "private.key")) is not null ||
+                MachineActivityMonitor.ParseBenchmarkAlias(command.Replace("qwen-iq2-s", "not-a-benchmark-model")) is not null)
+                throw new InvalidOperationException("Benchmark process identity checks failed.");
+        }
+        finally
+        {
+            _machine = saved;
+            RenderMachine(new PanelStatus { BrokerPid = 1 });
+        }
+    }
+
+    private static void VerifyTelemetryLabels()
+    {
+        var last = MachineActivityMonitor.DescribeLive(null, false, false, false, true);
+        if (last.Contains("GPU observed") || last.Contains("CPU process active") || last.Contains("tok/s"))
+            throw new InvalidOperationException("Benchmark detection alone must not invent live metrics.");
+        var reading = new InferenceSample(1, "broker", 1, 2, "bonsai-2.5-27b", "generating", null,
+            new() { ["prompt_per_second"] = 240, ["predicted_per_second"] = 22 }, 1, 2);
+        string live = MachineActivityMonitor.DescribeLive(reading, true, true, true, false);
+        if (!live.Contains("GPU observed") || !live.Contains("NPU ranking") ||
+            !live.Contains("Ingest") || !live.Contains("Generation") || !live.Contains("tok/s"))
+            throw new InvalidOperationException("Missing live throughput or verified device labels.");
+
+        string dir = System.IO.Directory.CreateTempSubdirectory("sh-local-timing-test-").FullName;
+        string log = System.IO.Path.Combine(dir, "engine.log");
+        try
+        {
+            var reader = new BenchmarkTimings();
+            var now = DateTime.UtcNow;
+            System.IO.File.WriteAllText(log,
+                "prompt eval time = 10.00 ms / 10 tokens ( 1.00 ms per token, 100.00 tokens per second)\n" +
+                "       eval time = 20.00 ms / 10 tokens ( 2.00 ms per token, 50.00 tokens per second)\n" +
+                "prompt eval time = 10.00 ms / 20 tokens ( 0.50 ms per token, 200.00 tokens per second)\n");
+            reader.Sample("qwen-iq2-xs", log, now);
+            var first = reader.Last;
+            if (first?.Rate("prompt_per_second") != 100 || first.Rate("predicted_per_second") != 50)
+                throw new InvalidOperationException("Benchmark reader paired timings from different generations.");
+            System.IO.File.AppendAllText(log, "Server log with no timing result.\n");
+            reader.Sample("qwen-iq2-xs", log, now);
+            if (!ReferenceEquals(reader.Last, first))
+                throw new InvalidOperationException("A non-timing event republished an old result.");
+        }
+        finally
+        {
+            System.IO.File.Delete(log);
+            System.IO.Directory.Delete(dir);
         }
     }
 
@@ -373,6 +476,8 @@ public partial class MainWindow : Window
         await RefreshAsync();
         VerifyServicesHeader();
         VerifyStableStatusLayout();
+        VerifyWorkloadSummary();
+        VerifyTelemetryLabels();
         if (Icon is not BitmapFrame { Decoder: { } decoder } ||
             !new[] { 16, 20, 24, 32, 40, 48, 64, 96, 128, 256 }.All(
                 size => decoder.Frames.Any(f => f.PixelWidth == size && f.PixelHeight == size)))
