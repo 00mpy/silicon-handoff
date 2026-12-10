@@ -99,7 +99,7 @@ $dotnet = Get-SHExecutable 'dotnet.exe' -Known @((Join-Path $env:ProgramFiles 'd
 if ($oneapi) { Assert-SHCmdPath $oneapi }
 $runtimeFiles = @(
     'OpenCode\NpuSearch.py', 'ReviewBridge\review_bridge.py',
-    'ReviewBridge\jobs-v2\backends.py', 'ReviewBridge\jobs-v2\graph.py',
+    'ReviewBridge\jobs-v2\backends.py', 'ReviewBridge\jobs-v2\graph.py', 'ReviewBridge\jobs-v2\residency_gate.py',
     'ReviewBridge\jobs-v2\job.py', 'ReviewBridge\jobs-v2\routing.py', 'ReviewBridge\jobs-v2\snapshot.py',
     'ReviewBridge\jobs-v2\knowledge.py', 'ReviewBridge\jobs-v2\semantic_cache.py',
     'ReviewBridge\jobs-v2\SourceGraph.cs', 'ReviewBridge\jobs-v2\SourceGraph.csproj', 'ReviewBridge\jobs-v2\NuGet.Config',

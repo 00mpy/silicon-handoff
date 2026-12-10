@@ -21,6 +21,8 @@ import threading
 
 HERE=Path(__file__).resolve().parent
 JOBS=HERE.parent
+sys.path.insert(0,str(JOBS))
+from residency_gate import Reservation, SlotUnavailable
 LOCAL=JOBS.parent.parent
 OPEN=LOCAL / "OpenCode"
 HOME=Path(os.environ.get("LOCALAPPDATA",Path.home()/"AppData"/"Local")) / "SiliconHandoff"
@@ -225,17 +227,24 @@ def acquire_residency():
             f.write(b".");f.flush()
         f.seek(0)
         msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
-        return f
+        try:
+            gate=Reservation()
+        except SlotUnavailable as e:
+            f.close()  # releasing the legacy byte lock also on a busy benchmark
+            raise ServiceError(str(e)) from None
+        return f,gate
     except OSError:
         f.close()
         raise ServiceError("Another managed GPU or CPU job owns the large-model slot.")
 
-def release_residency(f):
-    if f is not None:
+def release_residency(reservation):
+    if reservation is not None:
+        stream,gate=reservation
         try:
-            f.seek(0)
-            msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
-        finally:f.close()
+            stream.close()
+        finally:
+            gate.close()
+
 
 def memory():
     class Stat(ctypes.Structure):

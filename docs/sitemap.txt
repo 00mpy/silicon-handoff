@@ -6,6 +6,10 @@ https://00mpy.github.io/silicon-handoff/benchmark-results.html
 https://00mpy.github.io/silicon-handoff/benchmark-scripts.html
 https://00mpy.github.io/silicon-handoff/benchmarks.html
 https://00mpy.github.io/silicon-handoff/code-graph.html
+https://00mpy.github.io/silicon-handoff/hardware.html
+https://00mpy.github.io/silicon-handoff/learn.html
+https://00mpy.github.io/silicon-handoff/why.html
+https://00mpy.github.io/silicon-handoff/workflow.html
 https://00mpy.github.io/silicon-handoff/components/bonsai.html
 https://00mpy.github.io/silicon-handoff/components/code-map.html
 https://00mpy.github.io/silicon-handoff/components/controller.html
@@ -18,7 +22,3 @@ https://00mpy.github.io/silicon-handoff/components/online.html
 https://00mpy.github.io/silicon-handoff/components/opencode.html
 https://00mpy.github.io/silicon-handoff/components/review-gate.html
 https://00mpy.github.io/silicon-handoff/components/routing.html
-https://00mpy.github.io/silicon-handoff/hardware.html
-https://00mpy.github.io/silicon-handoff/learn.html
-https://00mpy.github.io/silicon-handoff/why.html
-https://00mpy.github.io/silicon-handoff/workflow.html
