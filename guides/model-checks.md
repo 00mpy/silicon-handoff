@@ -4,6 +4,8 @@ Silicon Handoff needs no paid AI service. This separate check gives you a small,
 
 The prompt contains **only synthetic inputs** for four checks: exact extraction, arithmetic, a small code-review boundary check, and routing from an explicitly supplied fictional device table. It never includes your repo, logs, settings, account details, or machine identity.
 
+To verify the identity of existing local GGUF files or preview a model choice, use the separate [offline model catalogue](local-model-catalog.md).
+
 ## Run it
 
 1. Open PowerShell 7.2+ at the checkout and export the prompt:
