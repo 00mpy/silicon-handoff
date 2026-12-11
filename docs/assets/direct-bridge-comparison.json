@@ -9,31 +9,33 @@
   "max_output": 256,
   "model": "Bonsai 2.5 27B PTQ1_0",
   "mtp": false,
-  "private_preview": false,
   "reasoning": "off",
-  "report": "silicon-handoff-direct-bridge-v1",
+  "report": "silicon-handoff-direct-bridge-v2",
   "rows": [
     {
       "arm": "direct-replay",
       "case": "head",
       "checks_passed": {
-        "behavior_correct": 0,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 2
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": null,
         "decode_tps": {
-          "maximum": 14.1988,
-          "median": 13.0434,
-          "minimum": 12.4609,
+          "maximum": 14.7694,
+          "median": 14.4843,
+          "minimum": 14.4203,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -41,53 +43,53 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 14099.2348,
-          "median": 13335.4876,
-          "minimum": 10899.2459,
+          "maximum": 8940.944,
+          "median": 8932.7377,
+          "minimum": 8766.775,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 0.6207,
-          "median": 0.5951,
-          "minimum": 0.5492,
+          "maximum": 0.5385,
+          "median": 0.526,
+          "minimum": 0.4897,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 141,
-          "median": 141,
-          "minimum": 121,
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 277.3609,
-          "median": 268.6448,
-          "minimum": 243.9641,
+          "maximum": 311.1909,
+          "median": 310.772,
+          "minimum": 294.5126,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 641,
-          "median": 641,
-          "minimum": 641,
+          "maximum": 775,
+          "median": 775,
+          "minimum": 775,
           "n": 3
         },
         "rank_ms": null,
         "snapshot_ms": null,
         "total_ms": {
-          "maximum": 14099.784,
-          "median": 13336.1083,
-          "minimum": 10899.841,
+          "maximum": 8941.47,
+          "median": 8933.2762,
+          "minimum": 8767.2647,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2829.3081,
-          "median": 2566.0164,
-          "minimum": 2408.6756,
+          "maximum": 2754.2843,
+          "median": 2729.3949,
+          "minimum": 2723.5031,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 0.0003,
-          "median": 0.0002,
-          "minimum": 0.0001,
+          "maximum": 0.0005,
+          "median": 0.0005,
+          "minimum": 0.0004,
           "n": 3
         }
       },
@@ -97,23 +99,26 @@
       "arm": "direct-file-preview",
       "case": "head",
       "checks_passed": {
-        "behavior_correct": 1,
-        "passed": 0,
+        "behavior_correct": 3,
+        "passed": 3,
         "source_citation": 3,
-        "test_citation": 0
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": null,
         "decode_tps": {
-          "maximum": 13.3587,
-          "median": 13.2186,
-          "minimum": 12.686,
+          "maximum": 14.6779,
+          "median": 14.5856,
+          "minimum": 14.3456,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -121,53 +126,53 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 9860.543,
-          "median": 9487.2957,
-          "minimum": 9380.0584,
+          "maximum": 8633.8869,
+          "median": 8436.848,
+          "minimum": 8358.5129,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 53.4364,
-          "median": 51.7537,
-          "minimum": 47.6145,
+          "maximum": 61.4289,
+          "median": 59.5336,
+          "minimum": 54.0103,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 92,
-          "median": 92,
-          "minimum": 89,
+          "maximum": 86,
+          "median": 86,
+          "minimum": 86,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 271.1033,
-          "median": 268.1056,
-          "minimum": 267.075,
+          "maximum": 316.5737,
+          "median": 311.5078,
+          "minimum": 308.6345,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 671,
-          "median": 671,
-          "minimum": 671,
+          "maximum": 760,
+          "median": 760,
+          "minimum": 760,
           "n": 3
         },
         "rank_ms": null,
         "snapshot_ms": null,
         "total_ms": {
-          "maximum": 9908.1575,
-          "median": 9539.0494,
-          "minimum": 9433.4948,
+          "maximum": 8693.4205,
+          "median": 8490.8583,
+          "minimum": 8419.9418,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2692.7929,
-          "median": 2659.2987,
-          "minimum": 2634.0916,
+          "maximum": 2675.4556,
+          "median": 2590.7859,
+          "minimum": 2525.2128,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 52.8036,
-          "median": 51.146,
-          "minimum": 47.0581,
+          "maximum": 60.8682,
+          "median": 59.0312,
+          "minimum": 53.6572,
           "n": 3
         }
       },
@@ -177,33 +182,41 @@
       "arm": "bridge-baseline",
       "case": "head",
       "checks_passed": {
-        "behavior_correct": 0,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "cpu",
-      "paired_total_delta_vs_identical_direct_ms": {
-        "maximum": 1583.221,
-        "median": -1213.3033,
-        "minimum": -1648.687,
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 955.8807,
+        "median": 891.2452,
+        "minimum": 730.9975,
         "n": 3
       },
+      "paired_total_delta_vs_identical_direct_ms": {
+        "maximum": 543.9223,
+        "median": 505.269,
+        "minimum": 491.1418,
+        "n": 3
+      },
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.098,
-          "median": 0.091,
-          "minimum": 0.087,
+          "maximum": 0.167,
+          "median": 0.151,
+          "minimum": 0.143,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 13.4406,
-          "median": 13.393,
-          "minimum": 13.1826,
+          "maximum": 14.6992,
+          "median": 14.6624,
+          "minimum": 14.6036,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -211,63 +224,63 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 11932.558,
-          "median": 11829.475,
-          "minimum": 11555.673,
+          "maximum": 8841.477,
+          "median": 8794.219,
+          "minimum": 8688.591,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 621.622,
-          "median": 567.132,
-          "minimum": 550.504,
+          "maximum": 630.199,
+          "median": 622.596,
+          "minimum": 605.262,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 127,
-          "median": 121,
-          "minimum": 121,
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 274.6224,
-          "median": 270.0284,
-          "minimum": 248.072,
+          "maximum": 319.2939,
+          "median": 314.5854,
+          "minimum": 295.1419,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 641,
-          "median": 641,
-          "minimum": 641,
+          "maximum": 775,
+          "median": 775,
+          "minimum": 775,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 0.006,
-          "median": 0.005,
-          "minimum": 0.005,
+          "maximum": 0.009,
+          "median": 0.008,
+          "minimum": 0.008,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 604.637,
-          "median": 552.256,
-          "minimum": 535.193,
+          "maximum": 611.875,
+          "median": 600.888,
+          "minimum": 585.35,
           "n": 3
         },
         "total_ms": {
-          "maximum": 12483.062,
-          "median": 12451.097,
-          "minimum": 12122.805,
+          "maximum": 9446.739,
+          "median": 9424.418,
+          "minimum": 9311.187,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2685.9025,
-          "median": 2558.5238,
-          "minimum": 2518.7487,
+          "maximum": 2733.9343,
+          "median": 2661.0211,
+          "minimum": 2615.2161,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 610.545,
-          "median": 558.696,
-          "minimum": 541.004,
+          "maximum": 622.129,
+          "median": 612.01,
+          "minimum": 595.291,
           "n": 3
         }
       },
@@ -278,27 +291,40 @@
       "case": "head",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
+        "passed": 3,
         "source_citation": 3,
-        "test_citation": 0
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 3,
       "graph_used": 3,
       "observed_rank": "cpu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 1128.1717,
+        "median": 1013.8892,
+        "minimum": 897.4225,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": 172.291,
+        "median": 166.425,
+        "minimum": 122.644,
+        "n": 3
+      },
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.097,
-          "median": 0.091,
-          "minimum": 0.088,
+          "maximum": 0.162,
+          "median": 0.146,
+          "minimum": 0.087,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 13.4696,
-          "median": 13.3199,
-          "minimum": 12.9856,
+          "maximum": 14.7978,
+          "median": 14.5798,
+          "minimum": 14.5166,
           "n": 3
         },
         "knowledge_candidates_after": {
@@ -320,69 +346,69 @@
           "n": 3
         },
         "knowledge_lookup_ms": {
-          "maximum": 0.107,
-          "median": 0.106,
-          "minimum": 0.082,
+          "maximum": 0.134,
+          "median": 0.132,
+          "minimum": 0.081,
           "n": 3
         },
         "model_ms": {
-          "maximum": 9606.358,
-          "median": 9038.69,
-          "minimum": 8885.978,
+          "maximum": 8874.407,
+          "median": 8844.947,
+          "minimum": 8679.995,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 699.153,
-          "median": 653.37,
-          "minimum": 620.818,
+          "maximum": 753.836,
+          "median": 745.896,
+          "minimum": 744.623,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 93,
-          "median": 86,
-          "minimum": 81,
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 288.3182,
-          "median": 277.1194,
-          "minimum": 269.0357,
+          "maximum": 324.3363,
+          "median": 318.2623,
+          "minimum": 316.9064,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 694,
-          "median": 694,
-          "minimum": 694,
+          "maximum": 803,
+          "median": 803,
+          "minimum": 803,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 0.006,
-          "median": 0.005,
+          "maximum": 0.008,
+          "median": 0.008,
           "minimum": 0.005,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 680.912,
-          "median": 639.331,
-          "minimum": 609.208,
+          "maximum": 733.244,
+          "median": 730.406,
+          "minimum": 728.059,
           "n": 3
         },
         "total_ms": {
-          "maximum": 10259.728,
-          "median": 9737.843,
-          "minimum": 9506.796,
+          "maximum": 9619.03,
+          "median": 9590.843,
+          "minimum": 9433.831,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2840.9844,
-          "median": 2660.3916,
-          "minimum": 2544.2125,
+          "maximum": 2744.5768,
+          "median": 2684.5835,
+          "minimum": 2628.9025,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 687.352,
-          "median": 643.216,
-          "minimum": 613.901,
+          "maximum": 742.939,
+          "median": 738.005,
+          "minimum": 733.999,
           "n": 3
         }
       },
@@ -392,28 +418,36 @@
       "arm": "bridge-npu",
       "case": "head",
       "checks_passed": {
-        "behavior_correct": 0,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 1619.9317,
+        "median": 1596.0795,
+        "minimum": 1491.2452,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.099,
-          "median": 0.096,
-          "minimum": 0.095,
+          "maximum": 0.148,
+          "median": 0.146,
+          "minimum": 0.139,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 13.2272,
-          "median": 12.9421,
-          "minimum": 12.2013,
+          "maximum": 14.8826,
+          "median": 14.5727,
+          "minimum": 14.398,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -421,63 +455,63 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 11861.511,
-          "median": 11824.98,
-          "minimum": 11196.572,
+          "maximum": 8965.712,
+          "median": 8860.712,
+          "minimum": 8690.927,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 1117.889,
-          "median": 1108.216,
-          "minimum": 1065.502,
+          "maximum": 1323.788,
+          "median": 1250.078,
+          "minimum": 1220.26,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 116,
-          "median": 115,
-          "minimum": 115,
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 267.5758,
-          "median": 262.8786,
-          "minimum": 233.9813,
+          "maximum": 323.8062,
+          "median": 319.0242,
+          "minimum": 314.2558,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 626,
-          "median": 626,
-          "minimum": 626,
+          "maximum": 791,
+          "median": 791,
+          "minimum": 791,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 524.725,
-          "median": 518.016,
-          "minimum": 511.442,
+          "maximum": 616.402,
+          "median": 615.034,
+          "minimum": 600.679,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 579.385,
-          "median": 574.924,
-          "minimum": 541.232,
+          "maximum": 688.132,
+          "median": 629.005,
+          "minimum": 581.213,
           "n": 3
         },
         "total_ms": {
-          "maximum": 12933.196,
-          "median": 12927.013,
-          "minimum": 12314.461,
+          "maximum": 10289.5,
+          "median": 10110.79,
+          "minimum": 9911.187,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2908.6521,
-          "median": 2542.3894,
-          "minimum": 2495.8102,
+          "maximum": 2744.3357,
+          "median": 2730.2998,
+          "minimum": 2676.0423,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 1109.671,
-          "median": 1097.718,
-          "minimum": 1057.354,
+          "maximum": 1314.023,
+          "median": 1240.13,
+          "minimum": 1208.708,
           "n": 3
         }
       },
@@ -488,27 +522,40 @@
       "case": "head",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
+        "passed": 3,
         "source_citation": 3,
-        "test_citation": 0
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 3,
       "graph_used": 3,
       "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 1400.8672,
+        "median": 1380.5037,
+        "minimum": 1377.0835,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": -90.378,
+        "median": -218.996,
+        "minimum": -239.428,
+        "n": 3
+      },
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.095,
-          "median": 0.092,
-          "minimum": 0.085,
+          "maximum": 0.14,
+          "median": 0.138,
+          "minimum": 0.136,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 13.2611,
-          "median": 13.1878,
-          "minimum": 12.4662,
+          "maximum": 14.554,
+          "median": 14.476,
+          "minimum": 14.4616,
           "n": 3
         },
         "knowledge_candidates_after": {
@@ -530,69 +577,69 @@
           "n": 3
         },
         "knowledge_lookup_ms": {
-          "maximum": 0.091,
-          "median": 0.085,
-          "minimum": 0.082,
+          "maximum": 0.126,
+          "median": 0.087,
+          "minimum": 0.077,
           "n": 3
         },
         "model_ms": {
-          "maximum": 9857.611,
-          "median": 8352.263,
-          "minimum": 8085.489,
+          "maximum": 8948.222,
+          "median": 8897.115,
+          "minimum": 8890.902,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 964.103,
-          "median": 915.099,
-          "minimum": 828.581,
+          "maximum": 1122.282,
+          "median": 974.247,
+          "minimum": 929.907,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 86,
-          "median": 75,
-          "minimum": 72,
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 281.0213,
-          "median": 272.7791,
-          "minimum": 252.7454,
+          "maximum": 324.119,
+          "median": 323.7331,
+          "minimum": 320.4212,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 697,
-          "median": 697,
-          "minimum": 697,
+          "maximum": 819,
+          "median": 819,
+          "minimum": 819,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 198.25,
-          "median": 194.772,
-          "minimum": 191.842,
+          "maximum": 258.479,
+          "median": 258.121,
+          "minimum": 254.632,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 749.324,
-          "median": 704.935,
-          "minimum": 624.603,
+          "maximum": 843.72,
+          "median": 700.092,
+          "minimum": 655.484,
           "n": 3
         },
         "total_ms": {
-          "maximum": 10821.714,
-          "median": 9267.362,
-          "minimum": 8914.07,
+          "maximum": 10070.504,
+          "median": 9871.362,
+          "minimum": 9820.809,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 3000.5283,
-          "median": 2740.4491,
-          "minimum": 2664.1384,
+          "maximum": 2765.8002,
+          "median": 2746.6289,
+          "minimum": 2708.6681,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 952.604,
-          "median": 904.814,
-          "minimum": 820.935,
+          "maximum": 1110.539,
+          "median": 964.365,
+          "minimum": 921.515,
           "n": 3
         }
       },
@@ -603,22 +650,25 @@
       "case": "working",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": null,
         "decode_tps": {
-          "maximum": 13.4246,
-          "median": 13.3865,
-          "minimum": 13.0257,
+          "maximum": 14.3144,
+          "median": 13.6232,
+          "minimum": 12.8267,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -626,53 +676,53 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 10610.8821,
-          "median": 9833.8344,
-          "minimum": 9806.3448,
+          "maximum": 9082.708,
+          "median": 8521.437,
+          "minimum": 8434.9399,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 0.6996,
-          "median": 0.6236,
-          "minimum": 0.6086,
+          "maximum": 0.6528,
+          "median": 0.6512,
+          "minimum": 0.4066,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 104,
-          "median": 96,
-          "minimum": 96,
+          "maximum": 81,
+          "median": 77,
+          "minimum": 77,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 275.64,
-          "median": 272.7482,
-          "minimum": 270.2506,
+          "maximum": 319.4095,
+          "median": 306.9307,
+          "minimum": 281.1533,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 692,
-          "median": 692,
-          "minimum": 692,
+          "maximum": 826,
+          "median": 826,
+          "minimum": 826,
           "n": 3
         },
         "rank_ms": null,
         "snapshot_ms": null,
         "total_ms": {
-          "maximum": 10611.5057,
-          "median": 9834.534,
-          "minimum": 9806.9534,
+          "maximum": 9083.3592,
+          "median": 8521.8436,
+          "minimum": 8435.5927,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2717.9348,
-          "median": 2693.5461,
-          "minimum": 2679.3069,
+          "maximum": 3150.3768,
+          "median": 2913.4,
+          "minimum": 2817.0679,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 0.0003,
-          "median": 0.0002,
-          "minimum": 0.0001,
+          "maximum": 0.0005,
+          "median": 0.0004,
+          "minimum": 0.0003,
           "n": 3
         }
       },
@@ -682,23 +732,26 @@
       "arm": "direct-file-preview",
       "case": "working",
       "checks_passed": {
-        "behavior_correct": 1,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": null,
         "decode_tps": {
-          "maximum": 13.3149,
-          "median": 13.3116,
-          "minimum": 11.9326,
+          "maximum": 14.4634,
+          "median": 14.436,
+          "minimum": 13.2822,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -706,53 +759,53 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 10355.2954,
-          "median": 9516.2228,
-          "minimum": 8945.0023,
+          "maximum": 8810.8411,
+          "median": 8220.6905,
+          "minimum": 8089.0756,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 45.4218,
-          "median": 44.7586,
-          "minimum": 43.9794,
+          "maximum": 66.9047,
+          "median": 66.1985,
+          "minimum": 63.6108,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 101,
-          "median": 83,
-          "minimum": 80,
+          "maximum": 78,
+          "median": 78,
+          "minimum": 78,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 292.4273,
-          "median": 283.6002,
-          "minimum": 280.258,
+          "maximum": 326.6612,
+          "median": 314.6963,
+          "minimum": 301.8953,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 757,
-          "median": 757,
-          "minimum": 757,
+          "maximum": 846,
+          "median": 846,
+          "minimum": 846,
           "n": 3
         },
         "rank_ms": null,
         "snapshot_ms": null,
         "total_ms": {
-          "maximum": 10399.2748,
-          "median": 9560.9814,
-          "minimum": 8990.4241,
+          "maximum": 8877.7458,
+          "median": 8286.889,
+          "minimum": 8152.6864,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2863.3123,
-          "median": 2819.7431,
-          "minimum": 2745.1845,
+          "maximum": 2971.1392,
+          "median": 2857.0915,
+          "minimum": 2744.2879,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 44.4723,
-          "median": 43.957,
-          "minimum": 43.2255,
+          "maximum": 66.4065,
+          "median": 65.579,
+          "minimum": 62.9747,
           "n": 3
         }
       },
@@ -763,32 +816,40 @@
       "case": "working",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "cpu",
-      "paired_total_delta_vs_identical_direct_ms": {
-        "maximum": 610.444,
-        "median": 582.7343,
-        "minimum": -241.7404,
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 1530.554,
+        "median": 1023.9966,
+        "minimum": 647.6192,
         "n": 3
       },
+      "paired_total_delta_vs_identical_direct_ms": {
+        "maximum": 1381.8503,
+        "median": 654.8394,
+        "minimum": 442.0058,
+        "n": 3
+      },
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.143,
-          "median": 0.087,
-          "minimum": 0.085,
+          "maximum": 0.145,
+          "median": 0.139,
+          "minimum": 0.104,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 13.313,
-          "median": 12.9741,
-          "minimum": 12.4978,
+          "maximum": 14.5616,
+          "median": 13.8379,
+          "minimum": 13.25,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -796,148 +857,33 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 10500.415,
-          "median": 9825.543,
-          "minimum": 8926.467,
+          "maximum": 8922.087,
+          "median": 8715.054,
+          "minimum": 8341.878,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 693.825,
-          "median": 638.746,
-          "minimum": 619.435,
+          "maximum": 895.356,
+          "median": 834.805,
+          "minimum": 810.311,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 96,
-          "median": 94,
-          "minimum": 80,
+          "maximum": 90,
+          "median": 77,
+          "minimum": 77,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 267.5872,
-          "median": 265.3303,
-          "minimum": 258.412,
+          "maximum": 322.6378,
+          "median": 317.9594,
+          "minimum": 299.6083,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 692,
-          "median": 692,
-          "minimum": 692,
-          "n": 3
-        },
-        "rank_ms": {
-          "maximum": 0.007,
-          "median": 0.005,
-          "minimum": 0.005,
-          "n": 3
-        },
-        "snapshot_ms": {
-          "maximum": 668.682,
-          "median": 621.642,
-          "minimum": 603.999,
-          "n": 3
-        },
-        "total_ms": {
-          "maximum": 11194.24,
-          "median": 10444.978,
-          "minimum": 9565.213,
-          "n": 3
-        },
-        "ttft_ms": {
-          "maximum": 2867.5864,
-          "median": 2815.9036,
-          "minimum": 2809.2403,
-          "n": 3
-        },
-        "until_model_ms": {
-          "maximum": 677.232,
-          "median": 627.847,
-          "minimum": 609.847,
-          "n": 3
-        }
-      },
-      "valid_response_contracts": 3
-    },
-    {
-      "arm": "bridge-graph",
-      "case": "working",
-      "checks_passed": {
-        "behavior_correct": 3,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
-      },
-      "graph_narrowed": 0,
-      "graph_used": 3,
-      "observed_rank": "cpu",
-      "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "arc",
-      "repeats": 3,
-      "timings": {
-        "code_map_ms": {
-          "maximum": 0.149,
-          "median": 0.14,
-          "minimum": 0.089,
-          "n": 3
-        },
-        "decode_tps": {
-          "maximum": 13.5172,
-          "median": 13.0768,
-          "minimum": 12.9443,
-          "n": 3
-        },
-        "knowledge_candidates_after": {
-          "maximum": 72,
-          "median": 72,
-          "minimum": 72,
-          "n": 3
-        },
-        "knowledge_candidates_before": {
-          "maximum": 72,
-          "median": 72,
-          "minimum": 72,
-          "n": 3
-        },
-        "knowledge_excerpts": {
-          "maximum": 2,
-          "median": 2,
-          "minimum": 2,
-          "n": 3
-        },
-        "knowledge_lookup_ms": {
-          "maximum": 0.132,
-          "median": 0.11,
-          "minimum": 0.096,
-          "n": 3
-        },
-        "model_ms": {
-          "maximum": 10167.11,
-          "median": 10101.687,
-          "minimum": 9834.258,
-          "n": 3
-        },
-        "non_model_ms": {
-          "maximum": 758.906,
-          "median": 748.683,
-          "minimum": 701.525,
-          "n": 3
-        },
-        "output_tokens": {
-          "maximum": 96,
-          "median": 96,
-          "minimum": 96,
-          "n": 3
-        },
-        "prefill_tps": {
-          "maximum": 297.2777,
-          "median": 280.4194,
-          "minimum": 268.9854,
-          "n": 3
-        },
-        "prompt_tokens": {
-          "maximum": 745,
-          "median": 745,
-          "minimum": 745,
+          "maximum": 826,
+          "median": 826,
+          "minimum": 826,
           "n": 3
         },
         "rank_ms": {
@@ -947,497 +893,27 @@
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 737.413,
-          "median": 727.964,
-          "minimum": 685.207,
+          "maximum": 875.299,
+          "median": 813.326,
+          "minimum": 794.153,
           "n": 3
         },
         "total_ms": {
-          "maximum": 10868.635,
-          "median": 10850.37,
-          "minimum": 10593.164,
+          "maximum": 9817.443,
+          "median": 9525.365,
+          "minimum": 9176.683,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 2872.149,
-          "median": 2767.9438,
-          "minimum": 2724.6977,
+          "maximum": 2941.1105,
+          "median": 2823.0166,
+          "minimum": 2773.8099,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 744.991,
-          "median": 738.016,
-          "minimum": 690.976,
-          "n": 3
-        }
-      },
-      "valid_response_contracts": 3
-    },
-    {
-      "arm": "bridge-npu",
-      "case": "working",
-      "checks_passed": {
-        "behavior_correct": 2,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
-      },
-      "graph_narrowed": 0,
-      "graph_used": 0,
-      "observed_rank": "npu",
-      "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "arc",
-      "repeats": 3,
-      "timings": {
-        "code_map_ms": {
-          "maximum": 0.142,
-          "median": 0.109,
-          "minimum": 0.086,
-          "n": 3
-        },
-        "decode_tps": {
-          "maximum": 13.096,
-          "median": 13.0598,
-          "minimum": 12.7255,
-          "n": 3
-        },
-        "knowledge_candidates_after": null,
-        "knowledge_candidates_before": null,
-        "knowledge_excerpts": null,
-        "knowledge_lookup_ms": null,
-        "model_ms": {
-          "maximum": 10204.526,
-          "median": 9979.229,
-          "minimum": 9819.927,
-          "n": 3
-        },
-        "non_model_ms": {
-          "maximum": 1319.412,
-          "median": 1164.9,
-          "minimum": 1141.455,
-          "n": 3
-        },
-        "output_tokens": {
-          "maximum": 96,
-          "median": 96,
-          "minimum": 93,
-          "n": 3
-        },
-        "prefill_tps": {
-          "maximum": 270.9125,
-          "median": 267.4478,
-          "minimum": 263.219,
-          "n": 3
-        },
-        "prompt_tokens": {
-          "maximum": 677,
-          "median": 677,
-          "minimum": 677,
-          "n": 3
-        },
-        "rank_ms": {
-          "maximum": 620.313,
-          "median": 511.405,
-          "minimum": 509.803,
-          "n": 3
-        },
-        "snapshot_ms": {
-          "maximum": 677.142,
-          "median": 639.891,
-          "minimum": 614.9,
-          "n": 3
-        },
-        "total_ms": {
-          "maximum": 11345.981,
-          "median": 11298.641,
-          "minimum": 10984.827,
-          "n": 3
-        },
-        "ttft_ms": {
-          "maximum": 2733.1756,
-          "median": 2704.2621,
-          "minimum": 2696.9882,
-          "n": 3
-        },
-        "until_model_ms": {
-          "maximum": 1306.246,
-          "median": 1156.956,
-          "minimum": 1130.307,
-          "n": 3
-        }
-      },
-      "valid_response_contracts": 3
-    },
-    {
-      "arm": "bridge-npu-graph",
-      "case": "working",
-      "checks_passed": {
-        "behavior_correct": 2,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
-      },
-      "graph_narrowed": 0,
-      "graph_used": 3,
-      "observed_rank": "npu",
-      "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "arc",
-      "repeats": 3,
-      "timings": {
-        "code_map_ms": {
-          "maximum": 0.112,
-          "median": 0.088,
-          "minimum": 0.085,
-          "n": 3
-        },
-        "decode_tps": {
-          "maximum": 13.0845,
-          "median": 13.0651,
-          "minimum": 11.4906,
-          "n": 3
-        },
-        "knowledge_candidates_after": {
-          "maximum": 72,
-          "median": 72,
-          "minimum": 72,
-          "n": 3
-        },
-        "knowledge_candidates_before": {
-          "maximum": 72,
-          "median": 72,
-          "minimum": 72,
-          "n": 3
-        },
-        "knowledge_excerpts": {
-          "maximum": 2,
-          "median": 2,
-          "minimum": 2,
-          "n": 3
-        },
-        "knowledge_lookup_ms": {
-          "maximum": 0.11,
-          "median": 0.082,
-          "minimum": 0.074,
-          "n": 3
-        },
-        "model_ms": {
-          "maximum": 11099.875,
-          "median": 9686.422,
-          "minimum": 9526.272,
-          "n": 3
-        },
-        "non_model_ms": {
-          "maximum": 1494.379,
-          "median": 1223.539,
-          "minimum": 1199.436,
-          "n": 3
-        },
-        "output_tokens": {
-          "maximum": 91,
-          "median": 90,
-          "minimum": 89,
-          "n": 3
-        },
-        "prefill_tps": {
-          "maximum": 287.1352,
-          "median": 281.3385,
-          "minimum": 245.9837,
-          "n": 3
-        },
-        "prompt_tokens": {
-          "maximum": 750,
-          "median": 750,
-          "minimum": 750,
-          "n": 3
-        },
-        "rank_ms": {
-          "maximum": 585.844,
-          "median": 513.049,
-          "minimum": 494.8,
-          "n": 3
-        },
-        "snapshot_ms": {
-          "maximum": 886.551,
-          "median": 694.44,
-          "minimum": 685.573,
-          "n": 3
-        },
-        "total_ms": {
-          "maximum": 12594.254,
-          "median": 10909.961,
-          "minimum": 10725.708,
-          "n": 3
-        },
-        "ttft_ms": {
-          "maximum": 3244.5115,
-          "median": 2835.9092,
-          "minimum": 2781.6645,
-          "n": 3
-        },
-        "until_model_ms": {
-          "maximum": 1479.955,
-          "median": 1213.237,
-          "minimum": 1187.852,
-          "n": 3
-        }
-      },
-      "valid_response_contracts": 3
-    },
-    {
-      "arm": "direct-replay",
-      "case": "head",
-      "checks_passed": {
-        "behavior_correct": 0,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 1
-      },
-      "graph_narrowed": 0,
-      "graph_used": 0,
-      "observed_rank": "none",
-      "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "mixed",
-      "repeats": 3,
-      "timings": {
-        "code_map_ms": null,
-        "decode_tps": {
-          "maximum": 4.0019,
-          "median": 3.9983,
-          "minimum": 3.9624,
-          "n": 3
-        },
-        "knowledge_candidates_after": null,
-        "knowledge_candidates_before": null,
-        "knowledge_excerpts": null,
-        "knowledge_lookup_ms": null,
-        "model_ms": {
-          "maximum": 39863.8635,
-          "median": 35091.1178,
-          "minimum": 34970.8228,
-          "n": 3
-        },
-        "non_model_ms": {
-          "maximum": 0.7785,
-          "median": 0.7565,
-          "minimum": 0.682,
-          "n": 3
-        },
-        "output_tokens": {
-          "maximum": 141,
-          "median": 121,
-          "minimum": 120,
-          "n": 3
-        },
-        "prefill_tps": {
-          "maximum": 138.8187,
-          "median": 137.9892,
-          "minimum": 125.3861,
-          "n": 3
-        },
-        "prompt_tokens": {
-          "maximum": 641,
-          "median": 641,
-          "minimum": 641,
-          "n": 3
-        },
-        "rank_ms": null,
-        "snapshot_ms": null,
-        "total_ms": {
-          "maximum": 39864.642,
-          "median": 35091.8743,
-          "minimum": 34971.5048,
-          "n": 3
-        },
-        "ttft_ms": {
-          "maximum": 5211.8665,
-          "median": 4817.0932,
-          "minimum": 4784.7359,
-          "n": 3
-        },
-        "until_model_ms": {
-          "maximum": 0.0003,
-          "median": 0.0001,
-          "minimum": 0.0001,
-          "n": 3
-        }
-      },
-      "valid_response_contracts": 3
-    },
-    {
-      "arm": "direct-file-preview",
-      "case": "head",
-      "checks_passed": {
-        "behavior_correct": 2,
-        "passed": 0,
-        "source_citation": 3,
-        "test_citation": 0
-      },
-      "graph_narrowed": 0,
-      "graph_used": 0,
-      "observed_rank": "none",
-      "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "mixed",
-      "repeats": 3,
-      "timings": {
-        "code_map_ms": null,
-        "decode_tps": {
-          "maximum": 4.0996,
-          "median": 4.0451,
-          "minimum": 4.0059,
-          "n": 3
-        },
-        "knowledge_candidates_after": null,
-        "knowledge_candidates_before": null,
-        "knowledge_excerpts": null,
-        "knowledge_lookup_ms": null,
-        "model_ms": {
-          "maximum": 26743.792,
-          "median": 26381.9555,
-          "minimum": 25269.6785,
-          "n": 3
-        },
-        "non_model_ms": {
-          "maximum": 53.47,
-          "median": 53.1454,
-          "minimum": 47.726,
-          "n": 3
-        },
-        "output_tokens": {
-          "maximum": 89,
-          "median": 89,
-          "minimum": 82,
-          "n": 3
-        },
-        "prefill_tps": {
-          "maximum": 141.667,
-          "median": 140.2991,
-          "minimum": 138.0149,
-          "n": 3
-        },
-        "prompt_tokens": {
-          "maximum": 671,
-          "median": 671,
-          "minimum": 671,
-          "n": 3
-        },
-        "rank_ms": null,
-        "snapshot_ms": null,
-        "total_ms": {
-          "maximum": 26791.518,
-          "median": 26435.4255,
-          "minimum": 25322.8239,
-          "n": 3
-        },
-        "ttft_ms": {
-          "maximum": 5018.0123,
-          "median": 4950.7864,
-          "minimum": 4877.4969,
-          "n": 3
-        },
-        "until_model_ms": {
-          "maximum": 52.793,
-          "median": 52.4782,
-          "minimum": 47.0987,
-          "n": 3
-        }
-      },
-      "valid_response_contracts": 3
-    },
-    {
-      "arm": "bridge-baseline",
-      "case": "head",
-      "checks_passed": {
-        "behavior_correct": 0,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 2
-      },
-      "graph_narrowed": 0,
-      "graph_used": 0,
-      "observed_rank": "cpu",
-      "paired_total_delta_vs_identical_direct_ms": {
-        "maximum": 5464.4472,
-        "median": 1846.2077,
-        "minimum": 323.393,
-        "n": 3
-      },
-      "placement": "mixed",
-      "repeats": 3,
-      "timings": {
-        "code_map_ms": {
-          "maximum": 0.095,
-          "median": 0.093,
-          "minimum": 0.089,
-          "n": 3
-        },
-        "decode_tps": {
-          "maximum": 4.0563,
-          "median": 4.0375,
-          "minimum": 3.9988,
-          "n": 3
-        },
-        "knowledge_candidates_after": null,
-        "knowledge_candidates_before": null,
-        "knowledge_excerpts": null,
-        "knowledge_lookup_ms": null,
-        "model_ms": {
-          "maximum": 39860.114,
-          "median": 39614.442,
-          "minimum": 36357.942,
-          "n": 3
-        },
-        "non_model_ms": {
-          "maximum": 580.14,
-          "median": 575.838,
-          "minimum": 573.593,
-          "n": 3
-        },
-        "output_tokens": {
-          "maximum": 141,
-          "median": 141,
-          "minimum": 128,
-          "n": 3
-        },
-        "prefill_tps": {
-          "maximum": 138.6734,
-          "median": 135.3159,
-          "minimum": 130.2596,
-          "n": 3
-        },
-        "prompt_tokens": {
-          "maximum": 641,
-          "median": 641,
-          "minimum": 641,
-          "n": 3
-        },
-        "rank_ms": {
-          "maximum": 0.006,
-          "median": 0.005,
-          "minimum": 0.005,
-          "n": 3
-        },
-        "snapshot_ms": {
-          "maximum": 562.306,
-          "median": 558.707,
-          "minimum": 557.32,
-          "n": 3
-        },
-        "total_ms": {
-          "maximum": 40435.952,
-          "median": 40188.035,
-          "minimum": 36938.082,
-          "n": 3
-        },
-        "ttft_ms": {
-          "maximum": 5027.7009,
-          "median": 4918.9025,
-          "minimum": 4811.9633,
-          "n": 3
-        },
-        "until_model_ms": {
-          "maximum": 567.865,
-          "median": 564.242,
-          "minimum": 562.722,
+          "maximum": 887.5,
+          "median": 823.213,
+          "minimum": 802.517,
           "n": 3
         }
       },
@@ -1445,36 +921,49 @@
     },
     {
       "arm": "bridge-graph",
-      "case": "head",
+      "case": "working",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
+        "passed": 3,
         "source_citation": 3,
-        "test_citation": 0
+        "test_citation": 3
       },
-      "graph_narrowed": 3,
+      "evidence_present": 3,
+      "graph_narrowed": 0,
       "graph_used": 3,
       "observed_rank": "cpu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 1107.3776,
+        "median": 620.798,
+        "minimum": 127.9952,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "mixed",
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": 83.381,
+        "median": -519.624,
+        "minimum": -909.756,
+        "n": 3
+      },
+      "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.09,
-          "median": 0.09,
-          "minimum": 0.089,
+          "maximum": 0.158,
+          "median": 0.145,
+          "minimum": 0.144,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 4.0518,
-          "median": 4.0072,
-          "minimum": 3.9535,
+          "maximum": 14.6599,
+          "median": 14.5737,
+          "minimum": 13.9405,
           "n": 3
         },
         "knowledge_candidates_after": {
-          "maximum": 10,
-          "median": 10,
-          "minimum": 10,
+          "maximum": 72,
+          "median": 72,
+          "minimum": 72,
           "n": 3
         },
         "knowledge_candidates_before": {
@@ -1490,69 +979,69 @@
           "n": 3
         },
         "knowledge_lookup_ms": {
-          "maximum": 0.125,
-          "median": 0.114,
-          "minimum": 0.085,
+          "maximum": 0.117,
+          "median": 0.108,
+          "minimum": 0.105,
           "n": 3
         },
         "model_ms": {
-          "maximum": 24996.316,
-          "median": 23528.076,
-          "minimum": 22567.841,
+          "maximum": 8329.847,
+          "median": 8197.603,
+          "minimum": 8117.353,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 713.805,
-          "median": 652.966,
-          "minimum": 643.016,
+          "maximum": 930.217,
+          "median": 808.138,
+          "minimum": 790.334,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 81,
-          "median": 74,
-          "minimum": 72,
+          "maximum": 77,
+          "median": 77,
+          "minimum": 77,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 144.3391,
-          "median": 142.9793,
-          "minimum": 142.2032,
+          "maximum": 324.837,
+          "median": 306.0085,
+          "minimum": 301.0313,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 694,
-          "median": 694,
-          "minimum": 694,
+          "maximum": 854,
+          "median": 854,
+          "minimum": 854,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 0.005,
-          "median": 0.005,
-          "minimum": 0.005,
+          "maximum": 0.009,
+          "median": 0.008,
+          "minimum": 0.007,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 697.506,
-          "median": 636.39,
-          "minimum": 625.691,
+          "maximum": 906.834,
+          "median": 787.486,
+          "minimum": 768.284,
           "n": 3
         },
         "total_ms": {
-          "maximum": 25710.121,
-          "median": 24171.092,
-          "minimum": 23220.807,
+          "maximum": 9260.064,
+          "median": 9005.741,
+          "minimum": 8907.687,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 5021.4124,
-          "median": 5018.0076,
-          "minimum": 5000.1748,
+          "maximum": 2942.2645,
+          "median": 2897.8845,
+          "minimum": 2854.6455,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 702.121,
-          "median": 640.926,
-          "minimum": 630.175,
+          "maximum": 918.05,
+          "median": 798.181,
+          "minimum": 780.463,
           "n": 3
         }
       },
@@ -1560,30 +1049,38 @@
     },
     {
       "arm": "bridge-npu",
-      "case": "head",
+      "case": "working",
       "checks_passed": {
-        "behavior_correct": 0,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 2139.6206,
+        "median": 1781.782,
+        "minimum": 1292.8752,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "mixed",
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
+      "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.096,
-          "median": 0.094,
-          "minimum": 0.089,
+          "maximum": 0.159,
+          "median": 0.145,
+          "minimum": 0.139,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 4.065,
-          "median": 4.0342,
-          "minimum": 3.9855,
+          "maximum": 14.2635,
+          "median": 14.2225,
+          "minimum": 14.2178,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -1591,63 +1088,63 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 33449.737,
-          "median": 33208.78,
-          "minimum": 32990.573,
+          "maximum": 8865.296,
+          "median": 8731.534,
+          "minimum": 8728.739,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 1117.749,
-          "median": 1108.569,
-          "minimum": 1076.685,
+          "maximum": 1441.882,
+          "median": 1427.011,
+          "minimum": 1337.137,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 115,
-          "median": 115,
-          "minimum": 115,
+          "maximum": 86,
+          "median": 86,
+          "minimum": 86,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 134.4531,
-          "median": 132.4568,
-          "minimum": 131.728,
+          "maximum": 326.15,
+          "median": 324.9788,
+          "minimum": 317.0948,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 626,
-          "median": 626,
-          "minimum": 626,
+          "maximum": 842,
+          "median": 842,
+          "minimum": 842,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 520.037,
-          "median": 518.454,
-          "minimum": 518.273,
+          "maximum": 622.467,
+          "median": 620.967,
+          "minimum": 606.713,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 580.13,
-          "median": 572.954,
-          "minimum": 539.777,
+          "maximum": 812.363,
+          "median": 786.315,
+          "minimum": 694.627,
           "n": 3
         },
         "total_ms": {
-          "maximum": 34567.486,
-          "median": 34317.349,
-          "minimum": 34067.258,
+          "maximum": 10292.307,
+          "median": 10170.621,
+          "minimum": 10068.671,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 4909.8213,
-          "median": 4905.8822,
-          "minimum": 4813.705,
+          "maximum": 2864.7511,
+          "median": 2751.3724,
+          "minimum": 2723.2632,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 1105.049,
-          "median": 1096.804,
-          "minimum": 1064.515,
+          "maximum": 1429.628,
+          "median": 1418.578,
+          "minimum": 1327.527,
           "n": 3
         }
       },
@@ -1655,36 +1152,49 @@
     },
     {
       "arm": "bridge-npu-graph",
-      "case": "head",
+      "case": "working",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
+        "passed": 3,
         "source_citation": 3,
-        "test_citation": 0
+        "test_citation": 3
       },
-      "graph_narrowed": 3,
+      "evidence_present": 3,
+      "graph_narrowed": 0,
       "graph_used": 3,
       "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 2551.0462,
+        "median": 2495.7596,
+        "minimum": 2275.652,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
-      "placement": "mixed",
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": 1258.171,
+        "median": 493.87,
+        "minimum": 356.139,
+        "n": 3
+      },
+      "placement": "arc",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.087,
-          "median": 0.087,
-          "minimum": 0.086,
+          "maximum": 0.145,
+          "median": 0.143,
+          "minimum": 0.142,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 4.0437,
-          "median": 4.024,
-          "minimum": 3.9356,
+          "maximum": 14.2499,
+          "median": 13.7802,
+          "minimum": 12.9464,
           "n": 3
         },
         "knowledge_candidates_after": {
-          "maximum": 10,
-          "median": 10,
-          "minimum": 10,
+          "maximum": 72,
+          "median": 72,
+          "minimum": 72,
           "n": 3
         },
         "knowledge_candidates_before": {
@@ -1700,69 +1210,69 @@
           "n": 3
         },
         "knowledge_lookup_ms": {
-          "maximum": 0.089,
-          "median": 0.088,
-          "minimum": 0.078,
+          "maximum": 0.122,
+          "median": 0.111,
+          "minimum": 0.093,
           "n": 3
         },
         "model_ms": {
-          "maximum": 23873.123,
-          "median": 23468.799,
-          "minimum": 23261.576,
+          "maximum": 9794.888,
+          "median": 9105.655,
+          "minimum": 8954.512,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 852.248,
-          "median": 846.136,
-          "minimum": 824.076,
+          "maximum": 1633.904,
+          "median": 1608.029,
+          "minimum": 1542.791,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 75,
-          "median": 75,
-          "minimum": 75,
+          "maximum": 86,
+          "median": 86,
+          "minimum": 86,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 146.3072,
-          "median": 143.8248,
-          "minimum": 143.25,
+          "maximum": 331.4468,
+          "median": 324.6335,
+          "minimum": 298.5287,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 697,
-          "median": 697,
-          "minimum": 697,
+          "maximum": 892,
+          "median": 892,
+          "minimum": 892,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 193.736,
-          "median": 191.772,
-          "minimum": 191.77,
+          "maximum": 611.819,
+          "median": 602.416,
+          "minimum": 585.033,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 644.147,
-          "median": 636.626,
-          "minimum": 615.934,
+          "maximum": 1023.963,
+          "median": 983.686,
+          "minimum": 906.409,
           "n": 3
         },
         "total_ms": {
-          "maximum": 24697.199,
-          "median": 24321.047,
-          "minimum": 24107.712,
+          "maximum": 11428.792,
+          "median": 10648.446,
+          "minimum": 10562.541,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 5047.424,
-          "median": 5027.059,
-          "minimum": 4945.9602,
+          "maximum": 3197.6408,
+          "median": 2964.262,
+          "minimum": 2909.832,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 840.49,
-          "median": 835.421,
-          "minimum": 812.144,
+          "maximum": 1620.207,
+          "median": 1596.96,
+          "minimum": 1530.799,
           "n": 3
         }
       },
@@ -1770,25 +1280,28 @@
     },
     {
       "arm": "direct-replay",
-      "case": "working",
+      "case": "head",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "mixed",
       "repeats": 3,
       "timings": {
         "code_map_ms": null,
         "decode_tps": {
-          "maximum": 4.0447,
-          "median": 4.0024,
-          "minimum": 3.7358,
+          "maximum": 3.9355,
+          "median": 3.9097,
+          "minimum": 3.8112,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -1796,51 +1309,51 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 28791.9407,
-          "median": 28465.2028,
-          "minimum": 26153.2547,
+          "maximum": 28967.6677,
+          "median": 27925.8304,
+          "minimum": 27795.058,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 0.7216,
-          "median": 0.7111,
-          "minimum": 0.6219,
+          "maximum": 0.8721,
+          "median": 0.7428,
+          "minimum": 0.7418,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 96,
-          "median": 96,
-          "minimum": 80,
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 144.6005,
-          "median": 143.2245,
-          "minimum": 142.094,
+          "maximum": 156.6074,
+          "median": 155.4168,
+          "minimum": 141.543,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 692,
-          "median": 692,
-          "minimum": 692,
+          "maximum": 775,
+          "median": 775,
+          "minimum": 775,
           "n": 3
         },
         "rank_ms": null,
         "snapshot_ms": null,
         "total_ms": {
-          "maximum": 28792.6518,
-          "median": 28465.8247,
-          "minimum": 26153.9763,
+          "maximum": 28968.5398,
+          "median": 27926.5732,
+          "minimum": 27795.7998,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 5025.4098,
-          "median": 4986.304,
-          "minimum": 4963.0621,
+          "maximum": 5578.604,
+          "median": 5174.5547,
+          "minimum": 5132.8986,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 0.0002,
+          "maximum": 0.0003,
           "median": 0.0002,
           "minimum": 0.0001,
           "n": 3
@@ -1850,25 +1363,28 @@
     },
     {
       "arm": "direct-file-preview",
-      "case": "working",
+      "case": "head",
       "checks_passed": {
-        "behavior_correct": 0,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "mixed",
       "repeats": 3,
       "timings": {
         "code_map_ms": null,
         "decode_tps": {
-          "maximum": 4.0234,
-          "median": 3.9836,
-          "minimum": 3.9814,
+          "maximum": 4.0067,
+          "median": 3.969,
+          "minimum": 3.9552,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -1876,53 +1392,686 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 30327.9337,
-          "median": 30228.9784,
-          "minimum": 29973.1256,
+          "maximum": 26837.6204,
+          "median": 26607.8606,
+          "minimum": 26320.9182,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 45.0869,
-          "median": 45.0302,
-          "minimum": 43.5402,
+          "maximum": 59.6962,
+          "median": 55.091,
+          "minimum": 52.8108,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 101,
-          "median": 101,
-          "minimum": 101,
+          "maximum": 86,
+          "median": 86,
+          "minimum": 86,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 153.4491,
-          "median": 152.8503,
-          "minimum": 150.9027,
+          "maximum": 154.4741,
+          "median": 153.052,
+          "minimum": 147.2621,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 757,
-          "median": 757,
-          "minimum": 757,
+          "maximum": 760,
+          "median": 760,
+          "minimum": 760,
           "n": 3
         },
         "rank_ms": null,
         "snapshot_ms": null,
         "total_ms": {
-          "maximum": 30371.4739,
-          "median": 30274.0086,
-          "minimum": 30018.2125,
+          "maximum": 26892.7114,
+          "median": 26667.5568,
+          "minimum": 26373.729,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 5173.7524,
-          "median": 5093.2159,
-          "minimum": 5083.8389,
+          "maximum": 5309.3755,
+          "median": 5149.0861,
+          "minimum": 5072.5439,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 44.3979,
-          "median": 44.3379,
-          "minimum": 42.8476,
+          "maximum": 59.0541,
+          "median": 54.3832,
+          "minimum": 52.0825,
+          "n": 3
+        }
+      },
+      "valid_response_contracts": 3
+    },
+    {
+      "arm": "bridge-baseline",
+      "case": "head",
+      "checks_passed": {
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
+      },
+      "evidence_present": 3,
+      "graph_narrowed": 0,
+      "graph_used": 0,
+      "observed_rank": "cpu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 4345.103,
+        "median": 2177.9112,
+        "minimum": 158.4506,
+        "n": 3
+      },
+      "paired_total_delta_vs_identical_direct_ms": {
+        "maximum": 2792.2588,
+        "median": 1049.6682,
+        "minimum": -1917.3778,
+        "n": 3
+      },
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
+      "placement": "mixed",
+      "repeats": 3,
+      "timings": {
+        "code_map_ms": {
+          "maximum": 0.154,
+          "median": 0.147,
+          "minimum": 0.146,
+          "n": 3
+        },
+        "decode_tps": {
+          "maximum": 4.1599,
+          "median": 3.8563,
+          "minimum": 3.635,
+          "n": 3
+        },
+        "knowledge_candidates_after": null,
+        "knowledge_candidates_before": null,
+        "knowledge_excerpts": null,
+        "knowledge_lookup_ms": null,
+        "model_ms": {
+          "maximum": 30099.749,
+          "median": 28265.607,
+          "minimum": 26415.15,
+          "n": 3
+        },
+        "non_model_ms": {
+          "maximum": 636.012,
+          "median": 619.083,
+          "minimum": 579.861,
+          "n": 3
+        },
+        "output_tokens": {
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
+          "n": 3
+        },
+        "prefill_tps": {
+          "maximum": 161.3727,
+          "median": 156.1664,
+          "minimum": 141.4703,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "maximum": 775,
+          "median": 775,
+          "minimum": 775,
+          "n": 3
+        },
+        "rank_ms": {
+          "maximum": 0.009,
+          "median": 0.008,
+          "minimum": 0.007,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "maximum": 612.063,
+          "median": 596.305,
+          "minimum": 554.216,
+          "n": 3
+        },
+        "total_ms": {
+          "maximum": 30718.832,
+          "median": 28845.468,
+          "minimum": 27051.162,
+          "n": 3
+        },
+        "ttft_ms": {
+          "maximum": 5582.9916,
+          "median": 5145.1343,
+          "minimum": 4987.6245,
+          "n": 3
+        },
+        "until_model_ms": {
+          "maximum": 622.265,
+          "median": 606.286,
+          "minimum": 563.408,
+          "n": 3
+        }
+      },
+      "valid_response_contracts": 3
+    },
+    {
+      "arm": "bridge-graph",
+      "case": "head",
+      "checks_passed": {
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
+      },
+      "evidence_present": 3,
+      "graph_narrowed": 3,
+      "graph_used": 3,
+      "observed_rank": "cpu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 2306.723,
+        "median": 1537.5052,
+        "minimum": 857.6126,
+        "n": 3
+      },
+      "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": 699.162,
+        "median": -640.406,
+        "minimum": -2038.38,
+        "n": 3
+      },
+      "placement": "mixed",
+      "repeats": 3,
+      "timings": {
+        "code_map_ms": {
+          "maximum": 0.213,
+          "median": 0.143,
+          "minimum": 0.141,
+          "n": 3
+        },
+        "decode_tps": {
+          "maximum": 4.0574,
+          "median": 3.9801,
+          "minimum": 3.9295,
+          "n": 3
+        },
+        "knowledge_candidates_after": {
+          "maximum": 10,
+          "median": 10,
+          "minimum": 10,
+          "n": 3
+        },
+        "knowledge_candidates_before": {
+          "maximum": 72,
+          "median": 72,
+          "minimum": 72,
+          "n": 3
+        },
+        "knowledge_excerpts": {
+          "maximum": 2,
+          "median": 2,
+          "minimum": 2,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "maximum": 0.133,
+          "median": 0.107,
+          "minimum": 0.095,
+          "n": 3
+        },
+        "model_ms": {
+          "maximum": 27995.697,
+          "median": 27524.664,
+          "minimum": 27059.645,
+          "n": 3
+        },
+        "non_model_ms": {
+          "maximum": 690.679,
+          "median": 684.755,
+          "minimum": 680.398,
+          "n": 3
+        },
+        "output_tokens": {
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
+          "n": 3
+        },
+        "prefill_tps": {
+          "maximum": 162.8504,
+          "median": 160.8863,
+          "minimum": 155.134,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "maximum": 803,
+          "median": 803,
+          "minimum": 803,
+          "n": 3
+        },
+        "rank_ms": {
+          "maximum": 0.008,
+          "median": 0.008,
+          "minimum": 0.007,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "maximum": 668.997,
+          "median": 661.995,
+          "minimum": 658.131,
+          "n": 3
+        },
+        "total_ms": {
+          "maximum": 28680.452,
+          "median": 28205.062,
+          "minimum": 27750.324,
+          "n": 3
+        },
+        "ttft_ms": {
+          "maximum": 5340.5106,
+          "median": 5142.3118,
+          "minimum": 5084.3468,
+          "n": 3
+        },
+        "until_model_ms": {
+          "maximum": 678.79,
+          "median": 668.2,
+          "minimum": 665.787,
+          "n": 3
+        }
+      },
+      "valid_response_contracts": 3
+    },
+    {
+      "arm": "bridge-npu",
+      "case": "head",
+      "checks_passed": {
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
+      },
+      "evidence_present": 3,
+      "graph_narrowed": 0,
+      "graph_used": 0,
+      "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 2470.947,
+        "median": 2261.7972,
+        "minimum": 1783.2206,
+        "n": 3
+      },
+      "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
+      "placement": "mixed",
+      "repeats": 3,
+      "timings": {
+        "code_map_ms": {
+          "maximum": 0.148,
+          "median": 0.148,
+          "minimum": 0.138,
+          "n": 3
+        },
+        "decode_tps": {
+          "maximum": 3.9857,
+          "median": 3.9628,
+          "minimum": 3.9558,
+          "n": 3
+        },
+        "knowledge_candidates_after": null,
+        "knowledge_candidates_before": null,
+        "knowledge_excerpts": null,
+        "knowledge_lookup_ms": null,
+        "model_ms": {
+          "maximum": 27697.252,
+          "median": 27630.495,
+          "minimum": 27430.996,
+          "n": 3
+        },
+        "non_model_ms": {
+          "maximum": 1244.936,
+          "median": 1232.102,
+          "minimum": 1214.181,
+          "n": 3
+        },
+        "output_tokens": {
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
+          "n": 3
+        },
+        "prefill_tps": {
+          "maximum": 161.9959,
+          "median": 160.7979,
+          "minimum": 156.7619,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "maximum": 791,
+          "median": 791,
+          "minimum": 791,
+          "n": 3
+        },
+        "rank_ms": {
+          "maximum": 625.494,
+          "median": 618.546,
+          "minimum": 618.482,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "maximum": 596.268,
+          "median": 586.833,
+          "minimum": 574.067,
+          "n": 3
+        },
+        "total_ms": {
+          "maximum": 28929.354,
+          "median": 28844.676,
+          "minimum": 28675.932,
+          "n": 3
+        },
+        "ttft_ms": {
+          "maximum": 5212.1511,
+          "median": 5099.3091,
+          "minimum": 5067.2166,
+          "n": 3
+        },
+        "until_model_ms": {
+          "maximum": 1232.006,
+          "median": 1215.898,
+          "minimum": 1203.222,
+          "n": 3
+        }
+      },
+      "valid_response_contracts": 3
+    },
+    {
+      "arm": "bridge-npu-graph",
+      "case": "head",
+      "checks_passed": {
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
+      },
+      "evidence_present": 3,
+      "graph_narrowed": 3,
+      "graph_used": 3,
+      "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 2581.717,
+        "median": 2546.6292,
+        "minimum": 1805.8666,
+        "n": 3
+      },
+      "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": 284.832,
+        "median": 110.77,
+        "minimum": 22.646,
+        "n": 3
+      },
+      "placement": "mixed",
+      "repeats": 3,
+      "timings": {
+        "code_map_ms": {
+          "maximum": 0.151,
+          "median": 0.143,
+          "minimum": 0.137,
+          "n": 3
+        },
+        "decode_tps": {
+          "maximum": 3.9499,
+          "median": 3.9303,
+          "minimum": 3.8839,
+          "n": 3
+        },
+        "knowledge_candidates_after": {
+          "maximum": 10,
+          "median": 10,
+          "minimum": 10,
+          "n": 3
+        },
+        "knowledge_candidates_before": {
+          "maximum": 72,
+          "median": 72,
+          "minimum": 72,
+          "n": 3
+        },
+        "knowledge_excerpts": {
+          "maximum": 2,
+          "median": 2,
+          "minimum": 2,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "maximum": 0.117,
+          "median": 0.083,
+          "minimum": 0.076,
+          "n": 3
+        },
+        "model_ms": {
+          "maximum": 28260.183,
+          "median": 28006.423,
+          "minimum": 27743.415,
+          "n": 3
+        },
+        "non_model_ms": {
+          "maximum": 955.163,
+          "median": 954.003,
+          "minimum": 949.023,
+          "n": 3
+        },
+        "output_tokens": {
+          "maximum": 90,
+          "median": 90,
+          "minimum": 90,
+          "n": 3
+        },
+        "prefill_tps": {
+          "maximum": 163.6587,
+          "median": 159.6058,
+          "minimum": 159.4707,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "maximum": 819,
+          "median": 819,
+          "minimum": 819,
+          "n": 3
+        },
+        "rank_ms": {
+          "maximum": 264.517,
+          "median": 262.214,
+          "minimum": 256.704,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "maximum": 675.152,
+          "median": 672.459,
+          "minimum": 660.36,
+          "n": 3
+        },
+        "total_ms": {
+          "maximum": 29214.186,
+          "median": 28955.446,
+          "minimum": 28698.578,
+          "n": 3
+        },
+        "ttft_ms": {
+          "maximum": 5330.1983,
+          "median": 5313.2755,
+          "minimum": 5172.3643,
+          "n": 3
+        },
+        "until_model_ms": {
+          "maximum": 942.832,
+          "median": 941.568,
+          "minimum": 934.726,
+          "n": 3
+        }
+      },
+      "valid_response_contracts": 3
+    },
+    {
+      "arm": "direct-replay",
+      "case": "working",
+      "checks_passed": {
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
+      },
+      "evidence_present": 3,
+      "graph_narrowed": 0,
+      "graph_used": 0,
+      "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
+      "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
+      "placement": "mixed",
+      "repeats": 3,
+      "timings": {
+        "code_map_ms": null,
+        "decode_tps": {
+          "maximum": 4.0379,
+          "median": 4.0023,
+          "minimum": 3.867,
+          "n": 3
+        },
+        "knowledge_candidates_after": null,
+        "knowledge_candidates_before": null,
+        "knowledge_excerpts": null,
+        "knowledge_lookup_ms": null,
+        "model_ms": {
+          "maximum": 25325.7743,
+          "median": 24525.4853,
+          "minimum": 24082.9974,
+          "n": 3
+        },
+        "non_model_ms": {
+          "maximum": 0.7487,
+          "median": 0.6899,
+          "minimum": 0.6808,
+          "n": 3
+        },
+        "output_tokens": {
+          "maximum": 77,
+          "median": 77,
+          "minimum": 77,
+          "n": 3
+        },
+        "prefill_tps": {
+          "maximum": 163.608,
+          "median": 155.5989,
+          "minimum": 150.5695,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "maximum": 826,
+          "median": 826,
+          "minimum": 826,
+          "n": 3
+        },
+        "rank_ms": null,
+        "snapshot_ms": null,
+        "total_ms": {
+          "maximum": 25326.4551,
+          "median": 24526.234,
+          "minimum": 24083.6873,
+          "n": 3
+        },
+        "ttft_ms": {
+          "maximum": 5666.1174,
+          "median": 5489.7684,
+          "minimum": 5231.1192,
+          "n": 3
+        },
+        "until_model_ms": {
+          "maximum": 0.0005,
+          "median": 0.0003,
+          "minimum": 0.0002,
+          "n": 3
+        }
+      },
+      "valid_response_contracts": 3
+    },
+    {
+      "arm": "direct-file-preview",
+      "case": "working",
+      "checks_passed": {
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
+      },
+      "evidence_present": 3,
+      "graph_narrowed": 0,
+      "graph_used": 0,
+      "observed_rank": "none",
+      "paired_total_delta_vs_direct_preview_ms": null,
+      "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
+      "placement": "mixed",
+      "repeats": 3,
+      "timings": {
+        "code_map_ms": null,
+        "decode_tps": {
+          "maximum": 4.0491,
+          "median": 4.0463,
+          "minimum": 3.9851,
+          "n": 3
+        },
+        "knowledge_candidates_after": null,
+        "knowledge_candidates_before": null,
+        "knowledge_excerpts": null,
+        "knowledge_lookup_ms": null,
+        "model_ms": {
+          "maximum": 24741.3422,
+          "median": 24638.1655,
+          "minimum": 24387.2904,
+          "n": 3
+        },
+        "non_model_ms": {
+          "maximum": 52.5805,
+          "median": 48.9829,
+          "minimum": 48.4808,
+          "n": 3
+        },
+        "output_tokens": {
+          "maximum": 78,
+          "median": 78,
+          "minimum": 78,
+          "n": 3
+        },
+        "prefill_tps": {
+          "maximum": 163.4785,
+          "median": 161.6906,
+          "minimum": 156.4664,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "maximum": 846,
+          "median": 846,
+          "minimum": 846,
+          "n": 3
+        },
+        "rank_ms": null,
+        "snapshot_ms": null,
+        "total_ms": {
+          "maximum": 24789.823,
+          "median": 24690.746,
+          "minimum": 24436.2733,
+          "n": 3
+        },
+        "ttft_ms": {
+          "maximum": 5573.3395,
+          "median": 5389.4214,
+          "minimum": 5330.2472,
+          "n": 3
+        },
+        "until_model_ms": {
+          "maximum": 51.9362,
+          "median": 48.2345,
+          "minimum": 47.6495,
           "n": 3
         }
       },
@@ -1933,32 +2082,40 @@
       "case": "working",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "cpu",
-      "paired_total_delta_vs_identical_direct_ms": {
-        "maximum": 3219.7147,
-        "median": 933.4703,
-        "minimum": -3775.0788,
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 3334.868,
+        "median": 267.074,
+        "minimum": 171.1467,
         "n": 3
       },
+      "paired_total_delta_vs_identical_direct_ms": {
+        "maximum": 3598.457,
+        "median": 523.7327,
+        "minimum": -368.6351,
+        "n": 3
+      },
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "mixed",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.175,
-          "median": 0.085,
-          "minimum": 0.085,
+          "maximum": 0.141,
+          "median": 0.09,
+          "minimum": 0.082,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 4.0639,
-          "median": 4.0118,
-          "minimum": 4.0027,
+          "maximum": 4.061,
+          "median": 4.0054,
+          "minimum": 3.9924,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -1966,63 +2123,63 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 28774.573,
-          "median": 28721.952,
-          "minimum": 24391.845,
+          "maximum": 27456.108,
+          "median": 24336.986,
+          "minimum": 23946.237,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 651.739,
-          "median": 625.728,
-          "minimum": 624.722,
+          "maximum": 668.583,
+          "median": 661.183,
+          "minimum": 620.834,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 96,
-          "median": 96,
-          "minimum": 80,
+          "maximum": 90,
+          "median": 77,
+          "minimum": 77,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 146.0434,
-          "median": 143.663,
-          "minimum": 142.1983,
+          "maximum": 164.6135,
+          "median": 164.373,
+          "minimum": 161.2035,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 692,
-          "median": 692,
-          "minimum": 692,
+          "maximum": 826,
+          "median": 826,
+          "minimum": 826,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 0.006,
+          "maximum": 0.008,
           "median": 0.006,
           "minimum": 0.006,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 633.667,
-          "median": 607.756,
-          "minimum": 606.507,
+          "maximum": 643.932,
+          "median": 638.499,
+          "minimum": 602.271,
           "n": 3
         },
         "total_ms": {
-          "maximum": 29399.295,
-          "median": 29373.691,
-          "minimum": 25017.573,
+          "maximum": 28124.691,
+          "median": 24957.82,
+          "minimum": 24607.42,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 5012.1008,
-          "median": 4998.7272,
-          "minimum": 4918.7768,
+          "maximum": 5267.9265,
+          "median": 5196.3653,
+          "minimum": 5193.0891,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 639.463,
-          "median": 613.202,
-          "minimum": 612.058,
+          "maximum": 653.792,
+          "median": 646.13,
+          "minimum": 608.825,
           "n": 3
         }
       },
@@ -2033,27 +2190,40 @@
       "case": "working",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 3,
       "observed_rank": "cpu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 1051.685,
+        "median": 718.4247,
+        "minimum": 225.516,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": 784.611,
+        "median": 547.278,
+        "minimum": -3109.352,
+        "n": 3
+      },
       "placement": "mixed",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.148,
-          "median": 0.085,
-          "minimum": 0.076,
+          "maximum": 0.147,
+          "median": 0.142,
+          "minimum": 0.091,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 4.0587,
-          "median": 4.0231,
-          "minimum": 3.987,
+          "maximum": 4.0462,
+          "median": 4.0208,
+          "minimum": 3.9672,
           "n": 3
         },
         "knowledge_candidates_after": {
@@ -2075,69 +2245,69 @@
           "n": 3
         },
         "knowledge_lookup_ms": {
-          "maximum": 0.101,
-          "median": 0.096,
-          "minimum": 0.071,
+          "maximum": 0.114,
+          "median": 0.106,
+          "minimum": 0.093,
           "n": 3
         },
         "model_ms": {
-          "maximum": 29135.328,
-          "median": 28736.735,
-          "minimum": 24886.016,
+          "maximum": 24998.895,
+          "median": 24408.219,
+          "minimum": 24267.269,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 699.748,
-          "median": 699.506,
-          "minimum": 698.673,
+          "maximum": 748.07,
+          "median": 746.479,
+          "minimum": 743.536,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 96,
-          "median": 96,
-          "minimum": 80,
+          "maximum": 77,
+          "median": 77,
+          "minimum": 77,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 151.3463,
-          "median": 143.8221,
-          "minimum": 140.8443,
+          "maximum": 166.2159,
+          "median": 155.8486,
+          "minimum": 149.8912,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 745,
-          "median": 745,
-          "minimum": 745,
+          "maximum": 854,
+          "median": 854,
+          "minimum": 854,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 0.007,
-          "median": 0.006,
-          "minimum": 0.005,
+          "maximum": 0.009,
+          "median": 0.008,
+          "minimum": 0.006,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 682.342,
-          "median": 680.567,
-          "minimum": 680.245,
+          "maximum": 725.858,
+          "median": 722.555,
+          "minimum": 719.303,
           "n": 3
         },
         "total_ms": {
-          "maximum": 29834.001,
-          "median": 29436.241,
-          "minimum": 25585.764,
+          "maximum": 25742.431,
+          "median": 25154.698,
+          "minimum": 25015.339,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 5391.6252,
-          "median": 5290.8056,
-          "minimum": 5090.3846,
+          "maximum": 5803.2765,
+          "median": 5582.9371,
+          "minimum": 5323.3227,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 687.831,
-          "median": 687.397,
-          "minimum": 686.194,
+          "maximum": 732.876,
+          "median": 732.726,
+          "minimum": 731.854,
           "n": 3
         }
       },
@@ -2148,27 +2318,35 @@
       "case": "working",
       "checks_passed": {
         "behavior_correct": 3,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 0,
       "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 3420.8517,
+        "median": 3288.056,
+        "minimum": 3060.638,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": null,
       "placement": "mixed",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.095,
-          "median": 0.089,
-          "minimum": 0.082,
+          "maximum": 0.148,
+          "median": 0.142,
+          "minimum": 0.087,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 4.0413,
-          "median": 3.9968,
-          "minimum": 3.9773,
+          "maximum": 4.0059,
+          "median": 3.9982,
+          "minimum": 3.9601,
           "n": 3
         },
         "knowledge_candidates_after": null,
@@ -2176,63 +2354,63 @@
         "knowledge_excerpts": null,
         "knowledge_lookup_ms": null,
         "model_ms": {
-          "maximum": 28855.887,
-          "median": 28704.885,
-          "minimum": 28505.21,
+          "maximum": 26832.97,
+          "median": 26585.669,
+          "minimum": 26562.493,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 1130.766,
-          "median": 1127.778,
-          "minimum": 1119.481,
+          "maximum": 1287.968,
+          "median": 1271.456,
+          "minimum": 1145.832,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 96,
-          "median": 96,
-          "minimum": 96,
+          "maximum": 86,
+          "median": 86,
+          "minimum": 86,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 142.457,
-          "median": 142.1467,
-          "minimum": 140.7834,
+          "maximum": 164.5188,
+          "median": 164.2783,
+          "minimum": 162.0973,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 677,
-          "median": 677,
-          "minimum": 677,
+          "maximum": 842,
+          "median": 842,
+          "minimum": 842,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 517.181,
-          "median": 512.994,
-          "minimum": 511.843,
+          "maximum": 630.422,
+          "median": 627.568,
+          "minimum": 523.3,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 596.2,
-          "median": 595.491,
-          "minimum": 591.63,
+          "maximum": 637.908,
+          "median": 619.621,
+          "minimum": 605.267,
           "n": 3
         },
         "total_ms": {
-          "maximum": 29983.665,
-          "median": 29835.651,
-          "minimum": 29624.691,
+          "maximum": 27978.802,
+          "median": 27857.125,
+          "minimum": 27850.461,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 4965.3228,
-          "median": 4942.8216,
-          "minimum": 4905.6681,
+          "maximum": 5346.5268,
+          "median": 5303.0463,
+          "minimum": 5281.5651,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 1118.559,
-          "median": 1114.651,
-          "minimum": 1108.997,
+          "maximum": 1275.673,
+          "median": 1260.372,
+          "minimum": 1135.653,
           "n": 3
         }
       },
@@ -2242,28 +2420,41 @@
       "arm": "bridge-npu-graph",
       "case": "working",
       "checks_passed": {
-        "behavior_correct": 2,
-        "passed": 0,
-        "source_citation": 0,
-        "test_citation": 0
+        "behavior_correct": 3,
+        "passed": 3,
+        "source_citation": 3,
+        "test_citation": 3
       },
+      "evidence_present": 3,
       "graph_narrowed": 0,
       "graph_used": 3,
       "observed_rank": "npu",
+      "paired_total_delta_vs_direct_preview_ms": {
+        "maximum": 4324.781,
+        "median": 3390.0967,
+        "minimum": 3170.269,
+        "n": 3
+      },
       "paired_total_delta_vs_identical_direct_ms": null,
+      "paired_total_delta_vs_same_rank_no_graph_ms": {
+        "maximum": 1036.725,
+        "median": 109.631,
+        "minimum": -30.755,
+        "n": 3
+      },
       "placement": "mixed",
       "repeats": 3,
       "timings": {
         "code_map_ms": {
-          "maximum": 0.086,
-          "median": 0.085,
-          "minimum": 0.081,
+          "maximum": 0.143,
+          "median": 0.137,
+          "minimum": 0.088,
           "n": 3
         },
         "decode_tps": {
-          "maximum": 4.0581,
-          "median": 4.0291,
-          "minimum": 3.9954,
+          "maximum": 4.032,
+          "median": 4.0205,
+          "minimum": 3.8902,
           "n": 3
         },
         "knowledge_candidates_after": {
@@ -2285,69 +2476,69 @@
           "n": 3
         },
         "knowledge_lookup_ms": {
-          "maximum": 0.079,
-          "median": 0.079,
-          "minimum": 0.074,
+          "maximum": 0.106,
+          "median": 0.09,
+          "minimum": 0.08,
           "n": 3
         },
         "model_ms": {
-          "maximum": 29213.708,
-          "median": 27253.508,
-          "minimum": 26977.305,
+          "maximum": 27805.786,
+          "median": 26598.385,
+          "minimum": 26490.154,
           "n": 3
         },
         "non_model_ms": {
-          "maximum": 1233.389,
-          "median": 1202.81,
-          "minimum": 1193.862,
+          "maximum": 1361.707,
+          "median": 1336.216,
+          "minimum": 1209.741,
           "n": 3
         },
         "output_tokens": {
-          "maximum": 97,
-          "median": 91,
-          "minimum": 89,
+          "maximum": 86,
+          "median": 86,
+          "minimum": 86,
           "n": 3
         },
         "prefill_tps": {
-          "maximum": 154.6063,
-          "median": 152.6489,
-          "minimum": 150.907,
+          "maximum": 171.8073,
+          "median": 170.4959,
+          "minimum": 155.3766,
           "n": 3
         },
         "prompt_tokens": {
-          "maximum": 750,
-          "median": 750,
-          "minimum": 750,
+          "maximum": 892,
+          "median": 892,
+          "minimum": 892,
           "n": 3
         },
         "rank_ms": {
-          "maximum": 515.048,
-          "median": 514.259,
-          "minimum": 508.179,
+          "maximum": 616.454,
+          "median": 609.579,
+          "minimum": 512.427,
           "n": 3
         },
         "snapshot_ms": {
-          "maximum": 708.476,
-          "median": 671.029,
-          "minimum": 663.24,
+          "maximum": 718.197,
+          "median": 705.729,
+          "minimum": 675.251,
           "n": 3
         },
         "total_ms": {
-          "maximum": 30416.518,
-          "median": 28447.37,
-          "minimum": 28210.694,
+          "maximum": 29015.527,
+          "median": 27960.092,
+          "minimum": 27826.37,
           "n": 3
         },
         "ttft_ms": {
-          "maximum": 5156.0598,
-          "median": 5097.4067,
-          "minimum": 5034.6901,
+          "maximum": 5927.2458,
+          "median": 5418.0016,
+          "minimum": 5377.8286,
           "n": 3
         },
         "until_model_ms": {
-          "maximum": 1222.583,
-          "median": 1191.193,
-          "minimum": 1183.294,
+          "maximum": 1346.784,
+          "median": 1325.807,
+          "minimum": 1195.177,
           "n": 3
         }
       },
@@ -2355,6 +2546,8 @@
     }
   ],
   "seed": 42,
-  "snapshot_utc": "2026-12-11T02:40:52+00:00",
-  "threads": 8
+  "snapshot_utc": "2026-12-11T07:01:46+00:00",
+  "speed_population": "passed-only",
+  "threads": 8,
+  "total_passed": 72
 }

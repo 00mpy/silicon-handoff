@@ -75,7 +75,7 @@ function Guide-Html([string]$File){
     $html=($md | ConvertFrom-Markdown).Html.Trim()
     if($File -eq 'benchmark-bridge-variation.md'){
         $html=$html.Replace('href="assets/direct-bridge-trials.csv.txt"', 'href="assets/direct-bridge-trials.csv.txt" download="direct-bridge-trials.csv"')
-        $html+='<p><a href="benchmark-scripts.html#direct-bridge">Browse the runner and exporter source</a>.</p>'
+        $html+='<p><a href="benchmark-scripts.html#direct-bridge">Browse current and historical runner/exporter source</a>.</p>'
     }
     $counter=[ref]0
     $html=[regex]::Replace($html,'(?s)<table>.*?</table>',{
@@ -92,7 +92,7 @@ $groups=[ordered]@{
     'launchers|Batch launchers'=@('scripts/Start-WarmBenchmarks.ps1','scripts/bench-models/Invoke-AllModelBatch.ps1','scripts/bench-models/Invoke-WarmBenchmark.ps1')
     'per-model|Individual model scripts'=@('scripts/bench-models/Run-bonsai-ptq1.ps1','scripts/bench-models/Run-bonsai-ptq1-mtp.ps1','scripts/bench-models/Run-bonsai-q2.ps1','scripts/bench-models/Run-bonsai-q2-mtp.ps1','scripts/bench-models/Run-qwen-iq2-s.ps1','scripts/bench-models/Run-qwen-iq2-xs.ps1','scripts/bench-models/Run-qwen-iq2-xxs.ps1')
     'engines|Measurement and report source'=@('scripts/run_warm_benchmarks.py','scripts/benchmark_reference.py','scripts/benchmark_warm_engine.py','scripts/benchmark_warm_bridge.py','scripts/warm_batch_compat.py','scripts/build_warm_benchmark_report.py','scripts/warm_benchmark_comparison.html')
-    'direct-bridge|Direct vs bridge: reproduction files'=@('guides/benchmark-bridge-variation.md','scripts/benchmark_warm_bridge_variation.py','scripts/export_direct_bridge_results.py')
+    'direct-bridge|Direct vs bridge: reproduction files'=@('guides/benchmark-bridge-variation.md','scripts/benchmark_warm_bridge_variation.py','scripts/export_direct_bridge_results.py','scripts/export_passed_bridge_results.py')
     'verification|Verification tests'=@('tests/test_benchmark_reference.py','tests/test_benchmark_warm_bridge.py','tests/test_benchmark_warm_engine.py','tests/test_run_warm_benchmarks.py','tests/test_warm_benchmark_report.py','tests/test_warm_benchmark_launcher.ps1')
 }
 $manifest=[Collections.Generic.List[string]]::new()
