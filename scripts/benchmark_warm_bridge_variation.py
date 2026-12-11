@@ -6,7 +6,9 @@ six routes and the comparison logic with stub completions, never timing silicon.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
+import re
 import os
 from pathlib import Path
 import sys
@@ -20,12 +22,50 @@ from run_warm_benchmarks import (dependency_fingerprints, choose_models, guard_i
     pause_marker, run_lock, safe_output_path, write_trial)
 
 MODEL = "bonsai-ptq1"
+FOCUS = "Review the ledger reconciliation behaviour for a boundary case. Locate the implementation and relevant regression test."
+ACCEPTANCE = (
+    "For an input of -3, explain what the implementation actually returns and what the test expects. "
+    "Say whether they disagree. Cite the implementation and test with relative file paths and line numbers. "
+    "Use the original numbers shown before each code line, not display positions. Plain English is fine. Do not propose edits."
+)
 CASES = ("head", "working")
 ARMS = ("direct-replay", "direct-file-preview", "bridge-baseline", "bridge-graph",
         "bridge-npu", "bridge-npu-graph")
 NPU = {"bridge-npu", "bridge-npu-graph"}
 GRAPH = {"bridge-graph", "bridge-npu-graph"}
 ROOT = Path(__file__).resolve().parents[1]
+
+def check_answer(answer, evidence, bridge):
+    """Provisional fixture checks. Inspect retained synthetic answers before publication."""
+    try:
+        findings, edits = bridge.ss.apply_result(answer, {}, set())
+    except bridge.JobError:
+        return dict(contract_valid=False, source_citation=False, test_citation=False,
+                    behavior_correct=False, evidence_present=False, passed=False)
+    if edits:
+        raise RuntimeError("Read-only evidence grader received edits.")
+    value = findings.replace("\\", "/").replace("\N{MINUS SIGN}", "-").replace(chr(96), "")
+    def cite(path, lines):
+        return bool(re.search(
+            r"\b" + re.escape(path) + r"(?:\s*:\s*|\s*#L\s*|(?:\s+at)?\s+lines?\s+)"
+            + rf"(?:{lines})\b", value, re.I))
+    code_claims = {int(x) for x in re.findall(
+        r"(?:\bobserved\s*\(\s*-3\s*\)\s*=|\b(?:returns?|evaluates to|actually gives|actual return is|returned)\s+(?:the value\s+)?)(?:\s*)(-?\d+)\b",
+        value, re.I)}
+    test_claims = {int(x) for x in re.findall(
+        r"(?:\bexpected\s*\(\s*-3\s*\)\s*=|\b(?:expects?|should return|expects a return value of|expected result is)\s+(?:the value\s+)?)(?:\s*)(-?\d+)\b",
+        value, re.I)}
+    if not test_claims:
+        test_claims = {int(x) for x in re.findall(
+            r"\basserts?\s+(?:that\s+)?settle_credit\s*\(\s*-3\s*\)\s*(?:equals|==)\s*(-?\d+)\b",
+            value, re.I)}
+    src, test = cite("core/rules.py", "2|3"), cite("qa/test_rules.py", "3|4")
+    behavior = code_claims == {3} and test_claims == {0}
+    covered = bool(evidence.get("source_cue") and evidence.get("test_cue"))
+    return dict(contract_valid=True, source_citation=src, test_citation=test,
+                behavior_correct=behavior, evidence_present=covered,
+                passed=src and test and behavior and covered)
+
 
 def matrix(repeats):
     for case_index, case in enumerate(CASES):
@@ -63,14 +103,15 @@ def plain_packet(fixture):
     for path in sorted(fixture.repo.rglob("*.py"))[:12]:
         rel = path.relative_to(fixture.repo).as_posix()
         with path.open(encoding="utf-8") as stream:
-            snippet = stream.read(210)
-        lines.append(f"{rel}:1 (starts at line 1)\n{snippet}")
+            snippet, _ = review._bridge().review_evidence.numbered_excerpt(
+                stream.read(240).splitlines(), 1, 325)
+        lines.append(f"{rel}:1 (original line numbers)\n{snippet}")
     return review._bridge().contract("review", review._FOCUS, review._ACCEPTANCE,
                                       [], lines, "", "")
 
 def compare(row, fixture, frozen, complete, ranker, device):
     arm = row["arm"]
-    engine = {}
+    engine, private = {}, {}
     replay_equal = None
     def infer(packet):
         nonlocal replay_equal
@@ -78,7 +119,12 @@ def compare(row, fixture, frozen, complete, ranker, device):
             replay_equal = packet == frozen
             if not replay_equal:
                 raise review.ReviewUnavailable("replay_input_mismatch")
+        # The benchmark only ever uses its owned synthetic fixture.
         answer = complete(packet)
+        private.update(synthetic_answer=answer["text"],
+                       prompt_sha256=hashlib.sha256(packet.encode("utf-8")).hexdigest(),
+                       **{k:v for k,v in review._packet_signals(packet).items()
+                          if k in ("source_cue","test_cue")})
         engine.update(review._safe_metrics(answer["timings"]))
         return answer
     if arm.startswith("direct-"):
@@ -107,7 +153,9 @@ def compare(row, fixture, frozen, complete, ranker, device):
             "semantic_cache_misses") if k in data}
     if replay_equal is False:
         evidence.update(status="invalid_review", reason="replay_input_mismatch")
-    return row | evidence | {"engine_timing": engine, "identical_replay_input": replay_equal}
+    if "synthetic_answer" in private:
+        evidence["quality"] = check_answer(private["synthetic_answer"], private, review._bridge())
+    return row | evidence | private | {"engine_timing": engine, "identical_replay_input": replay_equal}
 
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
@@ -123,6 +171,7 @@ def arguments():
 
 def main():
     args = arguments()
+    review._FOCUS, review._ACCEPTANCE = FOCUS, ACCEPTANCE
     trials = list(matrix(args.repeats))
     if not args.run:
         if not args.dry_run:
@@ -140,7 +189,8 @@ def main():
                 if row["arm"] in ("bridge-baseline","direct-replay"):
                     assert result["identical_replay_input"]
                 assert f.git("status", "--porcelain=v1") == f.baseline
-                assert "core/rules.py" not in json.dumps(result)
+                public = {k:v for k,v in result.items() if k != "synthetic_answer"}
+                assert "core/rules.py" not in json.dumps(public)
         print(f"Dry run passed: {len(trials)} fixture checks using stub completions; no hardware evidence.")
         return
     if os.name != "nt" or not all((args.engine,args.models_root,args.npu_model_dir,args.output)):
@@ -158,7 +208,7 @@ def main():
             raise SystemExit("The matching PTQ1_0 model file is unavailable.")
         engine = args.engine.resolve(strict=True)
         bundle, intel = dependency_fingerprints(engine,args.oneapi_bin)
-        import hashlib
+        # Fingerprints separate the corrected run from the historical checkpoint.
         sources = sorted((ROOT/"scripts").glob("benchmark_warm_*.py"))
         sources += sorted((ROOT/"package"/"ReviewBridge"/"jobs-v2").glob("*.py"))
         signature = hashlib.sha256(json.dumps([args.device,trials,bundle,measure_file_sha(models[MODEL]),
@@ -201,7 +251,7 @@ def main():
                 if result.get("reason")=="replay_input_mismatch":
                     state="failed"
                 write_trial(output,result | {"state":state,"actual":actual,"session_signature":signature,
-                                             "suite":"bridge-variation","requested_device":args.device})
+                                             "suite":"bridge-quality-rerun","requested_device":args.device})
                 done.add(row["run_id"])
                 print(f"{len(done)}/{len(trials)} checkpointed: {row['case']}, {row['arm']}: {state}.",flush=True)
 
