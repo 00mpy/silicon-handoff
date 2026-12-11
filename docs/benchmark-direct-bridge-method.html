@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/open-grove.svg">
+<title>Reproduce the direct-vs-bridge benchmark | Silicon Handoff</title>
+<meta name="description" content="Run the matched Windows direct versus review bridge trials, verify the controls and export private checkpoints as public-safe results.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/benchmark-direct-bridge-method.html">
+<meta property="og:title" content="Reproduce the direct-vs-bridge benchmark | Silicon Handoff">
+<meta property="og:description" content="Run the matched Windows direct versus review bridge trials, verify the controls and export private checkpoints as public-safe results.">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/benchmark-direct-bridge-method.html">
+<meta property="og:type" content="article">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://00mpy.github.io/silicon-handoff/benchmark-direct-bridge-method.html","name":"Reproduce the direct-vs-bridge benchmark | Silicon Handoff","description":"Run the matched Windows direct versus review bridge trials, verify the controls and export private checkpoints as public-safe results.","isPartOf":{"@type":"WebSite","name":"Silicon Handoff","url":"https://00mpy.github.io/silicon-handoff/"}}</script>
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/benchmarks.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="container mast"><a class="brand" href="index.html"><img src="assets/open-grove.svg" width="30" height="30" alt=""> Silicon Handoff</a><nav aria-label="Project pages"><a href="index.html">Home</a><a href="learn.html">Documentation</a><a href="workflow.html">Workflow map</a><a href="hardware.html">Windows setup</a><a href="benchmarks.html" aria-current="true">Benchmarks</a><a href="activity.html">Activity</a><a href="why.html">About the project</a></nav></div></header>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="container"><li><a href="index.html">Home</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li aria-current="page">Reproduce the direct-vs-bridge benchmark</li></ol></nav>
+<main id="main">
+<section class="hero-doc"><div class="container"><p class="eyebrow">Silicon Handoff benchmarks</p><h1>Reproduce the direct-vs-bridge benchmark</h1><p class="lead">Run the matched Windows direct versus review bridge trials, verify the controls and export private checkpoints as public-safe results.</p><nav class="bench-jumps" aria-label="Benchmark pages"><a href="benchmarks.html">Overview</a><a href="benchmark-comparison.html">Charts</a><a href="benchmark-results.html">Results table</a><a href="benchmark-method.html">Test method</a><a href="benchmark-scripts.html">Source scripts</a></nav></div></section>
+<section class="band"><div class="container doc-body bench-document"><p>Use the full Silicon Handoff repository on Windows. The <a href="benchmark-direct-bridge.html">report</a>, <a href="assets/direct-bridge-comparison.json">aggregate JSON</a> and <a href="assets/direct-bridge-trials.csv.txt" download="direct-bridge-trials.csv">72-trial CSV</a> are a dated snapshot, not reference performance for other machines.</p>
+<h2 id="what-is-compared">What is compared</h2>
+<p>Each placement runs two synthetic fixtures (committed and working-tree), three repeats and six routes. A direct replay uses the byte-identical baseline bridge prompt, prepared before the timer. A separate direct preview gathers fixed-order file excerpts and the working diff where applicable. The four bridge arms cross CPU text or NPU semantic ranking with the knowledge graph off or on. The NPU ranks inputs; it never generates the answer. A scored answer must cite both the expected code and test and describe the expected behaviour. Timing and answer accuracy are reported separately.</p>
+<p>The published run used one warmed Bonsai 2.5 27B PTQ1_0 on Intel Arc B390 with SYCL engine <code>b6-0e69697</code>, Windows Balanced, 4,096 context, eight threads, fresh prompt state, reasoning and MTP off, 256 output tokens max, seed 42 and temperature zero. Arc was verified at 65/65 GPU layers; mixed was 32/65 on Arc with CPU sharing generation. Prebuilding the identical input and warming are outside the timer. This does not include the OpenCode UI or broker transport. The input contract and source fixture code are in the public runner and its repository dependencies; recorded prompt/answer text is not published.</p>
+<h2 id="plan-rehearse-and-run">Plan, rehearse, and run</h2>
+<p>From the repository root, using the Python interpreter from a verified Silicon Handoff benchmark setup:</p>
+<pre><code class="language-powershell">python -B scripts/benchmark_warm_bridge_variation.py
+python -B scripts/benchmark_warm_bridge_variation.py --dry-run --repeats 1
+</code></pre>
+<p>The plan does not load a model. The dry run makes 12 synthetic route checks with stub completions. It verifies no hardware or timing. For physical tests, close other model and benchmark jobs, use a supported Windows SYCL llama-server, the matching Bonsai PTQ1_0 model, its oneAPI runtime, and a working OpenVINO/BGE NPU ranker. The entire matrix needs the NPU; do not repurpose it as a CPU-only benchmark. Use an empty local checkpoint directory outside the checkout and OneDrive. Set the variables below to your actual installation locations:</p>
+<pre><code class="language-powershell">$bench = 'D:/local-benchmark-output/direct-bridge'
+$engine = 'D:/example-ai/engine/bin/llama-server.exe'
+$models = 'D:/example-ai/models'
+$oneapi = 'D:/example-ai/oneapi/bin'
+$npu = 'D:/example-ai/npu-model'
+$common = @('--engine',$engine,'--models-root',$models,'--oneapi-bin',$oneapi,'--npu-model-dir',$npu)
+
+# Repeat until all 36 Arc trials are recorded, then run the mixed command.
+python -B scripts/benchmark_warm_bridge_variation.py @common --run --device arc --batch-size 10 --output &quot;$bench/arc-bridge-comparison.jsonl&quot;
+python -B scripts/benchmark_warm_bridge_variation.py @common --run --device mixed --batch-size 10 --output &quot;$bench/mixed-bridge-comparison.jsonl&quot;
+</code></pre>
+<p>Each invocation resumes from the matching checkpoint and runs at most ten new trials. Do not run placements concurrently. To pause before the next trial, create the matching <code>arc-bridge-comparison.pause</code> or <code>mixed-bridge-comparison.pause</code> beside its checkpoint. Remove that marker to resume. Different builds, files or settings can invalidate resume fingerprints; use a new checkpoint directory rather than mixing receipts. The publishing exporter verifies the original profile, including <code>b6-0e69697</code>; a different engine build needs a separate validated report, not the original dataset's label.</p>
+<h2 id="export-and-compare">Export and compare</h2>
+<p>With all 72 measured trials recorded, export into fresh filenames:</p>
+<pre><code class="language-powershell">python -B scripts/export_direct_bridge_results.py --checkpoint-root $bench --output &quot;$bench/aggregates.json&quot; --trials-csv &quot;$bench/trials.csv&quot;
+</code></pre>
+<p>The CSV includes only fixture and route labels, repetition, timing and token measurements, device/graph checks and answer-check flags. Empty cells mean not applicable or not reported, not zero. Time columns are milliseconds; throughput columns are tokens per second. Compare the same placement, case and repeat. Paired overhead is bridge baseline total minus direct-identical total for each matched repeat. The aggregate reports the median of those paired differences, not the difference between the two displayed medians. Keep local checkpoint, logs, machine paths, prompts and model answers private.</p><p><a href="benchmark-scripts.html#direct-bridge">Browse the runner and exporter source</a>.</p></div></section>
+</main>
+<footer class="site-footer"><div class="container"><span>Silicon Handoff</span><span><a href="benchmarks.html">Benchmark overview</a> · <a href="#top">Back to top</a></span></div></footer>
+</body>
+</html>

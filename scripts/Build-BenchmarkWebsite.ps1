@@ -70,7 +70,13 @@ function Guide-Html([string]$File){
     $md=$md.Replace('](warm-benchmarks.md)','](benchmark-method.html)').Replace('](warm-benchmark-results.md)','](benchmark-results.html)')
     $md=$md.Replace('](../docs/assets/benchmark-results.json)','](assets/benchmark-results.json)')
     $md=$md.Replace('](../scripts/bench-models)','](benchmark-scripts.html#per-model)')
+    $md=$md.Replace('https://00mpy.github.io/silicon-handoff/benchmark-direct-bridge.html','benchmark-direct-bridge.html')
+    $md=$md.Replace('](../docs/assets/direct-bridge-comparison.json)','](assets/direct-bridge-comparison.json)').Replace('](../docs/assets/direct-bridge-trials.csv.txt)','](assets/direct-bridge-trials.csv.txt)')
     $html=($md | ConvertFrom-Markdown).Html.Trim()
+    if($File -eq 'benchmark-bridge-variation.md'){
+        $html=$html.Replace('href="assets/direct-bridge-trials.csv.txt"', 'href="assets/direct-bridge-trials.csv.txt" download="direct-bridge-trials.csv"')
+        $html+='<p><a href="benchmark-scripts.html#direct-bridge">Browse the runner and exporter source</a>.</p>'
+    }
     $counter=[ref]0
     $html=[regex]::Replace($html,'(?s)<table>.*?</table>',{
         param($m)
@@ -81,10 +87,12 @@ function Guide-Html([string]$File){
 }
 Write-Page 'benchmark-method.html' 'Benchmark test method' 'The tests, hardware routes, warm-up rules and Windows commands used to reproduce this benchmark.' (Guide-Html 'warm-benchmarks.md')
 Write-Page 'benchmark-results.html' 'Warm benchmark results table' 'The full dated snapshot: case timings, observed settings and sample counts. No JavaScript is required.' (Guide-Html 'warm-benchmark-results.md') -Wide
+Write-Page 'benchmark-direct-bridge-method.html' 'Reproduce the direct-vs-bridge benchmark' 'Run the matched Windows direct versus review bridge trials, verify the controls and export private checkpoints as public-safe results.' (Guide-Html 'benchmark-bridge-variation.md')
 $groups=[ordered]@{
     'launchers|Batch launchers'=@('scripts/Start-WarmBenchmarks.ps1','scripts/bench-models/Invoke-AllModelBatch.ps1','scripts/bench-models/Invoke-WarmBenchmark.ps1')
     'per-model|Individual model scripts'=@('scripts/bench-models/Run-bonsai-ptq1.ps1','scripts/bench-models/Run-bonsai-ptq1-mtp.ps1','scripts/bench-models/Run-bonsai-q2.ps1','scripts/bench-models/Run-bonsai-q2-mtp.ps1','scripts/bench-models/Run-qwen-iq2-s.ps1','scripts/bench-models/Run-qwen-iq2-xs.ps1','scripts/bench-models/Run-qwen-iq2-xxs.ps1')
     'engines|Measurement and report source'=@('scripts/run_warm_benchmarks.py','scripts/benchmark_reference.py','scripts/benchmark_warm_engine.py','scripts/benchmark_warm_bridge.py','scripts/warm_batch_compat.py','scripts/build_warm_benchmark_report.py','scripts/warm_benchmark_comparison.html')
+    'direct-bridge|Direct vs bridge: reproduction files'=@('guides/benchmark-bridge-variation.md','scripts/benchmark_warm_bridge_variation.py','scripts/export_direct_bridge_results.py')
     'verification|Verification tests'=@('tests/test_benchmark_reference.py','tests/test_benchmark_warm_bridge.py','tests/test_benchmark_warm_engine.py','tests/test_run_warm_benchmarks.py','tests/test_warm_benchmark_report.py','tests/test_warm_benchmark_launcher.ps1')
 }
 $manifest=[Collections.Generic.List[string]]::new()
@@ -93,6 +101,9 @@ $parts.Add('<p>These are browser-readable, plain-text copies of the benchmark sc
 foreach($entry in $groups.GetEnumerator()){
     $id,$label=$entry.Key.Split('|',2)
     $parts.Add('<h2 id="'+$id+'">'+$label+'</h2><ul class="bench-source-list">')
+    if($id -eq 'direct-bridge'){
+        $parts.Add('<li><a href="benchmark-direct-bridge.html">Interactive report and both data downloads</a></li><li><a href="benchmark-direct-bridge-method.html">Reproduction guide</a></li>')
+    }
     foreach($source in $entry.Value){
         $file=Join-Path $root $source
         $name=Split-Path -Leaf $source

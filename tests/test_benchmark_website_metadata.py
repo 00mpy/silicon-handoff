@@ -56,7 +56,7 @@ class BenchmarkWebsiteMetadataTests(unittest.TestCase):
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            for name in ("benchmark-method.html", "benchmark-results.html", "benchmark-scripts.html"):
+            for name in ("benchmark-method.html", "benchmark-results.html", "benchmark-scripts.html", "benchmark-direct-bridge-method.html"):
                 with self.subTest(page=name):
                     self.assert_page_metadata((checkout / "docs" / name).read_text(encoding="utf-8"), name)
 

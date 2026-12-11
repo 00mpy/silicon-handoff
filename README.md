@@ -68,5 +68,6 @@ The MIT license here covers this project's original setup and bridge code. It do
 
 - [Published results and interactive charts](https://00mpy.github.io/silicon-handoff/benchmarks.html)
 - [Test methodology and reproduction commands](guides/warm-benchmarks.md)
+- [Direct vs bridge: 72-trial report](https://00mpy.github.io/silicon-handoff/benchmark-direct-bridge.html) and [reproduction guide](guides/benchmark-bridge-variation.md)
 - [Dated results table](guides/warm-benchmark-results.md)
 - [Benchmark scripts and verifier tests on the website](https://00mpy.github.io/silicon-handoff/benchmark-scripts.html)

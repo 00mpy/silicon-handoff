@@ -40,7 +40,7 @@ a{color:var(--decode);text-underline-offset:.15em}a:focus-visible{outline:2px so
 <p class="eyebrow">Silicon Handoff / paired review benchmark</p>
 <h1>Direct inference vs the review bridge</h1>
 <p class="muted">The same two synthetic code-review tasks, six ways of preparing model input, and two verified placements of one warm Bonsai 2.5 27B PTQ1_0 model. Select a placement and task to compare measured time, throughput, and answer checks.</p>
-<p class="summary"><strong>72 measured trials</strong> &middot; three repeats per group &middot; snapshot <time datetime="2026-12-11T02:40:52+00:00">2026-12-11T02:40:52+00:00</time> &middot; <a href="assets/direct-bridge-comparison.json" download>Download aggregate JSON</a></p>
+<p class="summary"><strong>72 measured trials</strong> &middot; three repeats per group &middot; snapshot <time datetime="2026-12-11T02:40:52+00:00">2026-12-11T02:40:52+00:00</time> &middot; <a href="assets/direct-bridge-comparison.json" download>Download aggregate JSON</a> &middot; <a href="assets/direct-bridge-trials.csv.txt" download="direct-bridge-trials.csv">Download all 72 trials (CSV)</a></p>
 </header>
 <section class="box" id="interactive" aria-labelledby="chart-title" hidden>
 <h2 id="chart-title">Compare six review routes</h2>
@@ -54,6 +54,7 @@ a{color:var(--decode);text-underline-offset:.15em}a:focus-visible{outline:2px so
 </section>
 <section class="box method" aria-labelledby="method-title">
 <h2 id="method-title">What was measured</h2>
+<p><a href="benchmark-direct-bridge-method.html">Reproduction instructions and source</a>. The trial CSV includes timing, throughput, and answer checks, not prompts or model answers.</p>
 <p>These are local, synthetic fixture results, not the time for an OpenCode or broker request. The six routes are kept in experiment order, not ranked by a combined score:</p>
 <ul>
 <li><strong>Direct, identical input:</strong> the exact baseline model input is prepared before the timer and replayed through the warm engine. Compare it with the bridge baseline to measure the cost of preparing and processing that same input.</li>

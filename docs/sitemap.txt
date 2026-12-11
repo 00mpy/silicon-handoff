@@ -1,6 +1,7 @@
 https://00mpy.github.io/silicon-handoff/
 https://00mpy.github.io/silicon-handoff/activity.html
 https://00mpy.github.io/silicon-handoff/benchmark-comparison.html
+https://00mpy.github.io/silicon-handoff/benchmark-direct-bridge-method.html
 https://00mpy.github.io/silicon-handoff/benchmark-direct-bridge.html
 https://00mpy.github.io/silicon-handoff/benchmark-intel-focused.html
 https://00mpy.github.io/silicon-handoff/benchmark-method.html
