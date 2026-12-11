@@ -110,6 +110,13 @@
       <h2 id="windows-prerequisites-title">Windows prerequisites</h2>
       <p>Choose the components you want first. The read-only plan lists what setup can reuse, what it would install and what needs your attention. It does not download packages, build the engine or change Windows.</p>
     </div>
+    <div class="stacked">
+      <div id="hardware-preflight" class="callout">
+        <h3>Profile the machine before setup</h3>
+        <p>From a project checkout, run <code>.\scripts\Get-HardwareProfile.ps1</code> for a read-only summary of the CPU, available RAM, Windows-visible GPUs and NPUs, and candidate models and workload roles. Use <code>-Json</code> to get a structured report or <code>-CheckModelSources</code> to check public model file listings. Neither option downloads a model or installs anything.</p>
+        <p>GPU memory budgets are estimates for the current Windows process, not guaranteed model capacity. Suggested NVIDIA and AMD routes describe possible future configurations, not runtimes the current installer or bridge supports. See the <a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/hardware-profile.md">hardware preflight guide</a> for what the report can and cannot tell you.</p>
+      </div>
+    </div>
     <div class="route">
       <article>
         <h3>Required to run</h3>

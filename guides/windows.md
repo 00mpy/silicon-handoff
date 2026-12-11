@@ -146,6 +146,8 @@ The standard installer still creates a **Silicon Handoff Control** shortcut for 
 
 The installed-runtime mode checks status on open. **Start services** starts the background broker and OpenCode without loading Bonsai. **Open OpenCode** in the top right launches an interactive terminal. **Idle memory settings** controls how the running broker unloads an idle model. The **Theme** menu offers **System**, **Light** and **Dark**. Status space is reserved in each card, so feedback does not move the controls. Closing the panel does not stop the background services.
 
+The native panel distinguishes **Live** workload activity from the **Last** recorded engine timing. CPU activity can be host-side work, so it is not proof of model offload. Tokens per second are shown only when a supported engine emits them. The panel can observe recognised local benchmarks without contacting their inference endpoints; unsupported or silent engines remain unknown. The idle countdown is for the managed model only. For the precise scope and local data collected, see the [telemetry notes](../ui/ControlPanel/README.md#workload-and-memory-display).
+
 Keep the existing Start shortcut as the fallback and do not point the public panel at an older, separate Apex profile. See the [control panel source notes](../ui/ControlPanel/README.md) and the [native panel test steps](testing.md#verify-the-native-control-panel).
 
 ## Review your own code

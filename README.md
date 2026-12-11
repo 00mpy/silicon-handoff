@@ -26,7 +26,7 @@ Use native **64-bit Windows 11** and **PowerShell 7.2+**. You can keep the Git r
 
 4. In daily use, open **Silicon Handoff Control** from Start and select **Start services**. That starts the private loopback services, not the model. [Register a trusted Git checkout](guides/windows.md#review-your-own-code), then start with `review --hardware auto`. [Codex MCP](guides/windows.md#connect-codex-on-the-same-pc) is optional; no cloud provider or login is needed for the local workflow.
 
-The public setup shortcut still opens the classic Tk panel. The [optional native Windows control panel](guides/windows.md#optional-native-control-panel) is available to build from source. It uses the same local services and does not replace the shortcut.
+The public setup shortcut still opens the classic Tk panel. The [optional native Windows control panel](guides/windows.md#optional-native-control-panel) is available to build from source. It uses the same local services and does not replace the shortcut. It can show local workload activity and separate prompt-ingest and generation rates when the engine reports them.
 
 ## What runs where
 

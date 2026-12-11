@@ -17,6 +17,12 @@ The JSON is optional and goes to stdout. The script does not save it, transmit i
 
 The first command exits before checking or running installers. The second prints the real component and dependency plan against this checkout's pins, including components setup can reuse. The installer and GUI use the same preflight. Normal setup still asks which components to install and for consent before applicable host changes. Do not run an actual install into an active benchmark or Apex runtime.
 
+## Recommendations, not runtime changes
+
+The standalone report includes example models and roles for the CPU, each GPU, and eligible NPUs. These come from a bundled catalog by default. To confirm the listed files and sizes against upstream, add `-CheckModelSources`; it makes bounded, read-only requests for public metadata and never sends your hardware profile. A matching listing is not a download, a benchmark, or proof that a model fits. Treat memory results as estimates and start with the suggested small context. The installer preflight and the standalone report share the hardware probe; model recommendations are only shown by the standalone report.
+
+A laptop or desktop with several accelerators may show a possible split for each device. The installed bridge does not assign those model pairs, provide dedicated NVIDIA or AMD inference, or run two large workers in parallel. CPU work for mapping and verified Intel NPU retrieval can overlap supported Intel GPU generation without loading another large model. Keep benchmark and managed-model GPU loads separate; the Windows reservation coordinates cooperating runners, not unrelated third-party applications. An optional online second opinion still needs explicit provider selection and permission for the material shared.
+
 ## What the scan can tell you
 
 - Windows build and architecture, CPU model, core/thread count, Windows-reported CPU instruction support, board and BIOS, installed and currently available system RAM, DIMM/SMBIOS speed records, and free space on the prospective setup drive. Soldered memory can appear as several SMBIOS records even though it has no replaceable slots.
