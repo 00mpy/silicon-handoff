@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import native_control as native
+import service
 
 
 class NativeControl(unittest.TestCase):
@@ -29,8 +30,8 @@ class NativeControl(unittest.TestCase):
             self.assertEqual(list(Path(d).iterdir()), [])
             (Path(d) / "broker-token.txt").write_text("A"*48, encoding="ascii")
             request.return_value = 200, dict(service=native.control.C.MARKER, api=1, broker_pid=9,
-                                             opencode="running", internal_field=123)
-            self.assertEqual(native.execute("status"), {"broker_pid": 9, "opencode": "running"})
+                                             opencode="running", model="bonsai-2.5-27b", internal_field=123)
+            self.assertEqual(native.execute("status"), {"broker_pid": 9, "opencode": "running", "model": "bonsai-2.5-27b"})
             create.assert_not_called()
             request.return_value = 200, dict(service="wrong-service", broker_pid=9, api=1)
             with self.assertRaises(native.control.ServiceError):
@@ -138,6 +139,53 @@ class NativeControl(unittest.TestCase):
             self.assertEqual(result["model_state"], "borrowed")
             self.assertIn("not stopped", result["message"])
 
+
+    def test_web_launch_uses_only_the_verified_loopback_url_and_existing_key(self):
+        c = native.control.C
+        state = {"broker_pid": 9, "opencode": "running", "active": 1}
+        with TemporaryDirectory() as d, patch.object(c, "HOME", Path(d)), \
+             patch.object(c, "listen", return_value=True), \
+             patch.object(c, "local_request", return_value=(200, dict(state, service=c.MARKER, api=1))) as request, \
+             patch.object(c, "token") as create, \
+             patch.object(service, "verified_managed_web", return_value=(42, 1)) as verify, \
+             patch.object(native.os, "startfile", create=True) as launch, \
+             patch.object(native.control, "start_all") as start, \
+             patch.object(native.control, "stop_all") as stop, \
+             patch.object(native.control, "open_terminal") as terminal:
+            key = "A" * 48
+            (Path(d) / "broker-token.txt").write_text(key + "\n", encoding="ascii")
+            self.assertEqual(native.reply("web", None), state)
+            request.assert_called_once_with(c.PORT, "/_local/status", key=key)
+            verify.assert_called_once_with(key)
+            launch.assert_called_once_with(f"http://127.0.0.1:{c.WEB}/")
+            create.assert_not_called()
+            start.assert_not_called()
+            stop.assert_not_called()
+            terminal.assert_not_called()
+
+    def test_web_launch_fails_closed_for_stopped_or_mismatched_service(self):
+        c = native.control.C
+        with TemporaryDirectory() as d, patch.object(c, "HOME", Path(d)), \
+             patch.object(c, "listen", return_value=False) as listening, \
+             patch.object(c, "local_request") as request, \
+             patch.object(service, "verified_managed_web", return_value=None) as verify, \
+             patch.object(native.os, "startfile", create=True) as launch, \
+             patch.object(c, "token") as create:
+            self.assertIn("Start the local services", native.reply("web", None)["error"])
+            request.assert_not_called()
+            verify.assert_not_called()
+            listening.return_value = True
+            self.assertIn("No existing control key", native.reply("web", None)["error"])
+            self.assertEqual(list(Path(d).iterdir()), [])
+            (Path(d) / "broker-token.txt").write_text("A" * 48, encoding="ascii")
+            request.return_value = 200, dict(service="unrelated", api=1, broker_pid=1, opencode="running")
+            self.assertIn("local service identity", native.reply("web", None)["error"])
+            verify.assert_not_called()
+            request.return_value = 200, dict(service=c.MARKER, api=1, broker_pid=1, opencode="running")
+            self.assertIn("Could not verify", native.reply("web", None)["error"])
+            verify.assert_called_once_with("A" * 48)
+            launch.assert_not_called()
+            create.assert_not_called()
 
     def test_reject_unexpected_settings_and_commands(self):
         base = dict(mode="fixed", seconds=480, minutes_max=15, expected_broker_pid=31)

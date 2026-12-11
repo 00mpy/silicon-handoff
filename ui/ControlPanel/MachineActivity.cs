@@ -28,13 +28,16 @@ internal sealed record MachineActivity(int EngineCount, string[] BenchmarkModels
     {
         if (status is null) return "OpenCode model: status unavailable";
         if (status.BrokerPid <= 0) return "OpenCode model: services stopped";
+        // Display bounded aliases only, never a model path or arbitrary status text.
+        var alias = status.ModelId is { Length: > 0 and <= 64 } id &&
+            Regex.IsMatch(id, @"\A[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*\z") ? $" ({id})" : "";
         return status.Model switch
         {
             "loaded" when status.Active == 0 =>
-                $"OpenCode model: loaded  ·  OpenCode idle: {status.IdleForSeconds}s / {status.IdleSeconds}s",
-            "loaded" => $"OpenCode model: loaded  ·  {status.Active} active requests",
+                $"OpenCode model: loaded{alias}  ·  OpenCode idle: {status.IdleForSeconds}s / {status.IdleSeconds}s",
+            "loaded" => $"OpenCode model: loaded{alias}  ·  {status.Active} active requests",
             "starting" => "OpenCode model: loading",
-            "borrowed" => $"OpenCode model: using an external model  ·  {status.Active} active requests",
+            "borrowed" => $"OpenCode model: using an external model{alias}  ·  {status.Active} active requests",
             _ => "OpenCode model: unloaded"
         };
     }

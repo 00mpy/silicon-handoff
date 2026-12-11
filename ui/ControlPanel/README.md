@@ -30,9 +30,9 @@ The optional production adapter uses one windowless Python helper with fixed com
 an explicitly named managed runtime that contains the corresponding
 `native_control.py`. Existing Python broker ownership and lifecycle checks are
 retained and kept warm in that helper; read-only polling never creates a control key.
-Changing theme does not use the adapter. Only an explicit Open action
-can launch the native OpenCode terminal. The default installer shortcut remains
-Tk for the public installer.
+Changing theme does not use the adapter. Opening the OpenCode console or Web UI
+requires an explicit click. The default public installer shortcut still opens
+the classic Tk panel.
 
 ## Workload and memory display
 
@@ -42,7 +42,7 @@ The **Live** line reports observed CPU time and Windows GPU-engine activity for 
 
 The local broker and NPU ranker write only bounded status, a model alias, timings and timestamps to per-user local telemetry files; no prompt, response, repository name, model path or credentials are written. The benchmark reader opens only the identified engine log in the expected temporary directory, takes a bounded tail, and extracts two numeric counters. Nothing is transmitted.
 
-The memory line shows available Windows system RAM, even with the managed broker stopped. The OpenCode idle countdown only appears for a loaded, idle managed model. Release, Start, Stop, and Restart still apply only to the managed services. Monitoring does not open model/key files or start, stop, or send prompts to benchmark engines.
+The memory line shows available Windows system RAM, even with the managed broker stopped. The managed model line shows its alias when loaded and verified, and the idle countdown appears only while it is idle. Release, Start, Stop, and Restart still apply only to the managed services. Monitoring does not open model/key files or start, stop, or send prompts to benchmark engines.
 
 ## Connect to a public Silicon Handoff runtime
 
@@ -53,7 +53,7 @@ $runtime = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\runtime'
 & .\ui\ControlPanel\bin\Release\net10.0-windows\SiliconHandoff.Control.exe --runtime-root $runtime
 ~~~
 
-The panel starts with a status check; choose **Start services** when needed. The standalone **Open OpenCode** button opens the interactive terminal on request. The idle settings and service actions report status in their own cards without resizing them. The public installer does not build the WPF app, install its Desktop Runtime, or replace the classic Start shortcut. See the [Windows guide](../../guides/windows.md#optional-native-control-panel).
+The panel starts with a status check; choose **Start services** when needed. Use **Open OpenCode** for the interactive terminal or **Open Web UI** for the default browser. The Web UI button is available only when managed OpenCode is running. It checks the local server identity before opening a loopback URL, does not pass login details to the browser, and does not start or restart services. The idle settings and service actions report status in their own cards without resizing them. The public installer does not build the WPF app, install its Desktop Runtime, or replace the classic Start shortcut. See the [Windows guide](../../guides/windows.md#optional-native-control-panel).
 
 ## Existing Apex Windows installations
 

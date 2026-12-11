@@ -73,8 +73,13 @@
             </Grid.ColumnDefinitions>
             <TextBlock x:Name="ServicesTitle" Text="Local services" Style="{StaticResource SectionTitle}"
                        VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"/>
-            <Button x:Name="OpenButton" Grid.Column="1" Content="Open _OpenCode" Tag="Open" Click="ServiceAction"
-                    Padding="11,5" VerticalAlignment="Center"/>
+            <StackPanel x:Name="OpenCodeActions" Grid.Column="1" Orientation="Horizontal">
+              <Button x:Name="OpenButton" Content="Open _OpenCode" Tag="Open" Click="ServiceAction"
+                      Padding="11,5" VerticalAlignment="Center"/>
+              <Button x:Name="WebButton" Content="Open _Web UI" Tag="Web" Click="ServiceAction"
+                      IsEnabled="False" Padding="11,5" Margin="8,0,0,0" VerticalAlignment="Center"
+                      ToolTip="Open the verified local OpenCode Web UI in your default browser."/>
+            </StackPanel>
           </Grid>
           <TextBlock x:Name="ServiceText" Text="Checking local services…" TextWrapping="Wrap" Margin="0,8,0,0"
                      AutomationProperties.LiveSetting="Polite"/>

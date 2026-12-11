@@ -21,7 +21,7 @@ public partial class MainWindow : Window
     private readonly string? _preference;
     private readonly DispatcherTimer _poll;
     private readonly SemaphoreSlim _serial = new(1, 1);
-    private bool _requestActive, _closing, _modelBusy;
+    private bool _requestActive, _closing, _modelBusy, _openCodeRunning;
     private TextBlock? _activeNotice;
     private int _ownerPid;
     private int _fieldsOwner;
@@ -193,6 +193,7 @@ public partial class MainWindow : Window
             if (!_closing)
             {
                 _ownerPid = 0;
+                _openCodeRunning = false;
                 ServiceText.Text = "Could not verify local service status.";
                 _modelBusy = false;
                 RenderMachine(null);
@@ -235,7 +236,8 @@ public partial class MainWindow : Window
             PanelCommand.Start => "Starting services...",
             PanelCommand.Stop => "Stopping services...",
             PanelCommand.Restart => "Restarting services...",
-            PanelCommand.Open => "Opening OpenCode...",
+            PanelCommand.Open => "Opening the OpenCode console...",
+            PanelCommand.Web => "Opening the local OpenCode Web UI...",
             PanelCommand.Release => "Releasing model memory...",
             PanelCommand.Save => "Saving idle settings...",
             _ => ""
@@ -256,6 +258,7 @@ public partial class MainWindow : Window
                     PanelCommand.Stop => "Services stopped.",
                     PanelCommand.Restart => "Services restarted.",
                     PanelCommand.Open => "OpenCode launched.",
+                    PanelCommand.Web => "OpenCode Web UI sent to your default browser.",
                     PanelCommand.Release => "Model memory released.",
                     PanelCommand.Save => "Idle settings saved.",
                     _ => ""
@@ -309,6 +312,7 @@ public partial class MainWindow : Window
     private void ApplyStatus(PanelStatus status, bool refreshFields = false)
     {
         _ownerPid = status.BrokerPid;
+        _openCodeRunning = _ownerPid > 0 && status.OpenCode == "running";
         _modelBusy = status.Active > 0 || status.Model == "starting";
         RenderMachine(status);
         if (_ownerPid <= 0)
@@ -329,6 +333,7 @@ public partial class MainWindow : Window
     {
         var ready = !_requestActive;
         OpenButton.IsEnabled = StartButton.IsEnabled = ready;
+        WebButton.IsEnabled = ready && _openCodeRunning;
         StopButton.IsEnabled = RestartButton.IsEnabled = ReleaseButton.IsEnabled = ready && _ownerPid > 0 && !_modelBusy;
         Adaptive.IsEnabled = IdleSeconds.IsEnabled = MaximumMinutes.IsEnabled = SaveButton.IsEnabled = ready && _ownerPid > 0;
     }
@@ -343,13 +348,16 @@ public partial class MainWindow : Window
                 Width = width;
                 UpdateLayout();
                 var title = ServicesTitle.TranslatePoint(new Point(), ServicesContent);
-                var launcher = OpenButton.TranslatePoint(new Point(), ServicesContent);
+                var launchers = OpenCodeActions.TranslatePoint(new Point(), ServicesContent);
+                var console = OpenButton.TranslatePoint(new Point(), ServicesContent);
+                var web = WebButton.TranslatePoint(new Point(), ServicesContent);
                 var start = StartButton.TranslatePoint(new Point(), ServicesContent);
-                if (title.X + ServicesTitle.ActualWidth + 12 > launcher.X ||
-                    launcher.X + OpenButton.ActualWidth > ServicesContent.ActualWidth + 1 ||
-                    launcher.Y + OpenButton.ActualHeight >= start.Y ||
-                    ServicesHeader.ActualWidth <= OpenButton.ActualWidth)
-                    throw new InvalidOperationException("The OpenCode launcher must fit separately at the top right.");
+                if (title.X + ServicesTitle.ActualWidth + 12 > launchers.X ||
+                    launchers.X + OpenCodeActions.ActualWidth > ServicesContent.ActualWidth + 1 ||
+                    launchers.Y + OpenCodeActions.ActualHeight >= start.Y ||
+                    web.X < console.X + OpenButton.ActualWidth + 4 ||
+                    ServicesHeader.ActualWidth <= OpenCodeActions.ActualWidth)
+                    throw new InvalidOperationException("Both OpenCode launchers must fit separately at the top right.");
             }
         }
         finally { Width = originalWidth; UpdateLayout(); }
@@ -411,9 +419,15 @@ public partial class MainWindow : Window
             if (WorkloadText.Text != "Benchmark server: qwen-iq2-s" || !MemoryText.Text.Contains("GiB"))
                 throw new InvalidOperationException("Monitoring depended on OpenCode being started.");
             _machine = new(1, [], 19.5);
-            RenderMachine(new PanelStatus { BrokerPid = 1, Model = "loaded", IdleForSeconds = 48 });
-            if (!ModelText.Text.Contains("OpenCode idle: 48s"))
-                throw new InvalidOperationException("The OpenCode idle timer lost its own label.");
+            RenderMachine(new PanelStatus { BrokerPid = 1, Model = "loaded", ModelId = "bonsai-2.5-27b", IdleForSeconds = 48 });
+            if (!ModelText.Text.Contains("OpenCode idle: 48s") || !ModelText.Text.Contains("(bonsai-2.5-27b)"))
+                throw new InvalidOperationException("The OpenCode idle timer or loaded-model alias was missing.");
+            RenderMachine(new PanelStatus { BrokerPid = 1, Model = "unloaded", ModelId = "bonsai-2.5-27b" });
+            if (ModelText.Text.Contains("bonsai-2.5-27b"))
+                throw new InvalidOperationException("An unloaded model must not show the configured alias.");
+            RenderMachine(new PanelStatus { BrokerPid = 1, Model = "loaded", ModelId = @"fixture\not-a-model.gguf" });
+            if (ModelText.Text.Contains("fixture") || ModelText.Text.Contains(".gguf"))
+                throw new InvalidOperationException("A model path must not be presented as an alias.");
             RenderMachine(new PanelStatus { BrokerPid = 1, Model = "loaded", Active = 2, IdleForSeconds = 48 });
             if (ModelText.Text.Contains("idle:") || !WorkloadText.Text.Contains("processing"))
                 throw new InvalidOperationException("Active OpenCode showed an idle timer.");
@@ -499,7 +513,7 @@ public partial class MainWindow : Window
                  choice == ThemeChoice.Light && brush.Color.R <= 155))
                 throw new InvalidOperationException("The Fluent resource did not follow the selected theme.");
             if (TryFindResource("AccentButtonStyle") is not Style accentStyle || OpenButton.Style == accentStyle ||
-                OpenButton.Template != StartButton.Template)
+                OpenButton.Template != StartButton.Template || WebButton.Template != OpenButton.Template)
                 throw new InvalidOperationException("All action buttons must use the standard Fluent template.");
             if (!SystemParameters.HighContrast &&
                 (!ReferenceEquals(TryFindResource("ButtonBackgroundPointerOver"), TryFindResource("AccentButtonBackgroundPointerOver")) ||
@@ -516,7 +530,7 @@ public partial class MainWindow : Window
             IdleSettings.Parse(false, "300", "31", _ownerPid) is not null)
             throw new InvalidOperationException("Out-of-range idle settings were not rejected.");
         await ExecuteAsync(PanelCommand.Stop);
-        if (_ownerPid != 0 || SaveButton.IsEnabled || !OpenButton.IsEnabled)
+        if (_ownerPid != 0 || SaveButton.IsEnabled || WebButton.IsEnabled || !OpenButton.IsEnabled)
             throw new InvalidOperationException("Stopped controls were not updated.");
         await ExecuteAsync(PanelCommand.Open);
         var settings = IdleSettings.Parse(false, "440", "12", _ownerPid)
@@ -526,11 +540,16 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("Simulated idle settings did not persist.");
         if (ServicesNotice.Text != "OpenCode launched." || SettingsNotice.Text != "Idle settings saved.")
             throw new InvalidOperationException("Service and settings feedback did not stay with their own controls.");
+        if (!WebButton.IsEnabled)
+            throw new InvalidOperationException("Running OpenCode did not enable the Web UI action.");
+        await ExecuteAsync(PanelCommand.Web);
+        if (ServicesNotice.Text != "OpenCode Web UI sent to your default browser." || _ownerPid != settings.OwnerPid)
+            throw new InvalidOperationException("Opening the Web UI must not change the service.");
         await ExecuteAsync(PanelCommand.Restart);
         if (_ownerPid == settings.OwnerPid || _ownerPid <= 0)
             throw new InvalidOperationException("The simulated broker identity did not change after restart.");
         await ExecuteAsync(PanelCommand.Release);
-        if (adapter.Actions != initialActions + 5)
+        if (adapter.Actions != initialActions + 6)
             throw new InvalidOperationException("The preview control count was wrong.");
         UpdateLayout();
         if (ServicesNotice.Text != "Model memory released." || PanelScroll.ScrollableHeight > 0.5)

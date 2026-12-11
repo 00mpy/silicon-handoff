@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import http.client
 import json
+import os
 from pathlib import Path
 import subprocess
 import re
@@ -13,10 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import control
 
 _FIELDS = (
-    "broker_pid", "model_state", "opencode", "active", "available_gib",
+    "broker_pid", "model_state", "model", "opencode", "active", "available_gib",
     "idle_mode", "requested_seconds", "cap_minutes", "idle_seconds", "idle_for_seconds",
 )
-_COMMANDS = ("status", "start", "stop", "restart", "open", "release", "save")
+_COMMANDS = ("status", "start", "stop", "restart", "open", "web", "release", "save")
 
 
 _APEX_MARKER = "apex-local-ai"
@@ -47,10 +48,8 @@ def idle_bridge():
             msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def read_status():
-    # Do not create a token or start anything for a passive status request.
-    if not control.C.listen(control.C.PORT):
-        return {}
+def existing_control_key():
+    # Do not create a key for a passive status request or a browser launch.
     try:
         with (control.C.HOME / "broker-token.txt").open("r", encoding="ascii") as stream:
             key = stream.read(128).strip()
@@ -58,12 +57,35 @@ def read_status():
         raise control.ServiceError("Could not verify the local service. No existing control key.") from None
     if re.fullmatch(r"[A-Za-z0-9_-]{48}", key) is None:
         raise control.ServiceError("The existing local control key was invalid.")
-    code, status = control.C.local_request(control.C.PORT, "/_local/status", key=key)
+    return key
+
+
+def read_status():
+    if not control.C.listen(control.C.PORT):
+        return {}
+    code, status = control.C.local_request(control.C.PORT, "/_local/status", key=existing_control_key())
     if (code != 200 or not isinstance(status, dict) or
             status.get("service") != _expected_service or status.get("api") != 1 or
             type(status.get("broker_pid")) is not int or status["broker_pid"] <= 0):
         raise control.ServiceError("Could not verify the local service identity.")
     return {k: status[k] for k in _FIELDS if k in status}
+
+
+def open_web_ui():
+    status = read_status()
+    if status.get("opencode") != "running":
+        raise control.ServiceError("Start the local services to use OpenCode.")
+    try:
+        # Use the runtime's own listener, process and authentication check.
+        # Lazy import keeps status available with older control-helper layouts.
+        from service import verified_managed_web
+    except ImportError:
+        raise control.ServiceError("This runtime does not support verified Web UI launch.") from None
+    if verified_managed_web(existing_control_key()) is None:
+        raise control.ServiceError("Could not verify the local OpenCode server.")
+    # The browser gets only this loopback URL, never authentication material.
+    os.startfile(f"http://127.0.0.1:{control.C.WEB}/")
+    return status
 
 
 def parse_settings(raw):
@@ -103,6 +125,8 @@ def execute(command, raw=b""):
                     control.start_all()
     elif command == "open":
         control.open_terminal()
+    elif command == "web":
+        return open_web_ui()
     elif command == "save":
         settings = parse_settings(raw)
         owner = settings["expected_broker_pid"]

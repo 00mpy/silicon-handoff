@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace SiliconHandoff.Control;
 
-internal enum PanelCommand { Status, Start, Stop, Restart, Open, Release, Save }
+internal enum PanelCommand { Status, Start, Stop, Restart, Open, Web, Release, Save }
 
 internal sealed record IdleSettings(
     [property: JsonPropertyName("mode")] string Mode,
@@ -30,6 +30,7 @@ internal sealed record PanelStatus
 {
     [JsonPropertyName("broker_pid")] public int BrokerPid { get; init; }
     [JsonPropertyName("model_state")] public string Model { get; init; } = "unloaded";
+    [JsonPropertyName("model")] public string? ModelId { get; init; }
     [JsonPropertyName("opencode")] public string OpenCode { get; init; } = "stopped";
     [JsonPropertyName("active")] public int Active { get; init; }
     [JsonPropertyName("available_gib")] public double? AvailableGiB { get; init; }
@@ -66,7 +67,8 @@ internal sealed class PreviewAdapter : IPanelAdapter
                 BrokerPid = _state.BrokerPid > 0 ? _state.BrokerPid : ++_nextPid, OpenCode = "running" },
             PanelCommand.Stop => _state with { BrokerPid = 0, OpenCode = "stopped", Model = "unloaded" },
             PanelCommand.Restart => _state with { BrokerPid = ++_nextPid, OpenCode = "running", Model = "unloaded" },
-            PanelCommand.Release => _state with { Model = "unloaded" },
+            PanelCommand.Release => _state with { Model = "unloaded", ModelId = null },
+            PanelCommand.Web when _state.OpenCode == "running" => _state,
             PanelCommand.Save when settings is not null && settings.OwnerPid == _state.BrokerPid =>
                 _state with { IdleMode = settings.Mode, RequestedSeconds = settings.Seconds,
                               CapMinutes = settings.CapMinutes, IdleSeconds = settings.Seconds },
