@@ -494,7 +494,7 @@ def web_environment(key):
                OPENCODE_DISABLE_MODELS_FETCH="1",OPENCODE_DISABLE_LSP_DOWNLOAD="1",OPENCODE_DISABLE_DEFAULT_PLUGINS="1")
     profile=Path(env["XDG_CONFIG_HOME"])/"opencode"
     profile.mkdir(exist_ok=True)
-    # Fixed configuration: only Bonsai and the existing local optional NPU ranking tool.
+    # Fixed configuration: Bonsai, optional NPU ranking and read-only project links.
     provider="bonsai/"+ALIAS
     p=[{"action":a,"effect":"deny","resource":"*"} for a in ["provider.use","integration.connect","integration.use",
         "mcp.use","plugin.use","skill.use","websearch.use","experimental.server.pair"]]
@@ -512,6 +512,13 @@ def web_environment(key):
          "policies":p,"permissions":[{"action":a,"resource":"*","effect":"ask"} for a in ["shell","edit","npu_rank_code"]],
          "mcp":{"servers":{"npu":{"type":"local","protocol":"legacy","command":[str(PYTHON),"-I",npu],
                                "cwd":".","codemode":False,"timeout":{"execution":25000,"catalog":6000,"startup":6000}}}}}
+    lookup=JOBS/"opencode_knowledge.py"
+    if lookup.is_file() and not (JOBS/"opencode-knowledge-off").exists():
+        cfg["policies"].append({"action":"mcp.use","effect":"allow","resource":"knowledge"})
+        cfg["permissions"].append({"action":"knowledge_lookup","resource":"*","effect":"allow"})
+        cfg["mcp"]["servers"]["knowledge"]={"type":"local","protocol":"legacy",
+            "command":[str(PYTHON),"-I","-B",str(lookup)],"cwd":".","codemode":False,
+            "timeout":{"execution":10000,"catalog":6000,"startup":6000}}
     path=profile/"opencode.json"
     fd,name=tempfile.mkstemp(prefix="opencode-",suffix=".tmp",dir=profile)
     try:

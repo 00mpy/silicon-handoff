@@ -58,6 +58,10 @@ raise SystemExit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessf
         Invoke-SHNative $python @('-I', '-B', '-c', $bridgeTests, $jobs) 'Bridge tests without optional Roslyn'
         Write-Host 'SKIP: Roslyn overload test; use -BuildCSharpGraph to install the optional graph helper.'
     }
+    $knowledgeTest = Join-Path $jobs 'test_opencode_knowledge.py'
+    if (Test-Path -LiteralPath $knowledgeTest -PathType Leaf) {
+        Invoke-SHNative $python @('-I', '-B', $knowledgeTest) 'Direct OpenCode knowledge lookup and profile tests'
+    }
     $brokerTests = @'
 import os, runpy, sys, tempfile
 from pathlib import Path

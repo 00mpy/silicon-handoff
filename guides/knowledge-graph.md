@@ -22,7 +22,24 @@ Read-only reviews check for these references by default, whether you call them f
 
 To turn knowledge support off for one review, pass `--knowledge off`, or set `"knowledge": "off"` in the MCP review call. Projects without a usable manifest or matching references still get an ordinary review. This default does not start any additional service, load a model at launch, change `fix` or `rank` jobs, or grant edit permissions. Decision lookup itself is CPU-only.
 
-### When the graph narrows the search
+## Use it directly in managed OpenCode
+
+The Silicon Handoff OpenCode 2.4.6 profile offers the read-only `knowledge_lookup` tool by default. Open a trusted local Git project in the managed terminal or web session. For example, in the Silicon Handoff repository, ask:
+
+> Use `knowledge_lookup` to find the source and test for listener ownership. Check those references before you answer.
+
+This looks up `guides/knowledge-graph.json` and bounded references from that project's committed `HEAD`. It takes only one short question, not a path or command, and returns repository-relative paths and line numbers. It does not send the manifest, titles or source text to OpenCode, read unstaged changes, fetch Git objects from remotes, edit files, load a model or use the Intel NPU. OpenCode still uses its configured model to respond to the prompt. Missing, stale or unrelated links are a reason to use normal project search.
+
+The new tool does not change approvals for shell, edits or NPU ranking, or add tools to the separate automated review runtime. To disable just the interactive lookup, create an empty marker file in the installed runtime's jobs folder:
+
+~~~powershell
+$jobs = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\runtime\ReviewBridge\jobs-v2'
+New-Item -Path (Join-Path $jobs 'opencode-knowledge-off') -ItemType File -Force
+~~~
+
+Use your actual jobs folder for a custom install. Restart the managed OpenCode services normally when idle so the profile is refreshed. Remove the marker and restart again to restore the lookup. This marker does not affect bridge reviews or your separate, personal OpenCode configuration. For a model-free check of the direct lookup and its profile, run `.\scripts\Test-Install.ps1 -Unit` with this installed runtime.
+
+## When the graph narrows the search
 
 In a knowledge-enabled read-only `head` review using automatic hardware routing, the bridge can narrow the shortlist for optional supporting context and ranking. It first computes the ordinary lexical matches across eligible source. It narrows only when exactly one decision resolves, no relevant decision has stale references, the verified references span at least two files, and the resulting list is smaller. The shortlist combines the verified source and test locations with up to eight matches from the ordinary whole-repository search. That single shortlist can still include relevant material the graph does not know about.
 
