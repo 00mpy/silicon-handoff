@@ -1,6 +1,7 @@
 """Optional local-only semantic reranker over up to eight named, Git-tracked source files."""
 from __future__ import annotations
 
+from contextlib import nullcontext
 import itertools
 import json
 import os
@@ -109,11 +110,25 @@ def rank(query, files):
     if not candidates:
         raise ValueError("No eligible source chunks were found.")
     embed = embedder()
-    target = embed("Represent this sentence for searching relevant passages: " + query)
-    ranked = sorted(
-        [(float(target @ embed(f"{path}\n{chunk}")), path, line) for path, line, chunk in candidates],
-        reverse=True,
-    )
+    # Optional for older installations that don't ship the Control UI observer.
+    jobs = Path(__file__).resolve().parent.parent / "ReviewBridge" / "jobs-v2"
+    def observer():
+        sys.path.insert(0, str(jobs))
+        try:
+            from ai_telemetry import observe
+        except ImportError:
+            return nullcontext()
+        finally:
+            sys.path.pop(0)
+        return observe("npu", phase="ranking", device="npu")
+    with observer() as sample:
+        target = embed("Represent this sentence for searching relevant passages: " + query)
+        ranked = sorted(
+            [(float(target @ embed(f"{path}\n{chunk}")), path, line) for path, line, chunk in candidates],
+            reverse=True,
+        )
+        if sample is not None:
+            sample.finish()
     hits = [{"file": path, "line": line, "score": round(score, 4)} for score, path, line in ranked[:5]]
     return {"device": "NPU", "searched_chunks": len(candidates), "hits": hits}
 

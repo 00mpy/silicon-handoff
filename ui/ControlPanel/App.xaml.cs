@@ -13,6 +13,28 @@ public partial class App : Application
         var check = args.Length == 1 && args[0] == "--verify-preview";
         try
         {
+            if (args.Length > 0 && args[0] == "--verify-observer")
+            {
+                var passed = await Task.Run(MachineActivityMonitor.VerifyLocalObserver);
+                Console.WriteLine(JsonSerializer.Serialize(new { localObserverPassed = passed }));
+                Shutdown(passed ? 0 : 1);
+                return;
+            }
+            if (args is ["--observe-once"] or ["--observe-twice"])
+            {
+                // Diagnostics have no GUI, no broker requests, and no mutations.
+                var monitor = new MachineActivityMonitor();
+                var observed = await Task.Run(monitor.Read);
+                if (args[0] == "--observe-twice")
+                {
+                    await Task.Delay(900);
+                    observed = await Task.Run(monitor.Read);
+                }
+                Console.WriteLine(JsonSerializer.Serialize(new { observed.EngineCount, observed.BenchmarkModels,
+                    observed.AvailableGiB, observed.LiveTelemetry, observed.LastTelemetry }));
+                Shutdown(0);
+                return;
+            }
             if (args.Length == 0 || args is ["--preview"] or ["--preview-light"] or ["--preview-dark"] || check)
             {
                 var adapter = new PreviewAdapter();
@@ -20,7 +42,7 @@ public partial class App : Application
                     args is ["--preview"] ? ThemeChoice.System : ThemeChoice.Dark;
                 var window = new MainWindow(adapter, preview: true, preference: null, start);
                 MainWindow = window;
-                if (check) window.ShowInTaskbar = false;
+                if (check) { window.ShowInTaskbar = false; window.ShowActivated = false; window.Opacity = 0; }
                 window.Show();
                 if (check)
                 {

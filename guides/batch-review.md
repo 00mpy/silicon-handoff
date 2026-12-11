@@ -24,7 +24,7 @@ The watch command is read-only and Ctrl+C stops only the display. It distinguish
 
 - Rerun the same live command with exactly the same Git ref, output folder, model and packet options to resume. Use a new folder after changing the immutable source plan; use a full commit ID instead of a moving branch name if you intend to resume.
 - **--limit 10** saves up to ten additional batches. If the service is paused, busy or has another model loaded, the runner waits without interrupting it; the default wait is five minutes. Change **--wait-seconds** if helpful. For a deliberate pause, create an empty file named **pause** in the output folder; remove it before resuming.
-- A bounded reply is retried if incomplete. Review packets are not credited until the answer's complete JSON and in-packet line references have been validated. On **retry_needed**, check the reason before resuming. Never edit the receipts or copy unrelated ones into the folder.
+- A bounded reply is retried if incomplete. Review packets are not credited until the answer's complete JSON and in-packet line references have been validated. On **retry_needed**, the worker exits with code 2; check the reason before resuming. Never edit the receipts or copy unrelated ones into the folder.
 - Keep output private. It contains project file names, line numbers and model-generated findings, not a public release report.
 
 Publishing the benchmark website is separate from review. The [site maintenance guide](site-maintenance.md) covers rebuilding and validating benchmark pages without rerunning hardware measurements.

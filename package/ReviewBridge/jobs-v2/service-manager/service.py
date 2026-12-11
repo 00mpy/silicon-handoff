@@ -1,6 +1,6 @@
 """Always-lightweight loopback broker for a single lazy-loaded GPU Bonsai process."""
 from __future__ import annotations
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import base64
 import hashlib
@@ -21,6 +21,8 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import common as C
 from common import ServiceError
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+import ai_telemetry
 
 MAX_BODY=1_200_000
 MODEL_ROUTES={"/v1/chat/completions","/v1/completions","/completion","/tokenize"}
@@ -435,7 +437,18 @@ class Handler(BaseHTTPRequestHandler):
             self.write_json(503,{"error":"The local service could not complete this request."})
 
     def forward(self,data,want_stream):
-        with self.server.manager.lease(observation=self.path!="/tokenize") as (port,child_auth,completed):
+        mgr=self.server.manager
+        measured=self.path!="/tokenize"
+        reading=ai_telemetry.observe("broker",C.ALIAS,phase="loading") if measured else nullcontext()
+        with reading as observed, mgr.lease(observation=measured) as (port,child_auth,completed):
+            if observed is not None:
+                observed.phase("ingest",engine_pid=getattr(mgr.proc,"pid",None))
+                if want_stream:
+                    # This local engine emits its own timed counters; no estimated speeds.
+                    request=json.loads(data)
+                    request["timings_per_token"]=True
+                    data=json.dumps(request,ensure_ascii=True).encode("ascii")
+            metrics=ai_telemetry.StreamMetrics(observed) if observed is not None and want_stream else None
             c=http.client.HTTPConnection(C.HOST,port,timeout=190 if want_stream else 95)
             sent=False
             try:
@@ -461,9 +474,20 @@ class Handler(BaseHTTPRequestHandler):
                         chunk=res.read1(8192)
                         if not chunk:break
                         self.wfile.write(chunk);self.wfile.flush()
+                        if metrics is not None and 200<=res.status<300:
+                            metrics.feed(chunk)
                 else:
                     self.wfile.write(body);self.wfile.flush()
                 completed[0]=200<=res.status<300
+                if observed is not None and completed[0]:
+                    if streaming:
+                        if metrics is not None and (metrics.done or metrics.final) and not metrics.failed:
+                            observed.finish()
+                    else:
+                        outcome=ai_telemetry.decode_metrics(body)
+                        if outcome:
+                            observed.record(outcome)
+                            observed.finish()
             except (OSError,http.client.HTTPException):
                 if not sent:self.write_json(503,{"error":"No valid reply arrived from the local model within its request window."})
             finally:c.close()

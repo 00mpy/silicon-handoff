@@ -2,7 +2,7 @@
 
 **A local-first AI coding setup for Windows.**
 
-The aim is to hand a code review to your own workstation without uploading the checkout to a model provider. The bridge freezes eligible Git-tracked files, builds a small review packet, and gives it to OpenCode backed by a local model. It returns a review or a proposed patch. Nothing is committed or pushed for you. Most people should start with read-only review.
+The aim is to hand a code review to your own workstation without uploading the checkout to a model provider. The bridge freezes eligible Git-tracked files, builds a small review packet, and submits it to a verified local model endpoint. OpenCode is also available for interactive work. It returns a review or a proposed patch. Nothing is committed or pushed for you. Most people should start with read-only review.
 
 This is the setup, glue code and test recipe. It is not a model, a fork of OpenCode, or a recommendation to buy particular hardware.
 
@@ -10,7 +10,7 @@ This is the setup, glue code and test recipe. It is not a model, a fork of OpenC
 
 Use native **64-bit Windows 11** and **PowerShell 7.2+**. You can keep the Git repo in OneDrive for editing; if the installer rejects synced placeholders or linked files, run it from a regular local checkout. Keep the runtime, models, reports and credentials outside both the repository and synced storage.
 
-1. Start on native Windows 11 x64 with [PowerShell 7.2 or later](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Choose your components first. Setup checks the required host tools and tells you what is missing. The runtime supports [x64 CPython 3.12–3.14](https://www.python.org/downloads/windows/); 3.12 is the reference-tested version. See the [native build options](guides/windows.md#native-engine-build-prerequisites) if you build the engine rather than reuse a matching one. Do not use administrator mode for day-to-day operation.
+1. Start with the [read-only Windows hardware profile](guides/hardware-profile.md): run `.\scripts\Get-HardwareProfile.ps1` from a complete checkout. It identifies compute devices, memory limits, candidate backends, and manual checks. Then use native Windows 11 x64 with [PowerShell 7.2 or later](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Setup starts with the same scan, then offers component selection and checks the required host tools and tells you what is missing. The runtime supports [x64 CPython 3.12–3.14](https://www.python.org/downloads/windows/); 3.12 is the reference-tested version. See the [native build options](guides/windows.md#native-engine-build-prerequisites) if you build the engine rather than reuse a matching one. Do not use administrator mode for day-to-day operation.
 2. [Download the standalone setup script](guides/windows.md#start-without-a-checkout) to choose components and fetch the verified setup without cloning. If you already have a local checkout, open PowerShell in it and use the wizard:
 
    ~~~powershell
@@ -26,7 +26,7 @@ Use native **64-bit Windows 11** and **PowerShell 7.2+**. You can keep the Git r
 
 4. In daily use, open **Silicon Handoff Control** from Start and select **Start services**. That starts the private loopback services, not the model. [Register a trusted Git checkout](guides/windows.md#review-your-own-code), then start with `review --hardware auto`. [Codex MCP](guides/windows.md#connect-codex-on-the-same-pc) is optional; no cloud provider or login is needed for the local workflow.
 
-The public setup shortcut still opens the classic Tk panel. The [optional native Windows control panel](guides/windows.md#optional-native-control-panel) is available to build from source. It uses the same local services and does not replace the shortcut.
+The public setup shortcut still opens the classic Tk panel. The [optional native Windows control panel](guides/windows.md#optional-native-control-panel) is available to build from source. It uses the same local services and does not replace the shortcut. It can show local workload activity and separate prompt-ingest and generation rates when the engine reports them.
 
 ## What runs where
 
@@ -53,6 +53,7 @@ On the reference setup the same BGE export built a warm 128-snippet index in **4
 
 - [Windows setup and bringing your own repository](guides/windows.md)
 - [Prerequisite checklist and official sources](guides/prerequisites.md)
+- [Review larger snapshots in saved batches](guides/batch-review.md)
 - [Verification, hardware comparisons and interpretation](guides/testing.md)
 - [Troubleshooting and the fixes that worked](guides/troubleshooting.md)
 - [Upstream dependencies, attribution and licensing](THIRD_PARTY.md)

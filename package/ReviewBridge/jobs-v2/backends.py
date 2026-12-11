@@ -307,12 +307,19 @@ def headless(port, prompt, scratch):
 
 
 def raw(port,prompt,tokens):
-    res=request(port,"/completion",{"prompt":prompt,"n_predict":tokens,
-                                    "temperature":0.2,"seed":24,"cache_prompt":False},timeout=250)
-    out=res.get("content")
-    if not isinstance(out,str) or not out.strip():
-        raise BackendError("Bonsai returned no generated text.")
-    return out, res.get("timings",{})
+    from contextlib import nullcontext
+    from ai_telemetry import observe
+    viewing = observe("bridge", ALIAS, device="cpu") if port == PORT["cpu"] else nullcontext()
+    with viewing as sample:
+        res=request(port,"/completion",{"prompt":prompt,"n_predict":tokens,
+                                        "temperature":0.2,"seed":24,"cache_prompt":False},timeout=250)
+        out=res.get("content")
+        if not isinstance(out,str) or not out.strip():
+            raise BackendError("Bonsai returned no generated text.")
+        if sample is not None and res.get("truncated") is not True:
+            sample.observe(res)
+            sample.finish()
+        return out, res.get("timings",{})
 
 def _file_stamp(path):
     s = path.stat()
@@ -374,8 +381,12 @@ def npu(query, docs, *, project_root=None, telemetry=None):
             runtime_key = None
     except OSError:
         runtime_key = None
-    hits, stats = semantic_cache.rank(query, docs, embed, cache_dir=cache_dir,
-                                      project_root=project_root, runtime_key=runtime_key)
+    from ai_telemetry import observe
+    # embedder() only returns after OpenVINO verifies NPU execution devices.
+    with observe("npu", phase="ranking", device="npu") as sample:
+        hits, stats = semantic_cache.rank(query, docs, embed, cache_dir=cache_dir,
+                                          project_root=project_root, runtime_key=runtime_key)
+        sample.finish()
     if telemetry is not None:
         telemetry.update(stats, semantic_query_on_npu=True)
     return hits

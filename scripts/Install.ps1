@@ -7,7 +7,7 @@ param(
     [switch]$Offline, [switch]$NoShortcut, [switch]$CheckOnly, [switch]$PlanOnly,
     [switch]$SkipNpu, [switch]$SkipCSharpGraph, [switch]$NonInteractive,
     [switch]$InstallMicrosoftBuildTools, [string]$VisualStudioPath, [string]$WindowsSdkVersion, [string]$Components, [switch]$AutoNpu,
-    [switch]$ReturnInstallResult
+    [switch]$ReturnInstallResult, [switch]$ProfileOnly
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Install-Dependencies.ps1')
@@ -17,6 +17,15 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Install-HostPrerequisites.ps1')
 . (Join-Path $PSScriptRoot 'Install-Components.ps1')
 Assert-SHWindows
+. (Join-Path $PSScriptRoot 'Hardware-Profile.ps1')
+$hardwareProfile = Get-SHHardwareProfile -TargetPath $RuntimeRoot
+Show-SHHardwareProfile -Profile $hardwareProfile -Full
+if ($ProfileOnly) { return }
+if ($hardwareProfile.SetupPlan.AlternateGpuOnly) {
+    $hardwareMessage = 'This checkout provisions the Intel SYCL engine only. NVIDIA/AMD routes above are recommendations, not configured runtimes. Do not install an Intel engine on this hardware without an enabled, supported Intel GPU.'
+    if ($PlanOnly) { Write-Warning $hardwareMessage; return }
+    throw $hardwareMessage
+}
 if ($EnableNpu -and $SkipNpu) { throw 'Choose -EnableNpu or -SkipNpu, not both.' }
 if ($BuildCSharpGraph -and $SkipCSharpGraph) { throw 'Choose -BuildCSharpGraph or -SkipCSharpGraph, not both.' }
 $repo = Split-Path $PSScriptRoot -Parent
@@ -99,7 +108,7 @@ $dotnet = Get-SHExecutable 'dotnet.exe' -Known @((Join-Path $env:ProgramFiles 'd
 if ($oneapi) { Assert-SHCmdPath $oneapi }
 $runtimeFiles = @(
     'OpenCode\NpuSearch.py', 'ReviewBridge\review_bridge.py',
-    'ReviewBridge\jobs-v2\backends.py', 'ReviewBridge\jobs-v2\graph.py', 'ReviewBridge\jobs-v2\residency_gate.py',
+    'ReviewBridge\jobs-v2\backends.py', 'ReviewBridge\jobs-v2\graph.py', 'ReviewBridge\jobs-v2\residency_gate.py', 'ReviewBridge\jobs-v2\ai_telemetry.py',
     'ReviewBridge\jobs-v2\job.py', 'ReviewBridge\jobs-v2\routing.py', 'ReviewBridge\jobs-v2\snapshot.py',
     'ReviewBridge\jobs-v2\knowledge.py', 'ReviewBridge\jobs-v2\semantic_cache.py',
     'ReviewBridge\jobs-v2\SourceGraph.cs', 'ReviewBridge\jobs-v2\SourceGraph.csproj', 'ReviewBridge\jobs-v2\NuGet.Config',
@@ -123,27 +132,10 @@ Write-Host "Git:       $git"
 Write-Host "oneAPI:    $oneapi"
 Write-Host "Python:    $python"
 Write-Host "dotnet:    $dotnet (optional)"
-Show-SHHardware
-$npuDetected = $false
-$npuEvidence = ''
-if (!$SkipNpu -and !$PSBoundParameters.ContainsKey('EnableNpu')) {
-    try {
-        $npuDetected = [bool](Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object {
-            $_.Name -match 'Intel.*(NPU|AI Boost|Neural)' -and $_.Present -ne $false -and
-            $_.ConfigManagerErrorCode -eq 0
-        } | Select-Object -First 1)
-        if ($npuDetected) { $npuEvidence = 'Windows reported a working device' }
-    } catch {
-        try {
-            $npuDetected = [bool](Get-CimInstance Win32_PnPSignedDriver -ErrorAction Stop | Where-Object {
-                $_.IsSigned -eq $true -and $_.DeviceName -match 'Intel.*(NPU|AI Boost|Neural)' -and $_.DriverVersion
-            } | Select-Object -First 1)
-            if ($npuDetected) { $npuEvidence = 'signed Intel NPU driver listed; active hardware not verified' }
-        } catch { }
-        if (!$npuDetected) {
-            Write-Warning 'NPU detection could not be completed. Use -EnableNpu if you have confirmed a supported Intel NPU.'
-        }
-    }
+$npuDetected = !$SkipNpu -and !$PSBoundParameters.ContainsKey('EnableNpu') -and $hardwareProfile.SetupPlan.AutoIntelNpu
+$npuEvidence = if ($npuDetected) { 'Windows reports an active Intel NPU; OpenVINO verification follows setup' } else { '' }
+if (!$SkipNpu -and !$PSBoundParameters.ContainsKey('EnableNpu') -and $hardwareProfile.NpuInventoryStatus -eq 'unavailable') {
+    Write-Warning 'NPU inventory was unavailable. Use -EnableNpu only if you have confirmed a supported Intel NPU.'
 }
 $installNpu = !$SkipNpu -and ($EnableNpu -or $npuDetected)
 $hasNet11 = !$SkipCSharpGraph -and (Test-SHNet11Sdk -DotNetExecutable $dotnet)
