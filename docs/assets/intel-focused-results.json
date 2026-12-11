@@ -1,0 +1,3156 @@
+{
+  "cohorts": 4,
+  "coverage": {
+    "conflicting_trials": 0,
+    "duplicate_records": 0,
+    "failed": 0,
+    "invalid": 0,
+    "measured": 72,
+    "measured_synthetic_review_trials": 36,
+    "planned_trials": {
+      "outside_plan": 0,
+      "plan_records_observed": 72,
+      "planned": 72,
+      "planned_without_record": 0
+    },
+    "synthetic_records_excluded": 0,
+    "unique_trials": 72,
+    "unsupported": 0
+  },
+  "input_rows": 72,
+  "models": [
+    {
+      "failed": 0,
+      "invalid": 0,
+      "measured": 48,
+      "model_id": "bonsai-ptq1",
+      "outside_plan": 0,
+      "plan_records_observed": 48,
+      "planned": 48,
+      "planned_without_record": 0,
+      "unique_trials": 48,
+      "unsupported": 0
+    },
+    {
+      "failed": 0,
+      "invalid": 0,
+      "measured": 24,
+      "model_id": "bonsai-ptq1-mtp",
+      "outside_plan": 0,
+      "plan_records_observed": 24,
+      "planned": 24,
+      "planned_without_record": 0,
+      "unique_trials": 24,
+      "unsupported": 0
+    }
+  ],
+  "rejected_rows": 0,
+  "report_type": "warm-benchmark",
+  "rows": [
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 65,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "code-1",
+      "cohort": 1,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {},
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 20310.738,
+          "median": 19920.875,
+          "min": 19265.599000000002,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 76,
+          "median": 76,
+          "min": 76,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.8929492926744707,
+          "median": 3.764894865310886,
+          "min": 3.692628007903996,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 4819.1140000000005,
+          "median": 4712.386,
+          "min": 4573.959,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 28,
+          "median": 28,
+          "min": 28,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 6.121611496736198,
+          "median": 5.941788300024658,
+          "min": 5.810196646105487,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 4.939980600000126,
+          "median": 4.829194699996151,
+          "min": 4.684183599980315,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 25.251373099978082,
+          "median": 24.605541099997936,
+          "min": 24.095398999983445,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 65,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "short-1",
+      "cohort": 1,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 1,
+          "median": 1,
+          "min": 1,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 2075.5660000000003,
+          "median": 1882.547,
+          "min": 1867.498,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 8,
+          "median": 8,
+          "min": 8,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.7483306541693753,
+          "median": 3.718366659637183,
+          "min": 3.372574035227017,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 4810.725,
+          "median": 4382.828,
+          "min": 4159.479,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 24,
+          "median": 24,
+          "min": 24,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 5.76995340041385,
+          "median": 5.4759164630690496,
+          "min": 4.988853031507724,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 4.912534200004302,
+          "median": 4.50930960002006,
+          "min": 4.265827499999432,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 6.989055799989728,
+          "median": 6.377200999995694,
+          "min": 6.1487297999847215,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": true,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "code-1",
+      "cohort": 1,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": null,
+        "npu": null,
+        "spec": "mtp",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": 2,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {},
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "accepted_draft_tokens": {
+          "max": 49,
+          "median": 49,
+          "min": 49,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 18168.853,
+          "median": 18150.388,
+          "min": 18067.596,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 76,
+          "median": 76,
+          "min": 76,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 4.151077985139804,
+          "median": 4.132143070440147,
+          "min": 4.1279435746439255,
+          "n": 3
+        },
+        "draft_acceptance_pct": {
+          "max": 94.23076923076923,
+          "median": 94.23076923076923,
+          "min": 94.23076923076923,
+          "n": 3
+        },
+        "draft_tokens": {
+          "max": 52,
+          "median": 52,
+          "min": 52,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 5618.057,
+          "median": 5262.783,
+          "min": 4813.075,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 28,
+          "median": 28,
+          "min": 28,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 5.817486741843832,
+          "median": 5.320378970594075,
+          "min": 4.983929497333331,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 5.7406764999905135,
+          "median": 5.3749429999734275,
+          "min": 4.9119943999976385,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 23.90992410000763,
+          "median": 23.525804599979892,
+          "min": 22.98001580001437,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "code-1",
+      "cohort": 1,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {},
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 20485.026,
+          "median": 19833.343,
+          "min": 19240.658,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 76,
+          "median": 76,
+          "min": 76,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.8979955883005664,
+          "median": 3.7815107619527377,
+          "min": 3.6612108766666926,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 5343.1810000000005,
+          "median": 5103.229,
+          "min": 4732.955,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 28,
+          "median": 28,
+          "min": 28,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 5.915965818394639,
+          "median": 5.486722230180146,
+          "min": 5.240324069126611,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 5.4263942999823485,
+          "median": 5.207043799979147,
+          "min": 4.832349000003887,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 25.692675099999178,
+          "median": 25.260513899993384,
+          "min": 24.07348120000097,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": true,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "short-1",
+      "cohort": 1,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": null,
+        "npu": null,
+        "spec": "mtp",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": 2,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 1,
+          "median": 1,
+          "min": 1,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "accepted_draft_tokens": {
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 2223.306,
+          "median": 2022.662,
+          "min": 2004.738,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 8,
+          "median": 8,
+          "min": 8,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.4917280961402435,
+          "median": 3.4607858356957317,
+          "min": 3.1484644938663413,
+          "n": 3
+        },
+        "draft_acceptance_pct": {
+          "max": 66.66666666666667,
+          "median": 66.66666666666667,
+          "min": 66.66666666666667,
+          "n": 3
+        },
+        "draft_tokens": {
+          "max": 6,
+          "median": 6,
+          "min": 6,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 5097.121,
+          "median": 4532.608,
+          "min": 4381.237,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 24,
+          "median": 24,
+          "min": 24,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 5.477904984368569,
+          "median": 5.294964841433453,
+          "min": 4.708540370142282,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 5.236734599980991,
+          "median": 4.658727600006387,
+          "min": 4.4736669000121765,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 7.460576999990735,
+          "median": 6.681768899987219,
+          "min": 6.478876400011359,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "short-1",
+      "cohort": 1,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 1,
+          "median": 1,
+          "min": 1,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 1871.267,
+          "median": 1857.5430000000001,
+          "min": 1812.1390000000001,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 8,
+          "median": 8,
+          "min": 8,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.862838336352785,
+          "median": 3.7684188199142628,
+          "min": 3.7407809788768787,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 4676.858,
+          "median": 4154.47,
+          "min": 4144.974,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 24,
+          "median": 24,
+          "min": 24,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 5.790144883900357,
+          "median": 5.7769101714538795,
+          "min": 5.131650351582195,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 4.779068300005747,
+          "median": 4.273567600001115,
+          "min": 4.233988599997247,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 6.6370196000207216,
+          "median": 6.145227400003932,
+          "min": 6.046695099998033,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "code-1",
+      "cohort": 2,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {},
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 5609.818,
+          "median": 5534.231,
+          "min": 5401.57,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 76,
+          "median": 76,
+          "min": 76,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 13.884851996734284,
+          "median": 13.552018338229828,
+          "min": 13.369417688773503,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 407.09000000000003,
+          "median": 402.609,
+          "min": 383.661,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 28,
+          "median": 28,
+          "min": 28,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 72.98109528985223,
+          "median": 69.54638371223693,
+          "min": 68.78085926944901,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 0.5953639000072144,
+          "median": 0.5436326000199188,
+          "min": 0.51654330000747,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 6.153801000007661,
+          "median": 6.129875000013271,
+          "min": 5.919028300006175,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "short-1",
+      "cohort": 2,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 1,
+          "median": 1,
+          "min": 1,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 541.431,
+          "median": 503.13100000000003,
+          "min": 495.71500000000003,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 8,
+          "median": 8,
+          "min": 8,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 14.121017116690032,
+          "median": 13.912877560714803,
+          "min": 12.928701902920224,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 391.07300000000004,
+          "median": 389.74,
+          "min": 377.493,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 24,
+          "median": 24,
+          "min": 24,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 63.57733785792055,
+          "median": 61.57951454816031,
+          "min": 61.36961641432673,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 0.5982072999759112,
+          "median": 0.5482285000034608,
+          "min": 0.5245245000114664,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 1.1401963999960572,
+          "median": 1.0441818999825045,
+          "min": 1.0281929000047967,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 66,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": true,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "code-1",
+      "cohort": 2,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": null,
+        "npu": null,
+        "spec": "mtp",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": 2,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {},
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "accepted_draft_tokens": {
+          "max": 48,
+          "median": 48,
+          "min": 48,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 2873.074,
+          "median": 2824.471,
+          "min": 2652.195,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 76,
+          "median": 76,
+          "min": 76,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 28.278463687624775,
+          "median": 26.553644912622577,
+          "min": 26.10444422942117,
+          "n": 3
+        },
+        "draft_acceptance_pct": {
+          "max": 88.88888888888889,
+          "median": 88.88888888888889,
+          "min": 88.88888888888889,
+          "n": 3
+        },
+        "draft_tokens": {
+          "max": 54,
+          "median": 54,
+          "min": 54,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 543.081,
+          "median": 469.04900000000004,
+          "min": 426.809,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 28,
+          "median": 28,
+          "min": 28,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 65.60311521078515,
+          "median": 59.69525571955168,
+          "min": 51.55768660660196,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 0.7085605000029318,
+          "median": 0.6206529999908525,
+          "min": 0.5888101999880746,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 3.5822199000103865,
+          "median": 3.445865399989998,
+          "min": 3.2420005000021774,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 66,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "code-1",
+      "cohort": 2,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {},
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 6749.116,
+          "median": 6272.744,
+          "min": 6108.617,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 76,
+          "median": 76,
+          "min": 76,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 12.277738152514718,
+          "median": 11.956489855157487,
+          "min": 11.112566445738969,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 490.07,
+          "median": 414.659,
+          "min": 404.169,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 28,
+          "median": 28,
+          "min": 28,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 69.27795056028543,
+          "median": 67.52536421493323,
+          "min": 57.13469504356521,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 0.6515278000151739,
+          "median": 0.5489868999866303,
+          "min": 0.5489399000070989,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 7.401028899999801,
+          "median": 6.8221425999945495,
+          "min": 6.65803859999869,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 66,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": true,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "short-1",
+      "cohort": 2,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": null,
+        "npu": null,
+        "spec": "mtp",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": 2,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 1,
+          "median": 1,
+          "min": 1,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "accepted_draft_tokens": {
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 310.859,
+          "median": 285.344,
+          "min": 273.522,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 8,
+          "median": 8,
+          "min": 8,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 25.592091312581804,
+          "median": 24.531793203992375,
+          "min": 22.51824782296797,
+          "n": 3
+        },
+        "draft_acceptance_pct": {
+          "max": 66.66666666666667,
+          "median": 66.66666666666667,
+          "min": 66.66666666666667,
+          "n": 3
+        },
+        "draft_tokens": {
+          "max": 6,
+          "median": 6,
+          "min": 6,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 437.906,
+          "median": 436.002,
+          "min": 431.666,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 24,
+          "median": 24,
+          "min": 24,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 55.59854146492891,
+          "median": 55.04561905679331,
+          "min": 54.806282626865126,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 0.6394973999995273,
+          "median": 0.6233114000060596,
+          "min": 0.5857952999940608,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 0.9138816999911796,
+          "median": 0.9090514999988955,
+          "min": 0.897310699976515,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 66,
+        "gpu_layers_total": 66,
+        "knowledge": null,
+        "mtp": false,
+        "npu": null,
+        "ranking_device": null,
+        "warm_model": true
+      },
+      "case_id": "short-1",
+      "cohort": 2,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": null,
+        "npu": null,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1-mtp",
+      "protocol": {
+        "max_tokens": 128,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 1,
+          "median": 1,
+          "min": 1,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "reference",
+      "test_kind": "reference-prompts",
+      "timings": {
+        "decode_ms": {
+          "max": 633.984,
+          "median": 593.525,
+          "min": 571.5790000000001,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 8,
+          "median": 8,
+          "min": 8,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 12.246776036208466,
+          "median": 11.793942967861506,
+          "min": 11.041288108217241,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 426.445,
+          "median": 425.778,
+          "min": 395.058,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 24,
+          "median": 24,
+          "min": 24,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 60.75057333353583,
+          "median": 56.36740273100066,
+          "min": 56.27923882329492,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 0.6101165000000037,
+          "median": 0.5968272000027355,
+          "min": 0.5702867000072729,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 1.2313080999883823,
+          "median": 1.1821355000138283,
+          "min": 1.164487600006396,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "off",
+        "mtp": false,
+        "npu": "off",
+        "ranking_device": "cpu",
+        "warm_model": true
+      },
+      "case_id": "head",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": false,
+        "npu": false,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.3333333333333333,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.717,
+          "median": 0.615,
+          "min": 0.611,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.143,
+          "median": 0.096,
+          "min": 0.09,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 12305.58,
+          "median": 9748.25,
+          "min": 9002.67,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 141,
+          "median": 127,
+          "min": 115,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 12.925396866104172,
+          "median": 12.662910003365669,
+          "min": 11.376952569484738,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 15385.831,
+          "median": 12569.354,
+          "min": 11691.448,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 2934.274,
+          "median": 2603.976,
+          "min": 2547.221,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 641,
+          "median": 641,
+          "min": 641,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 251.64679468330388,
+          "median": 246.16202299867587,
+          "min": 218.45267347221153,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 0.008,
+          "median": 0.007,
+          "min": 0.006,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 656.379,
+          "median": 612.054,
+          "min": 595.21,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 16016.052,
+          "median": 13244.787,
+          "min": 12309.0,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 3.038420100026997,
+          "median": 2.7887219000258483,
+          "min": 2.6469722999900114,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 666.435,
+          "median": 618.297,
+          "min": 602.552,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 15.344409600016661,
+          "median": 12.537529499997618,
+          "min": 11.650131299975328,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "used",
+        "mtp": false,
+        "npu": "off",
+        "ranking_device": "cpu",
+        "warm_model": true
+      },
+      "case_id": "head",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": true,
+        "npu": false,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.6666666666666666,
+          "median": 0.6666666666666666,
+          "min": 0.6666666666666666,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.788,
+          "median": 0.578,
+          "min": 0.562,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.145,
+          "median": 0.142,
+          "min": 0.139,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 5976.6230000000005,
+          "median": 5530.226000000001,
+          "min": 5491.77,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 75,
+          "median": 74,
+          "min": 74,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 13.292617862729138,
+          "median": 13.200183862287002,
+          "min": 12.381574009269112,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "max": 0.155,
+          "median": 0.094,
+          "min": 0.078,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 9354.393,
+          "median": 8392.585,
+          "min": 8204.663,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 3044.393,
+          "median": 2625.723,
+          "min": 2437.091,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 694,
+          "median": 694,
+          "min": 694,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 284.7657309472646,
+          "median": 264.3081543635791,
+          "min": 227.9600564053327,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 0.008,
+          "median": 0.008,
+          "min": 0.007,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 727.341,
+          "median": 720.509,
+          "min": 720.034,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 10098.507,
+          "median": 9136.716,
+          "min": 8951.774,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 3.344538699981058,
+          "median": 2.8719098000146914,
+          "min": 2.6330850000085775,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 736.138,
+          "median": 730.264,
+          "min": 729.032,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 9.321755399985705,
+          "median": 8.364180400007172,
+          "min": 8.163624200009508,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "off",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "head",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": false,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.997,
+          "median": 0.646,
+          "min": 0.611,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.113,
+          "median": 0.101,
+          "min": 0.086,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 10367.643,
+          "median": 10221.51,
+          "min": 9937.087,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 115,
+          "median": 115,
+          "min": 113,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 11.472174893910056,
+          "median": 11.15295098278043,
+          "min": 10.802841108629995,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 13926.703,
+          "median": 13848.96,
+          "min": 13185.887,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 3521.395,
+          "median": 3232.663,
+          "min": 3031.858,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 626,
+          "median": 626,
+          "min": 626,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 206.4740499060312,
+          "median": 193.64839452797895,
+          "min": 177.77045744655172,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 629.03,
+          "median": 543.524,
+          "min": 519.568,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 814.418,
+          "median": 707.829,
+          "min": 637.097,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 15393.027,
+          "median": 15119.17,
+          "min": 14359.571,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 3.674445899989223,
+          "median": 3.4407742000184953,
+          "min": 3.216434500005562,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 1453.897,
+          "median": 1259.142,
+          "min": 1163.754,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 13.89649339998141,
+          "median": 13.809067499998491,
+          "min": 13.154017399996519,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "used",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "head",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": true,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.6666666666666666,
+          "median": 0.6666666666666666,
+          "min": 0.6666666666666666,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 1.025,
+          "median": 0.794,
+          "min": 0.555,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.14,
+          "median": 0.108,
+          "min": 0.09,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 6788.702,
+          "median": 6502.202,
+          "min": 5817.559,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 75,
+          "median": 75,
+          "min": 74,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 12.548218247550217,
+          "median": 11.380759933327202,
+          "min": 10.9004637410804,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "max": 1.1,
+          "median": 0.148,
+          "min": 0.086,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 10276.896,
+          "median": 9454.189,
+          "min": 8711.854,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 3090.228,
+          "median": 2751.694,
+          "min": 2714.384,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 697,
+          "median": 697,
+          "min": 697,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 256.7801755389068,
+          "median": 253.29851357018623,
+          "min": 225.54970053989544,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 269.064,
+          "median": 218.12,
+          "min": 196.554,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 843.085,
+          "median": 832.748,
+          "min": 759.537,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 11397.182,
+          "median": 10424.009,
+          "min": 9795.278,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 3.450434700003825,
+          "median": 2.9104588000045624,
+          "min": 2.8531381000066176,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 1110.838,
+          "median": 1069.451,
+          "min": 962.539,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 10.23971409999649,
+          "median": 9.413169000006747,
+          "min": 8.671306900010677,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "off",
+        "mtp": false,
+        "npu": "off",
+        "ranking_device": "cpu",
+        "warm_model": true
+      },
+      "case_id": "working",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": false,
+        "npu": false,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.3333333333333333,
+          "median": 0.3333333333333333,
+          "min": 0.3333333333333333,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.883,
+          "median": 0.851,
+          "min": 0.839,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.152,
+          "median": 0.141,
+          "min": 0.14,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 7358.341,
+          "median": 7008.625,
+          "min": 5986.733,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 96,
+          "median": 92,
+          "min": 80,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 13.19584487900162,
+          "median": 12.984001854857407,
+          "min": 12.910518824827498,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 10162.657,
+          "median": 9703.993,
+          "min": 8764.007,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 2585.918,
+          "median": 2564.972,
+          "min": 2502.024,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 692,
+          "median": 692,
+          "min": 692,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 276.57608400239167,
+          "median": 269.7885201086016,
+          "min": 267.60322639774347,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 0.009,
+          "median": 0.009,
+          "min": 0.007,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 757.852,
+          "median": 741.598,
+          "min": 738.363,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 10924.272,
+          "median": 10465.261,
+          "min": 9541.935,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 2.7658899999805726,
+          "median": 2.7418523999804165,
+          "min": 2.6605704999819864,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 766.86,
+          "median": 750.484,
+          "min": 748.707,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 10.12469859997509,
+          "median": 9.669846400007373,
+          "min": 8.729242099972907,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "used",
+        "mtp": false,
+        "npu": "off",
+        "ranking_device": "cpu",
+        "warm_model": true
+      },
+      "case_id": "working",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": true,
+        "npu": false,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.3333333333333333,
+          "median": 0.3333333333333333,
+          "min": 0.3333333333333333,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.805,
+          "median": 0.724,
+          "min": 0.687,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.14,
+          "median": 0.138,
+          "min": 0.093,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 7743.362,
+          "median": 7196.777,
+          "min": 5802.91,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 96,
+          "median": 96,
+          "min": 80,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 13.613859253374601,
+          "median": 13.200353435989472,
+          "min": 12.268572746566672,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "max": 0.128,
+          "median": 0.093,
+          "min": 0.082,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 10667.033,
+          "median": 10142.664,
+          "min": 8717.111,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 2716.165,
+          "median": 2695.543,
+          "min": 2667.02,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 745,
+          "median": 745,
+          "min": 745,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 279.33798771662754,
+          "median": 276.3821612194649,
+          "min": 274.2837787836895,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 0.008,
+          "median": 0.008,
+          "min": 0.006,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 835.187,
+          "median": 796.78,
+          "min": 760.126,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 11493.323,
+          "median": 11008.387,
+          "min": 9494.932,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 2.916796399978921,
+          "median": 2.8932399000041187,
+          "min": 2.8808663000236265,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 847.189,
+          "median": 808.068,
+          "min": 767.254,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 10.637228400009917,
+          "median": 10.11417149999761,
+          "min": 8.684146700019483,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "off",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "working",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": false,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.3333333333333333,
+          "median": 0.3333333333333333,
+          "min": 0.3333333333333333,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.821,
+          "median": 0.786,
+          "min": 0.673,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.185,
+          "median": 0.142,
+          "min": 0.096,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 8697.023000000001,
+          "median": 8508.704,
+          "min": 8257.932,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 96,
+          "median": 96,
+          "min": 96,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 11.504090854707933,
+          "median": 11.165037589743397,
+          "min": 10.923277999839714,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 11737.957,
+          "median": 11668.492,
+          "min": 11448.042,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 2931.398,
+          "median": 2848.176,
+          "min": 2820.226,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 677,
+          "median": 677,
+          "min": 677,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 240.05168380122726,
+          "median": 237.69598507957375,
+          "min": 230.94782762354342,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 751.405,
+          "median": 591.111,
+          "min": 515.134,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 1118.944,
+          "median": 823.873,
+          "min": 719.712,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 13561.962,
+          "median": 12990.268,
+          "min": 12883.61,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 3.152449400018668,
+          "median": 3.150693899980979,
+          "min": 3.0009343000128865,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 1882.48,
+          "median": 1424.084,
+          "min": 1241.57,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 11.698409600008745,
+          "median": 11.661514600011287,
+          "min": 11.409276199992746,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "arc",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 65,
+        "gpu_layers_total": 65,
+        "knowledge": "used",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "working",
+      "cohort": 3,
+      "config": {
+        "context": 4096,
+        "device": "arc",
+        "gpu_layers": null,
+        "knowledge": true,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.3333333333333333,
+          "median": 0.3333333333333333,
+          "min": 0.0,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.802,
+          "median": 0.678,
+          "min": 0.654,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.091,
+          "median": 0.086,
+          "min": 0.085,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 7765.752,
+          "median": 7750.447,
+          "min": 7065.617,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 90,
+          "median": 89,
+          "min": 86,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 12.030088808946196,
+          "median": 11.483208645901327,
+          "min": 11.331806629931009,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "max": 0.087,
+          "median": 0.08,
+          "min": 0.078,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 10921.841,
+          "median": 10885.135,
+          "min": 9852.104,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 2913.83,
+          "median": 2911.963,
+          "min": 2609.08,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 750,
+          "median": 750,
+          "min": 750,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 287.45764790654175,
+          "median": 257.5582176009791,
+          "min": 257.39319040575464,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 529.729,
+          "median": 517.44,
+          "min": 509.457,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 859.747,
+          "median": 807.519,
+          "min": 788.631,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 12304.745,
+          "median": 12238.28,
+          "min": 11181.063,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 3.121540299995104,
+          "median": 3.0949095000105444,
+          "min": 2.7586768999753986,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 1375.101,
+          "median": 1343.737,
+          "min": 1315.298,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 10.887831500003813,
+          "median": 10.84586600001785,
+          "min": 9.824984099977883,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 65,
+        "knowledge": "off",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "head",
+      "cohort": 4,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": false,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.958,
+          "median": 0.811,
+          "min": 0.706,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.155,
+          "median": 0.14,
+          "min": 0.102,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 34474.112,
+          "median": 30984.718,
+          "min": 29797.62,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 116,
+          "median": 115,
+          "min": 115,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.825808906885852,
+          "median": 3.7115070726156034,
+          "min": 3.306829194034062,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 39849.779,
+          "median": 35830.548,
+          "min": 35072.263,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 5167.825,
+          "median": 5150.303,
+          "min": 4625.014,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 626,
+          "median": 626,
+          "min": 626,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 135.35094164039288,
+          "median": 121.54624689071692,
+          "min": 121.13413283151036,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 671.536,
+          "median": 626.548,
+          "min": 621.431,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 747.59,
+          "median": 620.332,
+          "min": 585.74,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 41293.896,
+          "median": 37065.075,
+          "min": 36339.261,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 5.3577665000048,
+          "median": 5.268797099997755,
+          "min": 4.804814000002807,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 1429.032,
+          "median": 1251.005,
+          "min": 1222.295,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 39.83246320000035,
+          "median": 35.79032349999761,
+          "min": 35.066832000011345,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 65,
+        "knowledge": "used",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "head",
+      "cohort": 4,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": true,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.6666666666666666,
+          "median": 0.6666666666666666,
+          "min": 0.6666666666666666,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.843,
+          "median": 0.76,
+          "min": 0.603,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.137,
+          "median": 0.093,
+          "min": 0.085,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 23628.316,
+          "median": 19788.922,
+          "min": 19763.144,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 86,
+          "median": 75,
+          "min": 75,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.7443435113360506,
+          "median": 3.7394659496863953,
+          "min": 3.5973786705747464,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "max": 0.145,
+          "median": 0.117,
+          "min": 0.084,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 28923.017,
+          "median": 25281.076,
+          "min": 25073.124,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 5204.144,
+          "median": 5169.823,
+          "min": 5064.926,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 697,
+          "median": 697,
+          "min": 697,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 137.61306680492467,
+          "median": 134.82086330615186,
+          "min": 133.93172825348415,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 258.608,
+          "median": 209.913,
+          "min": 183.879,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 713.595,
+          "median": 705.27,
+          "min": 666.776,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 29862.172,
+          "median": 26277.397,
+          "min": 25946.696,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 5.4477276999969035,
+          "median": 5.277795099973446,
+          "min": 5.25999699998647,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 981.414,
+          "median": 924.209,
+          "min": 857.627,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 28.88884460000554,
+          "median": 25.237174999987474,
+          "min": 25.04129729999113,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 65,
+        "knowledge": "off",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "working",
+      "cohort": 4,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": false,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.3333333333333333,
+          "median": 0.3333333333333333,
+          "min": 0.0,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.708,
+          "median": 0.663,
+          "min": 0.626,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.141,
+          "median": 0.139,
+          "min": 0.093,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 25748.348,
+          "median": 25295.315000000002,
+          "min": 25137.323,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 96,
+          "median": 96,
+          "min": 93,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.755636172152827,
+          "median": 3.6895570931385575,
+          "min": 3.6598964814192825,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 30775.584,
+          "median": 30485.613,
+          "min": 29935.872,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 4964.337,
+          "median": 4854.503,
+          "min": 4611.29,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 677,
+          "median": 677,
+          "min": 677,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 146.81358144900884,
+          "median": 139.45814844485625,
+          "min": 136.37269186197472,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 613.351,
+          "median": 600.839,
+          "min": 584.642,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 789.265,
+          "median": 709.526,
+          "min": 687.363,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 32109.13,
+          "median": 31913.634,
+          "min": 31231.485,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 5.1528439999965485,
+          "median": 4.990333099995041,
+          "min": 4.774143399990862,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 1411.195,
+          "median": 1320.292,
+          "min": 1281.571,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 30.739549999998417,
+          "median": 30.448662099981448,
+          "min": 29.91199019999476,
+          "n": 3
+        }
+      }
+    },
+    {
+      "actual": {
+        "device": "mixed",
+        "fresh_prompt": true,
+        "gpu_backend": "SYCL0",
+        "gpu_layers_offloaded": 32,
+        "gpu_layers_total": 65,
+        "knowledge": "used",
+        "mtp": false,
+        "npu": "verified",
+        "ranking_device": "npu",
+        "warm_model": true
+      },
+      "case_id": "working",
+      "cohort": 4,
+      "config": {
+        "context": 4096,
+        "device": "mixed",
+        "gpu_layers": 32,
+        "knowledge": true,
+        "npu": true,
+        "spec": "off",
+        "threads": 8
+      },
+      "model_id": "bonsai-ptq1",
+      "protocol": {
+        "max_tokens": 256,
+        "mtp_draft_max": null,
+        "prompt_mode": "model_chat_template",
+        "reasoning_mode": "off_template_switch_observed",
+        "schedule": "serial",
+        "seed": 42,
+        "temperature": 0.0,
+        "threads_batch": 8
+      },
+      "quality": {
+        "score": {
+          "max": 0.3333333333333333,
+          "median": 0.3333333333333333,
+          "min": 0.0,
+          "n": 3
+        }
+      },
+      "reasons": [],
+      "repetitions": {
+        "expected": 3,
+        "failed": 0,
+        "invalid": 0,
+        "measured": 3,
+        "total": 3,
+        "unsupported": 0
+      },
+      "state": "measured",
+      "suite": "review",
+      "test_kind": "synthetic-review-fixture",
+      "timings": {
+        "candidate_inventory_ms": {
+          "max": 0.808,
+          "median": 0.776,
+          "min": 0.708,
+          "n": 3
+        },
+        "code_map_ms": {
+          "max": 0.148,
+          "median": 0.146,
+          "min": 0.141,
+          "n": 3
+        },
+        "decode_ms": {
+          "max": 24362.239,
+          "median": 24089.156,
+          "min": 23139.225000000002,
+          "n": 3
+        },
+        "decode_tokens": {
+          "max": 91,
+          "median": 89,
+          "min": 88,
+          "n": 3
+        },
+        "decode_tokens_per_second": {
+          "max": 3.7598493467261758,
+          "median": 3.73612093341917,
+          "min": 3.6121474713387385,
+          "n": 3
+        },
+        "knowledge_lookup_ms": {
+          "max": 0.106,
+          "median": 0.095,
+          "min": 0.082,
+          "n": 3
+        },
+        "model_ms": {
+          "max": 29659.484,
+          "median": 29476.221,
+          "min": 28688.226,
+          "n": 3
+        },
+        "prompt_ms": {
+          "max": 5349.442,
+          "median": 5183.544,
+          "min": 5125.409000000001,
+          "n": 3
+        },
+        "prompt_tokens": {
+          "max": 750,
+          "median": 750,
+          "min": 750,
+          "n": 3
+        },
+        "prompt_tokens_per_second": {
+          "max": 146.3297855839407,
+          "median": 144.68865316856576,
+          "min": 140.20153877731548,
+          "n": 3
+        },
+        "rank_ms": {
+          "max": 610.553,
+          "median": 609.123,
+          "min": 604.875,
+          "n": 3
+        },
+        "snapshot_ms": {
+          "max": 827.584,
+          "median": 799.807,
+          "min": 798.925,
+          "n": 3
+        },
+        "total_ms": {
+          "max": 31094.239,
+          "median": 30904.327,
+          "min": 30149.582,
+          "n": 3
+        },
+        "ttft_seconds": {
+          "max": 5.516769800015027,
+          "median": 5.366586099989945,
+          "min": 5.273978100012755,
+          "n": 3
+        },
+        "until_model_ms": {
+          "max": 1449.084,
+          "median": 1419.818,
+          "min": 1414.034,
+          "n": 3
+        },
+        "wall_seconds": {
+          "max": 29.636865200009197,
+          "median": 29.45630959997652,
+          "min": 28.656581500021275,
+          "n": 3
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "unselected_rows": 0,
+  "updated_utc": "2026-12-11T02:08:11Z"
+}
