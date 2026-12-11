@@ -513,7 +513,8 @@ def web_environment(key):
          "mcp":{"servers":{"npu":{"type":"local","protocol":"legacy","command":[str(PYTHON),"-I",npu],
                                "cwd":".","codemode":False,"timeout":{"execution":25000,"catalog":6000,"startup":6000}}}}}
     lookup=JOBS/"opencode_knowledge.py"
-    if lookup.is_file() and not (JOBS/"opencode-knowledge-off").exists():
+    knowledge_off=any((JOBS/marker).exists() for marker in ("knowledge-default-off","opencode-knowledge-off"))
+    if lookup.is_file() and not knowledge_off:
         cfg["policies"].append({"action":"mcp.use","effect":"allow","resource":"knowledge"})
         cfg["permissions"].append({"action":"knowledge_lookup","resource":"*","effect":"allow"})
         cfg["mcp"]["servers"]["knowledge"]={"type":"local","protocol":"legacy",

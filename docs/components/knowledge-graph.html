@@ -95,7 +95,7 @@
 <p>Use a local console for <code>--show</code>; it can display repository paths and line numbers. The <a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/knowledge-graph.md">technical guide</a> covers registration, custom runtime paths, snapshot scopes, comparison tests and <code>--knowledge off</code> for a single review.</p>
 </section>
 <section aria-labelledby="direct-opencode"><h2 id="direct-opencode">Use project links in OpenCode</h2>
-<p>The managed <a href="opencode.html">OpenCode</a> profile includes the read-only <code>knowledge_lookup</code> tool by default. Open a trusted local Git project and ask, for example, “Use <code>knowledge_lookup</code> to find the source and test for listener ownership.” Check the files it names before relying on the answer.</p>
+<p>The managed <a href="opencode.html">OpenCode</a> profile includes the read-only <code>knowledge_lookup</code> tool by default when knowledge support is selected in setup. Open a trusted local Git project and ask, for example, “Use <code>knowledge_lookup</code> to find the source and test for listener ownership.” Check the files it names before relying on the answer.</p>
 <p>This direct lookup uses committed <code>HEAD</code> and returns relative paths and line numbers. It does not fetch remote Git objects, use the NPU, edit files or change existing tool approvals. With no usable decision link, continue with ordinary project search. See the <a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/knowledge-graph.md#use-it-directly-in-managed-opencode">technical guide</a> to turn off just the interactive tool.</p>
 </section>
 <section aria-labelledby="maintenance"><h2 id="maintenance">Maintain decision links like code</h2>

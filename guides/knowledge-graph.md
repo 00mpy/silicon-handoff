@@ -24,7 +24,7 @@ To turn knowledge support off for one review, pass `--knowledge off`, or set `"k
 
 ## Use it directly in managed OpenCode
 
-The Silicon Handoff OpenCode 2.4.6 profile offers the read-only `knowledge_lookup` tool by default. Open a trusted local Git project in the managed terminal or web session. For example, in the Silicon Handoff repository, ask:
+The Silicon Handoff OpenCode 2.4.6 profile offers the read-only `knowledge_lookup` tool by default when knowledge support is selected in setup. Turning off the setup knowledge default also disables this interactive tool. Open a trusted local Git project in the managed terminal or web session. For example, in the Silicon Handoff repository, ask:
 
 > Use `knowledge_lookup` to find the source and test for listener ownership. Check those references before you answer.
 

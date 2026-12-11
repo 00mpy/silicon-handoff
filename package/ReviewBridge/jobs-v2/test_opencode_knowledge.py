@@ -128,10 +128,13 @@ class Profile(unittest.TestCase):
                     return env, json.loads(path.read_text(encoding="utf-8"))
 
                 enabled_env, enabled = profile()
-                (jobs / "opencode-knowledge-off").touch()
-                disabled_env, disabled = profile()
+                disabled_profiles = {}
+                for name in ("knowledge-default-off", "opencode-knowledge-off"):
+                    marker = jobs / name
+                    marker.touch()
+                    disabled_profiles[name] = profile()
+                    marker.unlink()
 
-            self.assertEqual(enabled_env, disabled_env)
             self.assertEqual(enabled_env["OPENCODE_DISABLE_PROJECT_CONFIG"], "1")
             self.assertEqual(enabled_env["OPENCODE_DISABLE_MODELS_FETCH"], "1")
             server = enabled["mcp"]["servers"].pop("knowledge")
@@ -139,9 +142,12 @@ class Profile(unittest.TestCase):
             self.assertEqual((server["protocol"], server["cwd"], server["codemode"]), ("legacy", ".", False))
             enabled["policies"].remove({"action":"mcp.use", "effect":"allow", "resource":"knowledge"})
             enabled["permissions"].remove({"action":"knowledge_lookup", "resource":"*", "effect":"allow"})
-            self.assertEqual(enabled, disabled)
-            self.assertEqual(set(disabled["mcp"]["servers"]), {"npu"})
-            self.assertIn({"action":"mcp.use", "effect":"deny", "resource":"*"}, disabled["policies"])
+            for name, (disabled_env, disabled) in disabled_profiles.items():
+                with self.subTest(marker=name):
+                    self.assertEqual(enabled_env, disabled_env)
+                    self.assertEqual(enabled, disabled)
+                    self.assertEqual(set(disabled["mcp"]["servers"]), {"npu"})
+                    self.assertIn({"action":"mcp.use", "effect":"deny", "resource":"*"}, disabled["policies"])
 
 
 if __name__ == "__main__":
