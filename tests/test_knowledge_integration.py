@@ -174,9 +174,15 @@ def found_evidence(packet):
         expected, anchor, body = EVIDENCE[path]
         end = headings[i + 1].start() if i + 1 < len(headings) else len(context)
         lines = context[heading.end():end].splitlines()
-        offset = expected - int(start or line)
-        if 0 <= offset < len(lines) and lines[offset] == anchor and any(
-            src.strip() == body for src in lines[offset + 1:]
+        first = int(start or line)
+        numbered = list(re.finditer(r"^([1-9]\d*) \| ([^\n]*)$", "\n".join(lines), re.MULTILINE))
+        if len(numbered) != len(lines) or any(
+            int(entry[1]) != first + i for i, entry in enumerate(numbered)
+        ):
+            continue
+        by_line = {int(entry[1]): entry[2] for entry in numbered}
+        if by_line.get(expected) == anchor and any(
+            pos > expected and src.strip() == body for pos, src in by_line.items()
         ):
             seen.add(path)
     return [f"{path}:{gold[0]}" for path, gold in EVIDENCE.items() if path in seen]

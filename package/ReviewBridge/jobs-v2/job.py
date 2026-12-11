@@ -22,12 +22,14 @@ import backends
 import graph
 import knowledge
 import routing
+import review_evidence
 import snapshot as ss
 from snapshot import JobError
 
 REPORTS=HERE/"results"
 # NPU-first/cache-backed timings are not comparable to old uncached runs.
 NPU_COHORT="v2.2"
+SUPPORT_CONTEXT_CHARS = 2700
 FIXTURE=HERE/"fixture"
 ACTIONS=("review","fix","graph","knowledge","rank","generate","stats","projects")
 SCOPES=("working","staged","last-commit","head")
@@ -187,6 +189,7 @@ def contract(action,focus,acceptance,paths,pieces,nav,ctx):
         "In read-only mode give an empty edits array. In fix mode provide minimal exact replacements only "
         "when substantiated, preserving existing behavior. No edits outside the authorized paths. "
         "If evidence is insufficient say so. Keep findings under 140 words.\n"
+        +("Use the supplied original line numbers for source citations when shown.\n" if action=="review" else "")
         +json.dumps({"action":action,"focus":focus,"acceptance":acceptance,"allowed_edit_paths":paths},ensure_ascii=False)
         +"\n</JOB CONTRACT>\n<GRAPH>\n"+nav[:2600]+"\n</GRAPH>\n<SOURCE>\n"+"\n".join(pieces)
         +"\n--- supporting excerpts ---\n"+ctx+"\n</SOURCE>"
@@ -210,14 +213,72 @@ def knowledge_excerpts(sources,hits):
             start-=1
         if previous:
             heading=f"{path}:{line} (excerpt starts at {start+1})\n"
-        excerpt="\n".join(lines[line-1:line+5])[:280-len(heading)-len(previous)]
-        if not excerpt.strip(): continue
-        unit=heading+previous+excerpt
+        excerpt, count=review_evidence.numbered_excerpt(lines[start:line+5],start+1,280-len(heading))
+        if start + count < line: continue
+        unit=heading+excerpt
         # Leave one separator for combination with the ordinary support budget.
         if len("\n".join(units+[unit]))>899: continue
         units.append(unit)
         seen.add(key)
     return units,seen
+
+def support_windows(sources, candidates, units, seen, budget, *, numbered=False):
+    """Append bounded normal excerpts; return the window actually shown."""
+    size = len("\n".join(units))
+    selected = []
+    for path, first, _ in candidates:
+        if (path, first) in seen or path not in sources:
+            continue
+        lines = sources[path].splitlines()[first-1:first+15]
+        if numbered:
+            snippet, length = review_evidence.numbered_excerpt(lines, first, 1100)
+        else:
+            snippet = "\n".join(lines)[:1100]
+            length = snippet.count("\n") + 1
+        if not snippet.strip():
+            continue
+        item = f"{path}:{first}\n{snippet}"
+        cost = len(item) + bool(units)
+        if size + cost > budget:
+            continue
+        seen.add((path, first))
+        units.append(item)
+        # Do not treat a line omitted by the character cap as shown.
+        selected.append((path, first, first + length - 1))
+        size += cost
+    return selected
+
+
+def linked_review_pieces(sources, candidates, ctx, looked, budget):
+    """Reserve room for the evidence pair instead of swapping one missing file for another."""
+    shown = support_windows(sources, candidates, list(ctx), set(looked), budget, numbered=True)
+    remaining = min(900, budget - len("\n".join(ctx)))
+    reserved, pinned = 0, {}
+    linked = 0
+    for test, call, path, line in review_evidence.linked_python_windows(sources, shown):
+        if (path, line) in looked:
+            continue
+        test_first = next(first for p, first, last in shown if p == test and first <= call <= last)
+        verify_test, _ = review_evidence.numbered_excerpt(
+            sources[test].splitlines()[test_first-1:test_first+15], test_first, 1100)
+        parent = (test, test_first)
+        pending = 0 if parent in pinned else len(f"{test}:{test_first}\n{verify_test}") + 1
+        snippet, length = review_evidence.numbered_excerpt(
+            sources[path].splitlines()[line-1:line+15], line, 480)
+        if not length:
+            continue
+        item = f"{path}:{line} (linked from {test}:{call}; excerpt starts at {line})\n{snippet}"
+        cost = len(item) + bool(ctx)
+        if cost > remaining or len("\n".join(ctx)) + cost + reserved + pending > budget:
+            continue
+        looked.add((path, line))
+        ctx.append(item)
+        pinned[parent] = (test, test_first, None)
+        reserved += pending
+        remaining -= cost
+        linked += 1
+    return linked, list(pinned.values())
+
 
 def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,knowledge_mode="off"):
     if knowledge_mode=="on" and action!="review":
@@ -375,18 +436,18 @@ def inner(action,project,scope,focus,acceptance,hardware,options,tokens,show,*,k
                 ctx,looked=knowledge_excerpts(src,kg_hits)
                 support="\n".join(ctx)
                 size=len(support)
-                count_separators=bool(ctx)
                 if use_knowledge:
                     result.update(knowledge_excerpts=len(ctx),knowledge_context_chars=size,
                                   knowledge_context_bytes=len(support.encode("utf-8")))
-                for p,i,_ in hits+[(p,i,None) for p,i,_ in sorted(doc,key=lambda e:-near.get(e[0],0))]:
-                    if (p,i) in looked: continue
-                    s="\n".join(src[p].splitlines()[i-1:i+15])
-                    unit=f"{p}:{i}\n{s[:1100]}"
-                    extra=len(unit)+count_separators
-                    if size+extra>2700: continue
-                    looked.add((p,i));ctx.append(unit);size+=extra
-                    if scope=="head": edit_ok.append(p)
+                candidates = hits + sorted(doc,key=lambda e:-near.get(e[0],0))
+                linked, pinned = (linked_review_pieces(src, candidates, ctx, looked, SUPPORT_CONTEXT_CHARS)
+                                  if action=="review" else (0, []))
+                normal = support_windows(src, pinned + candidates, ctx, looked, SUPPORT_CONTEXT_CHARS,
+                                         numbered=action=="review")
+                if scope == "head" and action == "fix":
+                    edit_ok.extend(path for path, _, _ in normal)
+                if action == "review":
+                    result.update(linked_source_excerpts=linked, support_context_chars=len("\n".join(ctx)))
                 edit_ok=sorted(set(edit_ok))[:16] if action=="fix" else []
                 return contract(action,focus,acceptance,edit_ok,pieces,"\n".join(navs),"\n".join(ctx)),set(edit_ok)
             mark=time.monotonic()

@@ -397,6 +397,9 @@ def _run_fixture(row, fixture, complete, npu, knowledge, ranker, schedule):
             "status", "--porcelain=v1") != fixture.baseline:
         raise ReviewUnavailable("fixture_changed")
     row.update(rank_result, timings_ms=elapsed, **captured)
+    for key in ("linked_source_excerpts", "support_context_chars"):
+        if key in meta:
+            row[key] = meta[key]
     if knowledge:
         row.update(lookup_result)
         if set(window_counts) == {"before", "after"}:
