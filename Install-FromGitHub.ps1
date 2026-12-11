@@ -10,8 +10,8 @@ param(
 
 # These are filled from the tested, immutable installer tree before this launcher
 # is published. A development copy cannot fetch or run an unpinned tree.
-$SourceCommit = '51a2c963f5e10110015b052c32b3208d983f9a9f'
-$SourceSha256 = '05c8ee35cc732b15921b40485c8cc1467a9fc2ecbcdd64d96d2546996e26da6e'
+$SourceCommit = 'f18f97c51189362a2cfa644bae3004f5d47c83ae'
+$SourceSha256 = 'd1299ec73f513b3bed791716f875dbc780abc8cbb705adb8fe25a76b62488cc0'
 
 function Get-SHBootstrapComponents {
     param([string]$Chosen)
