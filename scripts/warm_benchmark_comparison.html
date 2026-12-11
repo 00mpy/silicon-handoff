@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Warm benchmark comparison | Silicon Handoff</title>
+<meta name="description" content="Compare warm prompt ingest, generation speed, model variants, and hardware settings in the dated benchmark snapshot.">
+<link rel="canonical" href="https://00mpy.github.io/silicon-handoff/benchmark-comparison.html">
+<meta property="og:url" content="https://00mpy.github.io/silicon-handoff/benchmark-comparison.html">
+<meta property="og:title" content="Warm benchmark comparison | Silicon Handoff">
+<meta property="og:description" content="Compare warm prompt ingest, generation speed, model variants, and hardware settings in the dated benchmark snapshot.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "url": "https://00mpy.github.io/silicon-handoff/benchmark-comparison.html", "name": "Warm benchmark comparison | Silicon Handoff", "description": "Compare warm prompt ingest, generation speed, model variants, and hardware settings in the dated benchmark snapshot.", "isPartOf": {"@type": "WebSite", "name": "Silicon Handoff", "url": "https://00mpy.github.io/silicon-handoff/"}}</script>
 <style>
 :root{color-scheme:light dark;--bg:#0b162a;--panel:#132442;--line:#304866;--ink:#f1f6ff;--muted:#b4c7df;--decode:#4bbcff;--prefill:#70dab1;--focus:#ffd586;--rail:#1a3153;--texton:#071c2c}
 @media(prefers-color-scheme:light){:root{--bg:#eff5fb;--panel:#fff;--line:#bbcee0;--ink:#14283f;--muted:#455e76;--decode:#126da7;--prefill:#107254;--focus:#8a4800;--rail:#eaf0f8;--texton:white}}
@@ -21,7 +27,8 @@ a{color:var(--decode);text-underline-offset:.15em}a:focus-visible{outline:2px so
 @media(max-width:420px){.row .charts,.details{grid-template-columns:1fr}.row .charts{gap:.65rem}}
 </style>
 </head>
-<body><main>
+<body>
+<nav aria-label="Project pages"><a id="project-home" href="index.html">Home</a></nav><main>
 <header>
   <p class="eyebrow">Silicon Handoff · local results</p>
   <h1>Warm benchmark comparison</h1>
@@ -62,6 +69,7 @@ a{color:var(--decode);text-underline-offset:.15em}a:focus-visible{outline:2px so
 <script>
 "use strict";
 const byId = id => document.getElementById(id);
+if (window.location.protocol === "file:") byId("project-home").href = "https://00mpy.github.io/silicon-handoff/";
 const data = JSON.parse(byId("snapshot").textContent);
 const all = data.rows;
 const label = {

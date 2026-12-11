@@ -87,6 +87,10 @@
 <li><strong>Test in a scratch checkout.</strong> Test the changed behavior against a matching copy before changing the original. Use the project's own checks and reproduce the reported issue where possible. The bridge only automatically verifies patches to its bundled synthetic calculator fixture; other proposed fixes report tests as <em>not run</em>. A completed run or a passing timing statistic is not approval.</li>
 </ol>
 </section>
+<section aria-labelledby="review-batches"><h2 id="review-batches">Review a larger change in saved batches</h2>
+<p>The Windows batch runner breaks a frozen Git commit into smaller packets, checks each response, and saves the exact file ranges covered. It can resume from the next unfinished packet. Its separate <code>--watch</code> display distinguishes a wait for the local service from active model work. It does not change the checkout or turn candidate findings into approved fixes.</p>
+<p><a href="https://github.com/00mpy/silicon-handoff/blob/main/guides/batch-review.md">Read the setup, progress and resume instructions</a>.</p>
+</section>
 <section aria-labelledby="review-decision"><h2 id="review-decision">Proceed, rework or reject</h2>
 <dl>
 <dt>Proceed</dt><dd>The evidence matches the snapshot, the proposed changes stay in scope, and the relevant checks pass. The repository owner or an authorised operator decides what to accept and applies any patch through the usual Git review process.</dd>

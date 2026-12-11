@@ -16,6 +16,18 @@ $quick='<nav class="bench-jumps" aria-label="Benchmark pages"><a href="benchmark
 function Write-Page([string]$Name,[string]$Title,[string]$Description,[string]$Body,[switch]$Wide){
     $h=[Net.WebUtility]::HtmlEncode($Title)
     $d=[Net.WebUtility]::HtmlEncode($Description)
+    $jsonLd=[ordered]@{
+        '@context'='https://schema.org'
+        '@type'='WebPage'
+        url="$site$Name"
+        name="$Title | Silicon Handoff"
+        description=$Description
+        isPartOf=[ordered]@{
+            '@type'='WebSite'
+            name='Silicon Handoff'
+            url=$site
+        }
+    } | ConvertTo-Json -Depth 4 -Compress -EscapeHandling EscapeHtml
     $size=if($Wide){'container bench-document'}else{'container doc-body bench-document'}
     $page=@"
 <!doctype html>
@@ -32,6 +44,7 @@ function Write-Page([string]$Name,[string]$Title,[string]$Description,[string]$B
 <meta property="og:description" content="$d">
 <meta property="og:url" content="$site$Name">
 <meta property="og:type" content="article">
+<script type="application/ld+json">$jsonLd</script>
 <link rel="stylesheet" href="assets/docs.css">
 <link rel="stylesheet" href="assets/benchmarks.css">
 </head>

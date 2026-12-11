@@ -34,7 +34,10 @@ try {
         $temp = Join-Path $bridge ('.registry-' + [guid]::NewGuid().ToString('N') + '.tmp')
         try {
             [IO.File]::WriteAllText($temp, ($data | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-            if ([IO.File]::Exists($file)) { [IO.File]::Replace($temp,$file,$null) } else { [IO.File]::Move($temp,$file) }
+            if ([IO.File]::Exists($file)) {
+                # The PowerShell binder coerces $null to an empty backup path.
+                [IO.File]::Replace($temp, $file, [NullString]::Value)
+            } else { [IO.File]::Move($temp, $file) }
         } finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) } }
         Write-Output "Registered $Id locally."
     }

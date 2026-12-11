@@ -24,6 +24,17 @@ A larger site could generate shared navigation from one page list. An in-browser
 
 Primary references: [GitHub Pages static site support](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site#static-site-generators) and [custom GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
+## Regenerate benchmark pages
+
+Keep measured ledgers and private review output out of the public repo. Use the existing sanitised JSON and Markdown reports for the dated snapshot; rebuilding HTML does not require running the benchmark again. Use **scripts/Build-BenchmarkWebsite.ps1** for the method, results table and script list. Generate the comparison with the HTML option of **scripts/build_warm_benchmark_report.py** when preparing new verified results, or render the existing aggregate with **render_html** for a template-only update. The generators keep descriptions, canonical links and structured metadata in the generated pages.
+
+Run the website metadata fixture test and the static site validator before publication:
+
+~~~powershell
+python -m unittest discover -s tests -p test_benchmark_website_metadata.py
+python scripts/validate_site.py
+~~~
+
 ## Review after launch
 
 - **After about two weeks:** inspect indexing, titles, broken links, mobile usability and whether the high-value pages (workflow, hardware and component guides) are being reached.

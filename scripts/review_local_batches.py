@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 TYPES={".py",".ps1",".cmd",".bat",".sh",".cs",".fs",".csproj",".xaml",".html",".css",
@@ -167,10 +168,57 @@ def assert_prefix(receipts, ids):
         raise ValueError("Existing review receipts do not match this source plan.")
 
 
+def atomic_json(path, value):
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".next", mode="w",
+                                         encoding="utf-8", delete=False) as stream:
+            temp = Path(stream.name)
+            json.dump(value, stream, ensure_ascii=True, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        for attempt in range(6):
+            try:
+                os.replace(temp, path)
+                return
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(.05 * (attempt + 1))
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
 def save_progress(out, value):
-    tmp=out/"progress.next"
-    tmp.write_text(json.dumps(value,ensure_ascii=True,indent=2),encoding="utf-8")
-    os.replace(tmp,out/"progress.json")
+    atomic_json(out / "progress.json", value)
+
+
+def watch_progress(out, interval=2):
+    """Follow one durable status file even when the worker or its logs change."""
+    progress_path = Path(out) / "progress.json"
+    last = None
+    keys = ("completed", "total_batches", "state", "phase", "next", "reason", "error")
+    print("Watching saved review progress. Ctrl+C stops this display only.", flush=True)
+    try:
+        while True:
+            try:
+                data = json.loads(progress_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                data = None
+            if isinstance(data, dict):
+                current = tuple(data.get(key) for key in keys)
+                if current != last:
+                    last = current
+                    completed, total, state, phase, packet, reason, error = current
+                    details = " | ".join(str(item) for item in (state, phase, packet, reason or error) if item)
+                    print(f"{completed}/{total} batches saved | {details} | {data.get('updated', 'time unknown')}",
+                          flush=True)
+                if data.get("state") == "complete":
+                    return
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        return
 
 
 def prompt(source):
@@ -192,124 +240,233 @@ def cleaned_findings(body, ranges):
     return result
 
 
-def soft_wait(backends, chosen, out):
-    # Let interactive work and an already resident different model take priority.
-    # Never stop a user job, change settings, or clear the pause marker.
+class ReviewOutputError(ValueError):
+    """A classified failure; never persist raw model replies in progress."""
+
+
+class BrokerWait(TimeoutError):
+    """The user's local broker did not become available in the wait window."""
+
+
+def response_schema(ranges):
+    finding = {"type": "object", "properties": {
+        "file": {"type": "string", "enum": sorted({r["path"] for r in ranges})},
+        "line": {"type": "integer"},
+        "issue": {"type": "string", "minLength": 1, "maxLength": 280},
+    }, "required": ["file", "line", "issue"], "additionalProperties": False}
+    return {"type": "json_schema", "json_schema": {"name": "batch_review", "schema": {
+        "type": "object", "properties": {"findings": {"type": "array", "maxItems": 1, "items": finding}},
+        "required": ["findings"], "additionalProperties": False}}}
+
+
+def completed_findings(turn, ranges):
+    stop = turn.get("finish_reason")
+    if stop not in {"stop", "length"} or turn["message"].get("tool_calls"):
+        raise ReviewOutputError("incomplete_or_tool_reply")
+    try:
+        body = json.loads(turn["message"]["content"])
+    except (ValueError, TypeError):
+        raise ReviewOutputError("output_token_limit" if stop == "length" else "invalid_review_json") from None
+    if not isinstance(body, dict) or set(body) != {"findings"} or not isinstance(body["findings"], list):
+        raise ReviewOutputError("invalid_review_shape")
+    findings = cleaned_findings(body, ranges)
+    if (len(body["findings"]) > 1 or len(findings) != len(body["findings"]) or any(
+            not isinstance(f, dict) or set(f) != {"file", "line", "issue"}
+            or not f["issue"].strip() or len(f["issue"]) > 280 for f in findings)):
+        raise ReviewOutputError("answer_outside_batch")
+    return findings
+
+
+def wait_reason(status, model):
+    if not status:
+        return "broker_offline"
+    if status.get("paused"):
+        return "broker_paused"
+    if status.get("active") or status.get("model_state") == "loading":
+        return "broker_busy"
+    if status.get("model") not in (None, model):
+        return "different_model_loaded"
+    return None
+
+
+def soft_wait(backends, model, out, wait_seconds, publish):
+    # Never start or stop the service for the user, switch an occupied model,
+    # change settings, or clear the pause marker.
+    deadline = time.monotonic() + wait_seconds
+    last_reason, last_notice = None, 0.0
     while True:
-        if (out/"pause").exists():
+        if (out / "pause").exists():
             raise InterruptedError("paused via sentinel")
-        state=backends.broker_status()
-        if state and not state.get("paused") and not state.get("active") and state.get("model") in (None, chosen):
+        reason = wait_reason(backends.broker_status(), model)
+        if reason is None:
             return
-        time.sleep(3)
+        now = time.monotonic()
+        if reason != last_reason or now - last_notice >= 10:
+            publish("waiting_for_broker", reason=reason)
+            last_reason, last_notice = reason, now
+        if now >= deadline:
+            raise BrokerWait(reason)
+        time.sleep(min(3, deadline - now))
+
+
+def infer(backends, model, status, batch, budget):
+    body = {"model": model, "temperature": 0, "max_tokens": budget,
+            "response_format": response_schema(batch["ranges"]),
+            "messages": [{"role": "user", "content": prompt(batch["source"])}]}
+    # Older fixed-model stock brokers forward llama.cpp controls verbatim;
+    # Apex brokers translate their public effort selector into those controls.
+    family = status.get("service")
+    if family == "apex-local-ai":
+        body["reasoning_effort"] = "off"
+    elif family == "silicon-handoff" and model == backends.ALIAS:
+        body.update(enable_thinking=False, reasoning_budget_tokens=0, reasoning_effort="none")
+    else:
+        raise ReviewOutputError("unsupported_broker_or_model")
+    response = backends.request(backends.MANAGED, "/v1/chat/completions", body, timeout=110)
+    return completed_findings(response["choices"][0], batch["ranges"])
 
 
 def execute(args, sha, inventory, chunks, key):
-    sys.path.insert(0,str(args.apex_jobs))
-    import backends
-    import job
-    from model_catalog import BY_ID
-    out=args.out
-    spec=BY_ID[args.model]
-    ledger=out/"batches.jsonl"
-    old=read_receipts(ledger)
-    if any(row.get("plan")!=key for row in old):
+    sys.path.insert(0, str(args.jobs_root))
+    try:
+        import backends
+        import job
+    except ImportError as exc:
+        raise ValueError("Use --jobs-root with the trusted, installed ReviewBridge/jobs-v2 directory.") from exc
+    out = args.out
+    ledger = out / "batches.jsonl"
+    old = read_receipts(ledger)
+    if any(row.get("plan") != key for row in old):
         raise ValueError("This review plan does not match the existing batch ledger.")
-    assert_prefix(old,[c["id"] for c in chunks])
-    n=sum(row.get("status")=="reviewed" for row in old)
-    scopes=sum(v["status"]=="planned" for v in inventory.values())
-    state={"plan":key,"commit":sha,"total_batches":len(chunks),"completed":n,"planned_files":scopes,
-           "model":spec.id,"state":"running"}
-    save_progress(out,{**state,"updated":utc()})
-    for serial, batch in enumerate(chunks[n:],n+1):
-        state["next"]=batch["id"]
-        if args.limit is not None and serial>n+args.limit:
-            save_progress(out,{**state,"state":"batch_limit","updated":utc()})
-            return
-        last_reason="review did not complete"
-        st=time.monotonic()
-        for attempt in range(3):
-            try:
-                soft_wait(backends,spec.id,out)
-                with job.joblock():
-                    backends.managed_load(spec)
-                    res=backends.request(backends.MANAGED,"/v1/chat/completions",
-                          {"model":spec.id,"reasoning_effort":"off","temperature":0,
-                           "max_tokens":256,"response_format":{"type":"json_object"},
-                           "messages":[{"role":"user","content":prompt(batch["source"])}]},timeout=110)
-                turn=res["choices"][0]
-                if turn.get("finish_reason")!="stop":
-                    raise ValueError("incomplete model output")
-                findings=cleaned_findings(json.loads(turn["message"]["content"]),batch["ranges"])
-                record(ledger,{"id":batch["id"],"plan":key,"status":"reviewed","ranges":batch["ranges"],
-                              "findings":findings,"checked":utc(),"model":spec.id,
-                              "seconds":round(time.monotonic()-st,3)})
-                state["completed"]=serial
-                save_progress(out,{**state,"updated":utc()})
-                print(f"Reviewed batch {serial}/{len(chunks)}; {len(findings)} candidate findings.",flush=True)
-                break
-            except InterruptedError:
-                save_progress(out,{**state,"state":"paused","updated":utc()})
-                return
-            except (backends.BackendError,job.JobError,OSError,ValueError,KeyError,IndexError,TypeError) as exc:
-                last_reason=type(exc).__name__
-                time.sleep(3*(attempt+1))
-        else:
-            record(ledger,{"id":batch["id"],"plan":key,"status":"retryable","checked":utc(),
-                           "error":last_reason})
-            save_progress(out,{**state,"state":"retry_needed","error":last_reason,"updated":utc()})
-            return
-    state.pop("next",None)
-    save_progress(out,{**state,"state":"complete","updated":utc()})
-    print(f"Coverage complete: {state['completed']}/{len(chunks)} batches.",flush=True)
+    assert_prefix(old, [c["id"] for c in chunks])
+    for receipt, batch in zip((r for r in old if r["status"] == "reviewed"), chunks):
+        if receipt.get("ranges") != batch["ranges"] or receipt.get("model") != args.model:
+            raise ValueError("Saved review ranges or model do not match the requested plan.")
+    n = sum(row.get("status") == "reviewed" for row in old)
+    scopes = sum(v["status"] == "planned" for v in inventory.values())
+    state = {"plan": key, "commit": sha, "total_batches": len(chunks), "completed": n,
+             "planned_files": scopes, "model": args.model, "state": "running"}
 
+    def update(phase, **extras):
+        save_progress(out, {**state, "phase": phase, **extras, "updated": utc()})
+
+    update("ready")
+    for serial, batch in enumerate(chunks[n:], n + 1):
+        state["next"] = batch["id"]
+        if args.limit is not None and serial > n + args.limit:
+            update("checkpoint", state="batch_limit")
+            return
+        last_reason = "review_not_complete"
+        st = time.monotonic()
+        for attempt, budget in enumerate((384, 768, 1200), 1):
+            try:
+                soft_wait(backends, args.model, out, args.wait_seconds,
+                          lambda phase, **values: update(phase, attempt=attempt, **values))
+                update("waiting_for_job_lock", attempt=attempt)
+                if (out / "pause").exists():
+                    raise InterruptedError("paused via sentinel")
+                with job.joblock():
+                    if (out / "pause").exists():
+                        raise InterruptedError("paused via sentinel")
+                    status = backends.broker_status()
+                    if wait_reason(status, args.model):
+                        raise BrokerWait("broker_changed_before_request")
+                    update("local_inference", attempt=attempt)
+                    findings = infer(backends, args.model, status, batch, budget)
+            except InterruptedError:
+                update("checkpoint", state="paused")
+                return
+            except BrokerWait as exc:
+                # Return instead of looping indefinitely or switching someone else's model.
+                last_reason = str(exc)
+                break
+            except (backends.BackendError, job.JobError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+                last_reason = str(exc) if isinstance(exc, ReviewOutputError) else type(exc).__name__
+                print(f"Batch {serial}/{len(chunks)} attempt {attempt}: {last_reason}.", flush=True)
+                if attempt < 3 and last_reason != "unsupported_broker_or_model":
+                    update("retrying", attempt=attempt, reason=last_reason)
+                    time.sleep(3 * attempt)
+                    continue
+                break
+            else:
+                record(ledger, {"id": batch["id"], "plan": key, "status": "reviewed", "ranges": batch["ranges"],
+                                "findings": findings, "checked": utc(), "model": args.model,
+                                "seconds": round(time.monotonic() - st, 3)})
+                state["completed"] = serial
+                update("batch_saved")
+                print(f"Reviewed batch {serial}/{len(chunks)}; {len(findings)} candidate findings.", flush=True)
+                break
+        if state["completed"] != serial:
+            record(ledger, {"id": batch["id"], "plan": key, "status": "retryable", "checked": utc(),
+                            "error": last_reason})
+            update("checkpoint", state="retry_needed", error=last_reason)
+            return 2
+    state.pop("next", None)
+    update("checkpoint", state="complete")
+    print(f"Coverage complete: {state['completed']}/{len(chunks)} batches.", flush=True)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--repo",type=Path,required=True)
+    p.add_argument("--repo",type=Path)
     p.add_argument("--ref",default="HEAD")
     p.add_argument("--out",type=Path,required=True)
-    p.add_argument("--apex-jobs",type=Path)
+    p.add_argument("--jobs-root", "--apex-jobs", dest="jobs_root", type=Path)
+    p.add_argument("--wait-seconds", type=int, default=300)
     p.add_argument("--model",default="bonsai-2.5-27b")
     p.add_argument("--chars",type=int,default=12400)
     p.add_argument("--overlay",action="append",default=[])
     p.add_argument("--limit",type=int)
-    p.add_argument("--plan",action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--plan", action="store_true")
+    mode.add_argument("--watch", action="store_true", help="Follow saved progress without launching inference.")
     a=p.parse_args()
-    a.repo=a.repo.resolve(strict=True)
-    a.out=a.out.resolve()
+    a.out = a.out.resolve()
+    if a.watch:
+        return watch_progress(a.out)
+    if a.repo is None:
+        p.error("--repo is required unless watching progress.")
+    a.repo = a.repo.resolve(strict=True)
     if not 2000<=a.chars<=22000 or (a.limit is not None and a.limit<=0):
         p.error("Use 2,000–22,000 chars per batch and a positive limit.")
     if a.out==a.repo or a.repo in a.out.parents:
         p.error("Keep review output outside the source checkout.")
-    if not a.plan and a.apex_jobs is None:
-        p.error("--apex-jobs is required for a live local review.")
+    if not 1 <= a.wait_seconds <= 86400:
+        p.error("Choose a broker wait time from 1 to 86400 seconds.")
+    if not a.plan and (not a.jobs_root or not a.jobs_root.is_dir()):
+        p.error("--jobs-root must point to the trusted, installed ReviewBridge/jobs-v2 directory.")
     overlays=[(k,Path(v)) for k,v in (item.split("=",1) for item in a.overlay)]
     sha,inv,chunks=plan(a.repo,a.ref,overlays,a.chars)
     identity={"commit":sha,"files":inv,"batches":[{"id":b["id"],"ranges":b["ranges"]} for b in chunks],
               "model":a.model,"batch_chars":a.chars}
     key=digest(json.dumps(identity,sort_keys=True).encode())
     a.out.mkdir(parents=True,exist_ok=True)
-    manifest=a.out/"coverage-plan.json"
-    if manifest.exists() and json.loads(manifest.read_text(encoding="utf-8")).get("plan")!=key:
-        raise ValueError("Review source changed. Start a new review folder to keep receipts attributable.")
-    manifest.write_text(json.dumps({**identity,"plan":key},ensure_ascii=True,indent=2),encoding="utf-8")
-    print(json.dumps({"commit":sha,"code_files":sum(v["status"]=="planned" for v in inv.values()),
-                      "excluded_files":sum(v["status"]!="planned" for v in inv.values()),
-                      "batches":len(chunks)}),flush=True)
-    if not a.plan:
-        import msvcrt
-        with (a.out/"review-writer.lock").open("a+b") as lock:
-            if lock.seek(0,2)==0:
-                lock.write(b"x")
-                lock.flush()
-            lock.seek(0)
-            try:
-                msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-            except OSError:
-                raise SystemExit("A local review already writes to this output folder.")
-            execute(a,sha,inv,chunks,key)
+    def open_plan():
+        manifest = a.out / "coverage-plan.json"
+        if manifest.exists():
+            if json.loads(manifest.read_text(encoding="utf-8")).get("plan") != key:
+                raise ValueError("Review source changed. Start a new review folder to keep receipts attributable.")
+        else:
+            atomic_json(manifest, {**identity, "plan": key})
+        print(json.dumps({"commit": sha, "code_files": sum(v["status"] == "planned" for v in inv.values()),
+                          "excluded_files": sum(v["status"] != "planned" for v in inv.values()),
+                          "batches": len(chunks)}), flush=True)
 
-if __name__=="__main__":
-    main()
+    # Acquire the same Windows writer lock before either creating the plan or
+    # crediting a batch. A second writer cannot replace the active manifest.
+    import msvcrt
+    with (a.out / "review-writer.lock").open("a+b") as lock:
+        if lock.seek(0, 2) == 0:
+            lock.write(b"x")
+            lock.flush()
+        lock.seek(0)
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            raise SystemExit("A local review already writes to this output folder.") from None
+        open_plan()
+        if not a.plan:
+            return execute(a, sha, inv, chunks, key)
 
+
+if __name__ == "__main__":
+    sys.exit(main())
