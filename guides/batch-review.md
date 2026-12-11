@@ -14,9 +14,10 @@ python .\scripts\review_local_batches.py --repo $repo --ref HEAD --out $out --jo
 
 The public runtime uses its fixed Bonsai model. An existing Apex-compatible runtime can be supplied by pointing **--jobs-root** at its trusted installed jobs-v2 directory. The old **--apex-jobs** spelling remains an alias. Do not point either option at code supplied by a project being reviewed. The runner only uses the installed service's authenticated loopback connection and will not grant tools or contact a provider.
 
-In another PowerShell window, follow the durable status file:
+In another PowerShell window opened in the same checkout, set the same output path and follow the durable status file:
 
 ~~~powershell
+$out = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\reviews\release-check'
 python .\scripts\review_local_batches.py --out $out --watch
 ~~~
 
