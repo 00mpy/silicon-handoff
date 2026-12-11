@@ -30,7 +30,7 @@ The optional production adapter uses one windowless Python helper with fixed com
 an explicitly named managed runtime that contains the corresponding
 `native_control.py`. Existing Python broker ownership and lifecycle checks are
 retained and kept warm in that helper; read-only polling never creates a control key.
-Changing theme does not use the adapter. Opening the OpenCode console or Web UI
+Changing theme does not use the adapter. Opening the OpenCode console or its web address
 requires an explicit click. The default public installer shortcut still opens
 the classic Tk panel.
 
@@ -53,7 +53,7 @@ $runtime = Join-Path $env:LOCALAPPDATA 'SiliconHandoff\runtime'
 & .\ui\ControlPanel\bin\Release\net10.0-windows\SiliconHandoff.Control.exe --runtime-root $runtime
 ~~~
 
-The panel starts with a status check; choose **Start services** when needed. Use **Open OpenCode** for the interactive terminal or **Open Web UI** for the default browser. The Web UI button is available only when managed OpenCode is running. It checks the local server identity before opening a loopback URL, does not pass login details to the browser, and does not start or restart services. The idle settings and service actions report status in their own cards without resizing them. The public installer does not build the WPF app, install its Desktop Runtime, or replace the classic Start shortcut. See the [Windows guide](../../guides/windows.md#optional-native-control-panel).
+The panel starts with a status check; choose **Start services** when needed. On a fresh public install, use **Open OpenCode** for the interactive terminal. **Open Web Address** opens only the verified loopback address in your default browser when managed OpenCode is running. The browser session must already be authorised. The public setup does not configure browser authorisation, and the button does not sign in, pass credentials, or start or restart services. The idle settings and service actions report status in their own cards without resizing them. The public installer does not build the WPF app, install its Desktop Runtime, or replace the classic Start shortcut. See the [Windows guide](../../guides/windows.md#optional-native-control-panel).
 
 ## Existing Apex Windows installations
 

@@ -76,9 +76,11 @@
             <StackPanel x:Name="OpenCodeActions" Grid.Column="1" Orientation="Horizontal">
               <Button x:Name="OpenButton" Content="Open _OpenCode" Tag="Open" Click="ServiceAction"
                       Padding="11,5" VerticalAlignment="Center"/>
-              <Button x:Name="WebButton" Content="Open _Web UI" Tag="Web" Click="ServiceAction"
+              <Button x:Name="WebButton" Content="Open _Web Address" Tag="Web" Click="ServiceAction"
                       IsEnabled="False" Padding="11,5" Margin="8,0,0,0" VerticalAlignment="Center"
-                      ToolTip="Open the verified local OpenCode Web UI in your default browser."/>
+                      ToolTipService.ShowOnDisabled="True"
+                      AutomationProperties.HelpText="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
+                      ToolTip="Open the verified local address in your default browser. The browser must already be authorised; on a fresh install, use Open OpenCode."/>
             </StackPanel>
           </Grid>
           <TextBlock x:Name="ServiceText" Text="Checking local services…" TextWrapping="Wrap" Margin="0,8,0,0"

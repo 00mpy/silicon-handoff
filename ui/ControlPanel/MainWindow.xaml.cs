@@ -237,7 +237,7 @@ public partial class MainWindow : Window
             PanelCommand.Stop => "Stopping services...",
             PanelCommand.Restart => "Restarting services...",
             PanelCommand.Open => "Opening the OpenCode console...",
-            PanelCommand.Web => "Opening the local OpenCode Web UI...",
+            PanelCommand.Web => "Opening the local OpenCode web address...",
             PanelCommand.Release => "Releasing model memory...",
             PanelCommand.Save => "Saving idle settings...",
             _ => ""
@@ -258,7 +258,7 @@ public partial class MainWindow : Window
                     PanelCommand.Stop => "Services stopped.",
                     PanelCommand.Restart => "Services restarted.",
                     PanelCommand.Open => "OpenCode launched.",
-                    PanelCommand.Web => "OpenCode Web UI sent to your default browser.",
+                    PanelCommand.Web => "Web address opened. Browser authorisation is required.",
                     PanelCommand.Release => "Model memory released.",
                     PanelCommand.Save => "Idle settings saved.",
                     _ => ""
@@ -541,10 +541,13 @@ public partial class MainWindow : Window
         if (ServicesNotice.Text != "OpenCode launched." || SettingsNotice.Text != "Idle settings saved.")
             throw new InvalidOperationException("Service and settings feedback did not stay with their own controls.");
         if (!WebButton.IsEnabled)
-            throw new InvalidOperationException("Running OpenCode did not enable the Web UI action.");
+            throw new InvalidOperationException("Running OpenCode did not enable the web address action.");
+        if (WebButton.Content is not "Open _Web Address" ||
+            WebButton.ToolTip is not string tip || !tip.Contains("already be authorised") || !tip.Contains("use Open OpenCode"))
+            throw new InvalidOperationException("The web address action must explain browser authorisation and the terminal fallback.");
         await ExecuteAsync(PanelCommand.Web);
-        if (ServicesNotice.Text != "OpenCode Web UI sent to your default browser." || _ownerPid != settings.OwnerPid)
-            throw new InvalidOperationException("Opening the Web UI must not change the service.");
+        if (ServicesNotice.Text != "Web address opened. Browser authorisation is required." || _ownerPid != settings.OwnerPid)
+            throw new InvalidOperationException("Opening the web address must not claim sign-in or change the service.");
         await ExecuteAsync(PanelCommand.Restart);
         if (_ownerPid == settings.OwnerPid || _ownerPid <= 0)
             throw new InvalidOperationException("The simulated broker identity did not change after restart.");
